@@ -1,0 +1,27 @@
+// node render.mjs <film dir> stills 0,1.5,3     -> <film>/build/stills/t_*.jpg + sheet.jpg
+// node render.mjs <film dir> video [workers]    -> <film>/build/video.mp4 (silent, 24 fps)
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'; import { createRequire } from 'node:module'; import { spawn, spawnSync } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(path.join(here, '../node_modules/'))('playwright');
+const [film, mode, arg] = process.argv.slice(2), dir = path.resolve(film), out = path.join(dir, 'build'); mkdirSync(path.join(out, 'stills'), { recursive: true });
+const cap = path.join(out, 'captions.json'), chunks = existsSync(cap) ? JSON.parse(readFileSync(cap, 'utf8')) : [], FPS = 24;
+const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=' + (process.platform === 'darwin' ? 'metal' : 'default'), '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
+async function open() {
+  const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => console.error('PAGE ERROR', e.stack)); p.on('console', m => m.type() === 'error' && console.error('CONSOLE', m.text()));
+  await p.goto(pathToFileURL(path.join(here, 'page.html')).href); for (const f of ['three.js', 'ink.js', 'stage.js']) await p.addScriptTag({ path: path.join(here, f) }); await p.addScriptTag({ path: path.join(dir, 'film.js') });
+  const dur = await p.evaluate(async c => { window.CHUNKS = c; for (const f of (window.FONTS || [])) await document.fonts.load(f).catch(() => {}); Stage.init(); await build(); return DURATION; }, chunks); return { p, dur };
+}
+const grab = (p, t, q) => p.evaluate(([t, q]) => { drawFrame(t); return document.getElementById('c').toDataURL('image/jpeg', q).split(',')[1]; }, [t, q]);
+if (mode === 'stills') {
+  const { p } = await open(), ts = arg.split(','), fs = []; for (const t of ts) { const f = path.join(out, 'stills', `t_${t}.jpg`); writeFileSync(f, Buffer.from(await grab(p, +t, .92), 'base64')); fs.push(f); }
+  if (fs.length > 1) spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...fs.flatMap(f => ['-i', f]), '-filter_complex', fs.map((_, i) => `[${i}]scale=400:-1[s${i}]`).join(';') + ';' + fs.map((_, i) => `[s${i}]`).join('') + `hstack=${fs.length}`, path.join(out, 'stills/sheet.jpg')], { stdio: 'inherit' });
+} else {
+  const N = Number(arg || 3), tmp = path.join(out, 'parts'); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true }); let done = 0;
+  await Promise.all(Array.from({ length: N }, async (_, w) => {
+    const { p, dur } = await open(), n = Math.round(dur * FPS), per = Math.ceil(n / N);
+    const ff = spawn('ffmpeg', ['-nostdin', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-color_range', 'tv', path.join(tmp, `p${w}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
+    for (let i = w * per; i < Math.min(n, (w + 1) * per); i++) { if (!ff.stdin.write(Buffer.from(await grab(p, i / FPS, .97), 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); if (++done % 48 === 0) console.log(`${done}/${n}`); }
+    ff.stdin.end(); await new Promise(r => ff.on('close', r));
+  }));
+  writeFileSync(path.join(tmp, 'list.txt'), Array.from({ length: N }, (_, w) => `file 'p${w}.mp4'`).join('\n')); const r = spawnSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-c', 'copy', path.join(out, 'video.mp4')], { stdio: 'inherit' }); console.log(r.status === 0 ? 'built build/video.mp4' : 'concat failed');
+}
+await browser.close();

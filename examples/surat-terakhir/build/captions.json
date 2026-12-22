@@ -1,0 +1,32 @@
+[
+ {
+  "text": "Empat puluh tahun,",
+  "s": 0.2,
+  "e": 1.12
+ },
+ {
+  "text": "dia mengantar",
+  "s": 1.44,
+  "e": 2.36
+ },
+ {
+  "text": "surat orang lain.",
+  "s": 2.36,
+  "e": 3.46
+ },
+ {
+  "text": "Hari ini,",
+  "s": 4.12,
+  "e": 4.76
+ },
+ {
+  "text": "satu surat",
+  "s": 5.08,
+  "e": 6.12
+ },
+ {
+  "text": "untuk dia.",
+  "s": 6.12,
+  "e": 7.3
+ }
+]

@@ -1,0 +1,8 @@
+node_modules
+.venv
+package-lock.json
+engine/three.js
+__pycache__
+.DS_Store
+examples/*/build/*
+!examples/*/build/captions.json
