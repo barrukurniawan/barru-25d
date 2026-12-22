@@ -29,6 +29,7 @@ Bisa dipakai lewat **Claude Code** sebagai skill, lewat **model AI lain** yang b
 | Karakter 3D | pria (wajah, rambut, janggut, warna bisa diganti) dan beruang | [`references/3d-engine.md`](references/3d-engine.md) |
 | Gerakan | 130 gerakan siap panggil: jalan, duduk, berdoa, berkelahi, menari | [`references/motions.md`](references/motions.md) |
 | Gambar 2D | 74 aset: tubuh, kepala, hewan, properti | [`references/body-templates.md`](references/body-templates.md) |
+| Cahaya | 8 suasana sinematik: api, emas, jendela, hutan, lampu, senja, bulan, ledakan | [Cahaya](#cahaya) |
 | Waktu | `day`, `sunset`, `night`, `dramaticDark`, diganti dengan satu kata | [`SKILL.md`](SKILL.md) |
 | Suara | musik dan efek suara dibuat dari kode | [Bagian 6](#6-teks-suara-dan-musik) |
 
@@ -152,30 +153,31 @@ let man, acting;
 
 // 1. BUILD: runs once. Put the place and the characters into the world (metres, y = 0 is the ground).
 async function build() {
-  World3.init({ theme: 'sunset', shadowReach: 15, focus: [0, 0, -3] });          // day, sunset, night, dramaticDark
+  World3.init({ theme: 'sunset', shadowReach: 15, focus: [0, 0, -3] });          // colours to start from: day, sunset, night, dramaticDark
   World3.floor('grass', { alt: 'grassAlt' });
   World3.add(Pack3.tileAlongX(Pack3.createGroundGrass({ depth: 50 }), 5), { z: -14 });
   World3.add(Pack3.tileAlongX(Pack3.createHillsRollingMid(), 3));
   World3.add(Pack3.tileAlongX(Pack3.createMountainsRidgeFar(), 3));
-  World3.add(Pack3.createHouseMedievalCottage({ doorOpen: .6 }), { x: -2.2, z: -6 });
-  World3.add(Pack3.createTreeOak({ seed: 2 }), { x: 4.6, z: -9 });
+  World3.add(Pack3.createHouseMedievalCottage({ doorOpen: .6 }), { x: -4.6, z: -7 });       // not between the figure and the sun
+  World3.add(Pack3.createTreeOak({ seed: 2 }), { x: 5.6, z: -10 });
   World3.add(Pack3.createCloudPuffy(), { x: 14, y: 60 });
 
   man = man3d({ clean: true, hairStyle: 'short', beardStyle: 'short' });
   World3.add(man);
   // 2. ACTING: movements by name, one after the other (all names: references/motions.md)
-  acting = Motion.track(man, [['walk', { to: [1, .6] }], ['wave', { face: 0, for: 3 }]], { x: -2.4, z: .6, ry: Math.PI / 2 });
+  acting = Motion.track(man, [['walk', { to: [1.6, .6] }], ['wave', { face: .3, for: 3 }]], { x: -1.8, z: .6, ry: Math.PI / 2 });
 }
 
 // 3. CAMERA: keys [second, { position, look-at point, lens angle }]
 const cam = camKeys([
-  [0, { pos: [-3.4, 1.5, 14], at: [-2, 2.3, 0], fov: 30 }],
-  [3.5, { pos: [1.4, 1.6, 10], at: [1, 1.6, 0], fov: 30 }],
-  [6, { pos: [1.2, 1.6, 7], at: [1, 1.35, 0], fov: 30 }],
+  [0, { pos: [-2.4, 1.5, 13], at: [-1.5, 2.2, 0], fov: 30 }],
+  [3.5, { pos: [1.2, 1.4, 9], at: [1.5, 1.7, 0], fov: 30 }],
+  [6, { pos: [1.2, 1.3, 6.2], at: [1.6, 1.4, 0], fov: 30 }],
 ]);
 
 // 4. DRAW: called for every frame. The picture may depend on t only, never on the frame before.
 function drawFrame(t) {
+  World3.mood('sunset-back', { at: [1.6, 0, .6], focus: [0, 0, -3] });           // THE MAIN LIGHT, all names: engine/moods.js. Every scene picks one
   World3.frame(t, cam, { samples: 3, bg: 4, fg: 12, pre: tt => acting.pose(tt) });
   caption(Stage.g, window.CHUNKS, t);                        // texts from build/captions.json
 }
@@ -189,7 +191,7 @@ Ukuran memakai meter. `x` = kiri dan kanan, `y` = tinggi, `z` = maju dan mundur;
 
 | Ingin | Ubah |
 |---|---|
-| Ganti waktu | `theme: 'night'` |
+| Ganti cahaya | nama di `World3.mood(...)`, lihat [Cahaya](#cahaya) |
 | Tambah benda | `World3.add(Pack3.createTreePine({ seed: 3 }), { x: 3, z: -5 })` |
 | Putar atau besarkan benda | tambahkan `ry: Math.PI / 2` atau `s: 1.2` di posisinya |
 | Ganti gerakan | nama di `Motion.track`, misalnya `['run', { to: [1, .6] }]` atau `['dance-groove']` |
@@ -208,6 +210,40 @@ node -e "const r=require('./registry.json');console.log(r.assets3d.map(a=>a.fact
 ```bash
 node -e "const r=require('./registry.json');console.log(r.motions3d.map(m=>m.character+'  '+m.id+'  '+m.title).join('\n'))"
 ```
+
+### Cahaya
+Satu adegan, satu cahaya utama. Pilih satu nama dan panggil di awal `drawFrame`:
+
+```js
+World3.mood('fire-behind', { at: [0, 0, 0] });               // at = posisi kaki tokoh utama
+```
+
+![Delapan cahaya, sebelum dan sesudah](assets/gallery-light.jpg)
+
+| Nama | Suasana | Cocok untuk |
+|---|---|---|
+| `fire-behind` | api di belakang | ancaman, balas dendam, lari dari kebakaran |
+| `gold-below` | emas menyala dari bawah | harta, godaan, rahasia, sihir |
+| `window-rays` | sinar jendela | kenangan, doa, keputusan |
+| `forest-rays` | sinar hutan | tersesat, kagum, pagi |
+| `lamp-above` | lampu gantung | interogasi, rapat rahasia, kesepian |
+| `sunset-back` | senja dari belakang | perpisahan, kemenangan, cinta |
+| `moon-mist` | malam bulan berkabut | misteri, perburuan, jalan sendirian |
+| `blast` | ledakan | perang, kecelakaan, puncak cerita |
+
+| Ingin | Caranya |
+|---|---|
+| Cahaya berpindah saat ganti adegan | panggil nama lain: `World3.mood(t < 3 ? 'window-rays' : 'fire-behind', { at: [0, 0, 0] })` |
+| Kobaran api di belakang tokoh | `World3.add(World3.fireWall(8, 3), { z: -5 })` |
+| Bola api | `World3.add(World3.fireball(2.3, 4), { y: .9, z: -5 })`, angka 4 = detik meledak, lalu `World3.mood('blast', { at: [0, 0, 0], t0: 4 })` |
+| Sinar masuk lewat jendela | `World3.solid(room)` supaya dinding menahan matahari |
+| Cahaya ikut benda | `World3.heroAt(lantern.sockets.light)` atau `World3.heroAt([0, 1, .5])` di dalam `pre`, untuk suasana yang memakai lampu atau api |
+| Lebih terang atau redup | `power: 1.3` atau `power: .7` |
+| Tokoh besar seperti beruang | `s: 1.9` (tinggi tokoh dibagi 1,75) |
+| Tepi menyala tidak muncul | ada rumah atau pohon besar yang menutup matahari di belakang tokoh; geser benda itu |
+| Tanpa suasana | `World3.theme('day')` |
+
+Contoh lengkap: [`examples/light/film.js`](examples/light/film.js).
 
 ### Karakter memakai benda
 Panggil di dalam `pre`, setelah karakter diberi gerakan:
@@ -282,16 +318,18 @@ Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/in
 ## 8. Batas kemampuan
 - Karakter 3D baru satu tubuh pria (telanjang dada) dan satu beruang. Perempuan, anak, dan baju belum ada dalam 3D; gambar 2D punya lebih banyak tubuh.
 - Mulut dan alis pria 3D belum bergerak.
+- Cahaya hanya punya satu sumber utama per adegan, ditambah 4 lampu kecil tanpa bayangan.
 - Kain dan rambut kaku. Tulisan di surat dan buku hanya coretan.
 - Ukuran keluaran 1080x1920. Layar lebar belum jadi pilihan resmi.
 - Gayanya mirip Zelva Studio, tetapi tidak sama persis.
 
-Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 3 dari 5 sudah selesai.
+Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 3 dari 5 dan paket cahaya sudah selesai.
 
 ## 9. Contoh video
 
 | Video | Isi | Lama |
 |---|---|---|
+| [light](examples/light/proof.mp4) | delapan cahaya, adegan yang sama sebelum dan sesudah | 15,2 dtk |
 | [interior](examples/interior/proof.mp4) | lima ruangan: surat, peta, singgasana, peti harta, ranjang | 13,5 dtk |
 | [motions](examples/motions/proof.mp4) | gerakan siap pakai dalam lima adegan | 14 dtk |
 | [buildings](examples/buildings/proof.mp4) | desa, jembatan, kemah malam, kastel, kota | 12,5 dtk |
@@ -355,7 +393,7 @@ assets/               gambar 2D (SVG) dan galeri
 tools/                pembuat dan pemeriksa aset
 ```
 
-Kalau menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` tiga kali.
+Kalau menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` empat kali.
 
 ```bash
 npm run typecheck

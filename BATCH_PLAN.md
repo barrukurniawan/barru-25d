@@ -8,6 +8,7 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 | 2 | `src/assets/buildings/` | rumah, kabin, kastel, gedung, kota, tenda, jembatan, pagar, papan jalan | **selesai**, 11 aset |
 | 2b | `engine/motions-*.js` | 109 gerakan pria dan 21 gerakan beruang (`references/motions.md`) | **selesai**, 130 gerakan |
 | 3 | `src/assets/interior-props/` | ruangan, meja, kursi, kasur, rak, lampu, benda cerita | **selesai**, 14 aset |
+| 3b | `engine/moods.js`, `engine/light3d.js` | Paket Cahaya: cahaya utama dengan bayangan, cahaya tepi, berkas sinar, kabut, percikan, api besar, bola api | **selesai**, 8 suasana |
 | 4 | `src/assets/crowd-vehicles/` | siluet kerumunan, gerobak, perahu, kapal layar, mobil | belum |
 | 5 | `src/assets/vfx/` | api, asap, cuaca, petir, benturan, cahaya, balon kata | belum |
 
@@ -27,7 +28,7 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 1. Tulis factory, lalu daftarkan di `index.ts` folder itu (`...Catalog`) dan di `src/index.ts` (`catalog`).
 2. `npm run typecheck`
 3. Render tiap aset sendirian dan di dalam adegan, lihat, perbaiki (contoh: `examples/environment/film.js` dengan t = 100 + nomor katalog, dan `examples/buildings/film.js`).
-4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak tiga kali `ok`.
+4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak empat kali `ok`.
 5. Perbarui tabel aset di `SKILL.md`, status di file ini, dan gambar galeri.
 
 ## Batch 1: `src/assets/environment/` (selesai)
@@ -81,4 +82,6 @@ Pemakaian dengan karakter: `Motion.seat(kursi)`, `Motion.lie(ranjang)`, `Motion.
 - `vfxLightningBolt`: 2 warna dan kilat
 - `vfxImpactComic`: bintang benturan dan garis kecepatan
 - `vfxLightRays`: `AdditiveBlending`
+
+Sudah ada di Paket Cahaya, jangan dibuat dua kali: percikan api, debu, kilau emas, pijar ledakan (`air.bits` di `engine/moods.js`), berkas sinar matahari, kabut rendah, `World3.fireWall`, `World3.fireball`. Yang masih kurang untuk film: hujan, salju, petir, asap tebal, bintang benturan.
 - `uiStoryCallout`: balon bicara dan balon pikiran, panah lengkung, selalu menghadap kamera

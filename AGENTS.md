@@ -12,6 +12,7 @@ You need: file access, a shell, Node, Google Chrome, ffmpeg. **You should also b
 `registry.json` is large: search it, do not load it whole.
 ```bash
 node -e "const r=require('./registry.json');console.log(r.assets3d.map(a=>a.id+'  '+a.factory).join('\n'))"
+node -e "const r=require('./registry.json');console.log(r.moods.map(m=>m.id+'  '+m.title+'  '+m.use).join('\n'))"
 node -e "const r=require('./registry.json');console.log(r.motions3d.map(m=>m.character+'  '+m.id+'  '+m.title).join('\n'))"
 ```
 
@@ -38,11 +39,12 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `function drawFrame(t)` | draws the frame at second `t` |
 
 These are ready as globals: `World3`, `Pack3`, `man3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, lerp, clamp, smooth, rng`.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, lerp, clamp, smooth, rng`.
 
 ## Hard rules
 - Frames are rendered in parallel and out of order. Everything must follow from `t`. No `Date`, no `Math.random`, no counters that carry over.
 - 1 unit = 1 metre, y up, ground at y = 0. A person is 1.75 m. The camera stands on the +z side and looks towards -z.
+- **Every scene has exactly one main light.** Call `World3.mood(name, { at: [x, 0, z] })` at the start of `drawFrame` for every scene; `at` = feet of the main figure. Choose the name by what the scene means, not by habit: `node -e "const r=require('./registry.json');console.log(r.moods.map(m=>m.id+'  '+m.use).join('\n'))"`. Details: `SKILL.md`, section "Light".
 - Pose characters inside `pre` of `World3.frame`, and use the time that `pre` receives.
 - Take places, props, bodies and movements from the library. Do not invent names: if it is not in `registry.json` or in the guides, it does not exist.
 - Do not edit `engine/`, `src/` or `assets/` for a single video.
@@ -57,7 +59,9 @@ Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat,
 | `Pack3.create... is not a function` | wrong factory name, look it up with the command above |
 | a character does not move | `pose(t)` or `Motion.play` is not called in `pre` |
 | object missing | it is outside the picture, or belongs to another `set` |
+| main figure completely black | `at` of `World3.mood` is not where the figure stands, or `s` is wrong for a big animal |
+| no light shafts in a room | `World3.solid(room)` is missing, or the sun side has no window (sun = `key` in `engine/moods.js`) |
 | no captions | `build/captions.json` is missing, or `caption(...)` is not called |
 
 ## If you change the library itself
-Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` three times).
+Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times).

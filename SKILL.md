@@ -1,6 +1,6 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, furniture, story props) for day, sunset, night and storm, and real-3D characters (man, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, furniture, story props) for day, sunset, night and storm, 8 cinematic light moods, and real-3D characters (man, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
@@ -136,11 +136,36 @@ World3.lampAt(0, candle.sockets.light, 2.3, tt).lampAt(1, room.sockets.fire, 3.2
 - Put things on sockets (`surfaceTop`, `mantel`, `seatFront`), not on guessed heights. The grizzly needs `root.scale.setScalar(.62)` under a 2.8 m ceiling.
 - A close look at a map, a letter or a book: camera 0.8-1.2 m above it, `focus` = that distance.
 
+## Light
+
+**Rule: every scene chooses one main light before anything is built.** Ask "where does the light come from, and why is it there?" (burning house, gold, lamp, moon), then take the mood for it. Never two moods in one shot; a new mood comes with a cut or with an event inside the story (lamp goes on, bang). Two scenes in a row should differ in colour or direction.
+```js
+World3.mood('fire-behind', { at: [0, 0, 0] });      // first line of drawFrame, or per scene: World3.show(set).mood(...). Sets sky, colours, main light, shadows, edge light, air, sparks, glow
+```
+| Mood | Looks like | Take it for | Set needs |
+|---|---|---|---|
+| `fire-behind` | dark violet figure, glowing orange edge, embers | threat, revenge, escape | `World3.add(World3.fireWall(8, 3), { z: -5 })` |
+| `gold-below` | figure lit gold from below in a dark blue room, glitter | treasure, greed, secret, magic | open chest or glowing thing .5-.9 m in front of him, its open side towards him |
+| `window-rays` | shafts through the window, warm patch on the floor | memory, prayer, decision | room with windows in the `left` wall, `World3.solid(room)`, figure .5-2 m in front of the window |
+| `forest-rays` | shafts between trees, bright green air behind | lost, wonder, morning | trees 3 to 20 m behind him, free ground around him |
+| `lamp-above` | cone of light on one person, dark corners | interrogation, secret, loneliness | lamp prop over the head, `source: [x, y, z]` = its flame |
+| `sunset-back` | low sun behind him, long shadows towards the camera | farewell, victory, love | open land: a house or big tree between him and the sun puts him in shade and the edge light is gone |
+| `moon-mist` | cold edge, big moon, low mist | hunt, ghost story, lonely walk | one warm spot: lit window or lantern with `World3.lampAt` |
+| `blast` | flash, ball of fire, flying sparks | war, accident, climax | `World3.add(World3.fireball(2.3, t0), { y: .9, z: -5 })`, the same `t0` in the mood |
+
+Options: `at` feet of the main figure, `ry` when the camera does not look along -z (turns the whole light), `s` size of the figure / 1.75 m (bear 1.9), `power` 0.5-1.5, `source` world place of the light, `t0` second of the bang, `shadowReach`, `focus`. `World3.heroAt(lantern.sockets.light)` in `pre`: the hero light travels with a thing (only moods with a `hero`). `World3.theme(name)` = plain light again. Own mood: copy an entry of `engine/moods.js` into the film and pass the object instead of a name; keep one warm and one cold colour.
+- The main figure stays darker than what is behind it, except with light from below or above. Bright and blurred behind, dark and sharp in front: `bg: 8-10`.
+- The camera looks into the light, at most 40 degrees beside it. From the side of the light the edge disappears.
+- Fire, lamp or gold that causes the light must be in the picture, or have been seen just before.
+- A face that has to act: turn it 20-40 degrees towards the light, or use `lamp-above` / `gold-below`.
+- 4 small lamps (`World3.lamp`, `lampAt`) still work on top, without shadows: only for things that burn in the picture, radius 1-2 m.
+- `blast`: `samples: 6` for the first half second, otherwise the ball shows double lines.
+
 **Outside this engine** (own three.js app, Remotion) the pack still works, with a simpler look (no painted surfaces, no line round every single stone): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
 
 **Limits.** Characters with volume are one man (any face, hair, beard, colours) and one grizzly; everybody else is a drawn card, which only turns in three views. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
 
-**New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` three times).
+**New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times).
 
 ## Film
 
@@ -155,6 +180,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
+- `examples/light/` (proof.mp4) - the eight light moods, each scene first in plain light, then with the mood
 - `examples/interior/` (proof.mp4) - inside: letter by candle light, map on a table, throne with torches, treasure chest, a bear beside the bed
 - `examples/motions/` (proof.mp4) - ready movements in five scenes: walk and wave, chase by a galloping bear, jump, hero landing, dance; `examples/motions/catalog/` draws every movement on five pages
 - `examples/environment/` (proof.mp4) - the nature part of the pack: village road, palm coast, winter forest, battlefield; from t = 100 every asset of the catalog alone
@@ -193,11 +219,13 @@ Working examples, start by copying the closest one (film.js + script.json):
 - side view: at least one pursuer is in the frame, otherwise it is just a cat running
 - captions do not cover the object that matters; brows are not hidden by hats or hair
 - eyes blink, look at something, and change between the first and the last shot
+- the scene has one main light (`World3.mood`), its source is known to the viewer, the figure has a glowing edge on that side
 - light always comes from the same side; the sun patches on the floor match the windows
 
 ## Engine
 | File | Gives |
 |---|---|
+| `engine/moods.js`, `engine/light3d.js` | the eight light moods as numbers; hero light with own shadows, edge light, shafts, mist, glow, floating bits, `fireWall`, `fireball` |
 | `engine/ink.js` | `shape` (flat fill + hard shadow `shade/sh` + sun `rim` + brush outline), `brush`, `hatch`, `stipple`, `dry`, `flecks`, `clipIn`. Seeded, so lines never flicker |
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
 | `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |

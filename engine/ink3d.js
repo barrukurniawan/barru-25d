@@ -70,6 +70,14 @@ vW=w.xyz; vR=at;
 vW=w.xyz;
 #endif
 vN=normalize(mat3(M)*n); vC=col; vS=colS; vec4 e=viewMatrix*w; vD=-e.z; gl_Position=projectionMatrix*e; }`;
+// Mood lighting (light3d.js), all off by default. he* = the hero light of a scene: position + reach, colour, edge colour, own shadow map (distance / 100).
+// dim = colour of everything the light does not reach, litC = strength of the sun side, keyK 0 = the main light is off, rimAdd = wider edge light
+const HERO_LIGHT = `uniform vec4 heP; uniform vec3 heC,heE,dim,litC; uniform float keyK,rimAdd,heRim,rimSh; uniform sampler2D heT; uniform mat4 heM;
+float heroSh(vec3 w,float b){ vec4 s=heM*vec4(w,1.); if(s.w<=.01) return 0.; vec2 c=s.xy/s.w*.5+.5; if(c.x<.001||c.x>.999||c.y<.001||c.y>.999) return 0.; float a=0., d=(length(w-heP.xyz)-b)*.01; vec2 px=1.3/vec2(textureSize(heT,0)); for(int i=0;i<9;i++) a+=step(texture(heT,c+(vec2(float(i%3),float(i/3))-1.)*px).x,d); return a/9.; }
+vec3 hero(vec3 c,vec3 B,vec3 w,vec3 n,vec3 v,float rw){ if(heP.w<=0.) return c; vec3 d=heP.xyz-w; float L=length(d); d/=max(L,1e-3); float r=L/heP.w+(fbm(w.xy*2.1+w.zx*1.6)-.5)*.1, f=dot(n,d), bk=smoothstep(-.15,.55,dot(d,-v));
+ if(r<1.&&f>.02){ float s=heroSh(w+n*.03,.05)+(fbm(w.xz*6.+w.y*5.)-.5)*.25; if(s<.5){ float k=r<.4?1.:r<.7?.68:.36; k*=f<.3?.72:1.; vec3 g=mix(B,vec3(dot(B,vec3(.3,.5,.2))),.3); c=mix(c,g*heC*1.7+heC*.06,k); } }
+ if(rw<1.5&&bk>.02&&r<2.4&&f>-.38){ float fr=1.-max(dot(n,v),0.); if(fr>mix(.96,rw-heRim,bk)+.05*(fbm(w.xy*9.)-.5)&&heroSh(w+n*.12,.34)<.5) c=mix(c,heE,.97*smoothstep(2.4,1.2,r)); }
+ return c; }`;
 const FS3 = `precision highp float; precision highp sampler2D; in vec3 vN,vC,vS,vW,vR,vRn; in float vD; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 #ifdef TUFT
 in float vH;
@@ -82,10 +90,11 @@ ${NOISE}
 #ifdef GROUNDC
 ${GROUND}
 #endif
+${HERO_LIGHT}
 uniform vec4 lampP[4]; uniform vec3 lampC[4]; vec3 lamps(vec3 c,vec3 w,vec3 n){ for(int i=0;i<4;i++) if(lampP[i].w>0.){ vec3 d=lampP[i].xyz-w; float r=length(d)/lampP[i].w, f=dot(n,d/max(length(d),1e-3)); r+=(fbm(w.xy*2.3+w.zx*1.7)-.5)*.09; float k=(r<.5?.78:r<1.?.4:0.)*smoothstep(-.05,.02,f); c=mix(c,min(mix(c,vec3(dot(c,vec3(.3,.5,.2))),.5)*lampC[i]*2.5+lampC[i]*.07,1.),k); } return c; }
 float shadow(vec3 w,float b){ vec4 s=shM*vec4(w,1.); vec3 c=s.xyz/s.w*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 0.; float a=0.; for(int i=0;i<9;i++){ vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)/2048.; a+=step(texture(shT,c.xy+o).x+b*shK,c.z); } return a/9.; }
-void main(){ if(mode>.5){ o0=vec4(gl_FragCoord.z,0.,0.,1.); o1=vec4(0.); return; }
-vec3 n=normalize(vN), v=normalize(cameraPosition-vW); vec3 c; float ID=id;
+void main(){ if(mode>.5){ o0=vec4(mode>1.5?length(vW-heP.xyz)*.01:gl_FragCoord.z,0.,0.,1.); o1=vec4(0.); return; }
+vec3 n=normalize(vN), v=normalize(cameraPosition-vW); vec3 c, own=vec3(.5); float ID=id;
 #ifdef GROUNDC
 #ifdef GRASS
 { float sh=smoothstep(.3,.6,shadow(vC,.004)); c=grassC(vC.xz,sh); float hh=h2(floor(vC.xz*997.)); c=mix(c*.84,mix(c*1.08,hh>.8?vec3(.93,.68,.4):gB,(hh>.8?.6:.22)*(1.-sh)),vH); }
@@ -103,21 +112,21 @@ if(unlit>.5) c=vC; else { float nz=(fbm(vR.xy*rough+vR.zx*rough*.7)-.5)*.34; flo
 #ifdef DECAL
 vec4 k; if(dmode<.5){ vec2 u=vec2((vR.x-dbox.x)/dbox.z,(vR.y-dbox.y)/dbox.w); u.x=vRn.z<0.?(1.-u.x)*.5:.5+u.x*.5; k=texture(dec,u); } else { vec2 u=vec2(atan(vR.x-dax.x,vR.z-dax.y)/6.28318+.5,(vR.y-dbox.y)/dbox.w); k=texture(dec,u); } k.rgb/=max(k.a,.001); vec3 kS=k.rgb*vec3(.66,.56,.64); B=mix(B,k.rgb,k.a); S=mix(S,kS,k.a);
 #endif
-bool lit=l>thr; float occ=sunOn*smoothstep(.3,.7,shadow(vW+n*.03,.006)); c=lit?B:S; c=mix(c,c*dusk,max(occ*.85,amb*ambOn));
-float fr=1.-max(dot(n,v),0.); if(dot(n,rimD)>.05&&fr>rimW+nz*.3&&occ<.5) c=mix(c,rim,.92); }
+bool lit=l>thr&&keyK>.5; float occ=sunOn*smoothstep(.3,.7,shadow(vW+n*.03,.006)); own=B; c=lit?B*mix(litC,vec3(1.),occ):S; c=mix(c,c*dusk,max(occ*.85,amb*ambOn));
+float fr=1.-max(dot(n,v),0.); if(dot(n,rimD)+rimAdd*1.9>.05&&fr>rimW-rimAdd+nz*.3&&(rimAdd>0.?rimSh>0.||shadow(vW+n*.13,.013)<.5:occ<.5)) c=mix(c,rim,rimSh>0.?.92*max(1.-shadow(vW+n*.13,.013),rimSh):.92); else c*=dim; }
 #endif
-c=mix(lamps(c*tint,vW,normalize(vN)),fogC,clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(ID,vD,edge,1.); }`;
+c=lamps(c*tint,vW,normalize(vN)); if(unlit<.5) c=hero(c,own,vW,dot(n,v)<0.?-n:n,v,rimW); c=mix(c,fogC,clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(ID,vD,edge,1.); }`;
 // ---------- stage ----------
 const Ink3 = {
   G: null, scene: new THREE.Scene(), cam: null, env: new THREE.Group(), rigs: [],
   init(o = {}) {
     const U = v => ({ value: v }), C = h => U(new THREE.Color(h)); this.k = o.ss || 2; const k = this.k, gl = Stage.gl; gl.setPixelRatio(1); gl.setSize(W, H, false); gl.getContext().getExtension('EXT_color_buffer_float');
-    this.G = { key: U(new V3(.5, .7, .5).normalize()), sun: U(new V3(-.35, .5, -.8).normalize()), tint: C('#FFFFFF'), fogC: C('#FFFFFF'), fogR: U(new THREE.Vector2(1e6, 2e6)), shK: U(1), lampP: U([0, 0, 0, 0].map(() => new THREE.Vector4(0, 0, 0, 0))), lampC: U([0, 0, 0, 0].map(() => new V3())), rim: C('#FFB26B'), dusk: C('#BBA3A3'), mode: U(0), shT: U(null), shM: U(new THREE.Matrix4()), soil: U(new THREE.Vector4(0, 0, 1, 0)), gA: C('#94A35C'), gB: C('#CDB064'), gC: C('#779458'), gS: C('#48665A'), time: U(0), amb: U(0) }; this.G.rimD = { value: this.G.sun.value };   // rimD: where the hard edge light comes from (a film may give it its own vector)
+    this.G = { key: U(new V3(.5, .7, .5).normalize()), sun: U(new V3(-.35, .5, -.8).normalize()), tint: C('#FFFFFF'), fogC: C('#FFFFFF'), fogR: U(new THREE.Vector2(1e6, 2e6)), shK: U(1), lampP: U([0, 0, 0, 0].map(() => new THREE.Vector4(0, 0, 0, 0))), lampC: U([0, 0, 0, 0].map(() => new V3())), rim: C('#FFB26B'), dusk: C('#BBA3A3'), mode: U(0), shT: U(null), shM: U(new THREE.Matrix4()), soil: U(new THREE.Vector4(0, 0, 1, 0)), gA: C('#94A35C'), gB: C('#CDB064'), gC: C('#779458'), gS: C('#48665A'), time: U(0), amb: U(0), heP: U(new THREE.Vector4(0, 0, 0, 0)), heC: U(new V3(1, .6, .3)), heE: U(new V3(1, .85, .6)), dim: U(new V3(1, 1, 1)), litC: U(new V3(1, 1, 1)), keyK: U(1), rimAdd: U(0), heRim: U(0), rimSh: U(0), heT: U(null), heM: U(new THREE.Matrix4()) }; this.G.rimD = { value: this.G.sun.value };   // rimD: where the hard edge light comes from (a film may give it its own vector)
     const tex = (w, h, n, type, f) => new THREE.WebGLRenderTarget(w, h, { count: n, type, minFilter: f, magFilter: f, generateMipmaps: false });
     this.rt = tex(W * k, H * k, 2, THREE.HalfFloatType, THREE.NearestFilter); if (o.pieces) this.rt.textures[1].type = THREE.FloatType;   // pieces: ids of world3d.js need all 32 bits
      this.sh = tex(o.shadowMap || 2048, o.shadowMap || 2048, 1, THREE.FloatType, THREE.NearestFilter); this.G.shT.value = this.sh.texture; this.r2 = tex(W, H, 1, THREE.HalfFloatType, THREE.LinearFilter);
     this.cam = new THREE.PerspectiveCamera(34, W / H, o.near || .06, o.far || 260); this.light = new THREE.OrthographicCamera(-5, 5, 5, -5, .1, 40); this.light.layers.set(1); this.scene.add(this.env);
-    const quad = (fs, u) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'out vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float; precision highp sampler2D; in vec2 u; out vec4 o; ' + fs }))); s.u = u; return s; }; this.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quad = (fs, u) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'out vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float; precision highp sampler2D; in vec2 u; out vec4 o; ' + fs }))); s.u = u; return s; }; this.oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = quad; this.tex = tex;
     // pass 1: ink lines where depth or part changes, sky, average of the big picture, blur size in alpha
     this.p1 = quad(`${NOISE} uniform sampler2D a,b; uniform vec2 px; uniform float lw,focus,bg,fg; uniform mat4 ray; uniform vec3 eye,sunV,s0,s1,s2,sunC,haloC; uniform vec2 fogR,disc; bool inky(float i){ return i>.5&&i<19.5||i>99.5; } vec3 nrmOf(float w){ float k=floor(w-2.+.5); vec2 p=vec2(floor(k/32.),mod(k,32.))/31.*2.-1.; vec3 n=vec3(p,1.-abs(p.x)-abs(p.y)); if(n.z<0.) n.xy=(1.-abs(n.yx))*vec2(n.x<0.?-1.:1.,n.y<0.?-1.:1.); return normalize(n); } uniform float mpp; float pieceK(float d){ return .8*(1.-smoothstep(.007,.02,d*mpp)); }
 vec4 one(vec2 u){ vec4 c=texture(a,u); vec4 m=texture(b,u); float e=0.,cr=0.,near=m.x<.5?999.:m.y; float w=lw*(.8+.5*vn(u*vec2(60.,107.))); for(int i=0;i<10;i++){ float t=float(i)*.62832; vec4 q=texture(b,u+vec2(cos(t),sin(t))*px*(i%2==0?w:w*.55)); bool mi=inky(m.x), qi=inky(q.x); float md=m.x<.5?999.:m.y, qd=q.x<.5?999.:q.y; if(!mi&&!qi) continue; near=min(near,qd); if(mi&&qi&&m.w>1.5&&q.w>1.5&&i%2==1&&abs(q.x-m.x)<.5&&dot(nrmOf(m.w),nrmOf(q.w))<.8) cr+=pieceK(md)*1.25; if(mi&&qi){ if(abs(q.x-m.x)>.5) e+=m.x>999.&&floor(m.x/128.)==floor(q.x/128.)?pieceK(md):1.; else if(abs(qd-md)>max(m.z,.004*md)) e+=m.x>999.&&min(m.z,q.z)<.6?pieceK(md)*1.25:1.; } else if(mi?md<qd:qd<md) e+=1.; }
@@ -137,9 +146,9 @@ void main(){ vec4 c=texture(a,u); vec3 s=c.rgb; float w=1.; if(maxR>.7) { int nT
     const R = p => v3(p).applyAxisAngle(new V3(0, 1, 0), c.env || 0); this.env.rotation.y = c.env || 0; G.sun.value.copy(R(c.sun || [-.35, .5, -.8])).normalize(); G.amb.value = c.amb || 0; G.key.value.copy(v3(c.key || [.5, .7, .5])).normalize(); const sv = R(c.sunV || [-.42, .13, -.9]).normalize();
     for (const r of this.rigs) r.update(); this.scene.updateMatrixWorld(true);
     const L = this.light, lk = v3(c.look || [0, 0, 0]), e = c.lookR || 5; L.left = L.bottom = -e; L.right = L.top = e; const D = c.lookD || 18; L.far = D * 40 / 18; G.shK.value = 18 / D; L.position.copy(lk).addScaledVector(G.sun.value, D); L.up.set(0, 1, 0); L.lookAt(lk); L.updateProjectionMatrix(); L.updateMatrixWorld(true); G.shM.value.multiplyMatrices(L.projectionMatrix, L.matrixWorldInverse);
-    gl.setClearColor(0xffffff, 1); G.mode.value = 1; G.shT.value = null; gl.setRenderTarget(this.sh); gl.clear(); gl.render(this.scene, L); G.mode.value = 0; G.shT.value = this.sh.texture; gl.setClearColor(0, 0); gl.setRenderTarget(this.rt); gl.clear(); gl.render(this.scene, C);
+    gl.setClearColor(0xffffff, 1); G.mode.value = 1; G.shT.value = null; gl.setRenderTarget(this.sh); gl.clear(); gl.render(this.scene, L); if (this.fx) this.fx.heroMap(this, gl); G.mode.value = 0; G.shT.value = this.sh.texture; gl.setClearColor(0, 0); gl.setRenderTarget(this.rt); gl.clear(); gl.render(this.scene, C);
     const u = this.p1.u; u.lw.value = (c.lw || 2) * this.k; u.mpp.value = 2 * Math.tan(C.fov * Math.PI / 360) / H; u.focus.value = c.focus || 5; u.bg.value = c.bg ?? 8; u.fg.value = c.fg ?? c.bg ?? 8; u.eye.value.copy(C.position); u.sunV.value.copy(sv); u.ray.value.multiplyMatrices(C.matrixWorld, C.projectionMatrixInverse); gl.setRenderTarget(this.r2); gl.render(this.p1, this.oc);
-    const s = sv.clone().multiplyScalar(100).add(C.position).project(C); this.p2.u.sunS.value.set(s.x * .5 + .5, s.y * .5 + .5); this.p2.u.glow.value = c.glow ?? 1; this.p2.u.maxR.value = Math.max(c.bg ?? 8, c.fg ?? 0); gl.setRenderTarget(null); gl.render(this.p2, this.oc);
+    const s = sv.clone().multiplyScalar(100).add(C.position).project(C); this.p2.u.sunS.value.set(s.x * .5 + .5, s.y * .5 + .5); this.p2.u.glow.value = c.glow ?? 1; this.p2.u.maxR.value = Math.max(c.bg ?? 8, c.fg ?? 0); if (this.fx) return this.fx.post(this, gl, c); gl.setRenderTarget(null); gl.render(this.p2, this.oc);
   },
   // pose(t) moves the rigs, cam(t) gives the camera; samples > 1 = true motion blur
   frame(t, cam, pose, samples = 1, shutter = .5) { for (let k = 0; k < samples; k++) { const tt = t + (samples > 1 ? ((k + .5) / samples - .5) * shutter / FPS : 0); pose(tt); this.G.time.value = tt; this.one(cam(tt)); Stage.a.globalAlpha = 1 / (k + 1); Stage.a.drawImage(Stage.gl.domElement, 0, 0, W, H); } Stage.a.globalAlpha = 1; Stage.finish(t); }

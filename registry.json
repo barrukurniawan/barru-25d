@@ -2,7 +2,7 @@
 "version": "2.0.0",
 "styleRules": "style-rules.json",
 "standardHuman": { "relativeHeight": 1.0, "units": 1260, "meters": 1.8 },
-"howToChoose": ["1. role: filter by role (protagonist, boss, teen, merchant, extra, crew, threat)", "2. shape: two characters in one shot must not share silhouetteShape", "3. scale: draw every asset at the same units-per-metre, relativeHeight is then right by itself", "4. nothing fits: copy assets/_template", "5. places and nature in 3D: assets3d, filter by zDepthZone and tags; relativeScale = height / 1.75 m"],
+"howToChoose": ["1. role: filter by role (protagonist, boss, teen, merchant, extra, crew, threat)", "2. shape: two characters in one shot must not share silhouetteShape", "3. scale: draw every asset at the same units-per-metre, relativeHeight is then right by itself", "4. nothing fits: copy assets/_template", "5. every scene takes ONE entry of moods as its main light (World3.mood)", "6. places and nature in 3D: assets3d, filter by zDepthZone and tags; relativeScale = height / 1.75 m"],
 "families": { "organic-props": ["organic-tree", "organic-bush", "organic-plant"] },
 "assets": [
 { "id": "aristocrat-tall-slim", "category": "humans", "pack": "frontier", "title": "Aristocrat in a long coat", "view": "front", "silhouetteShape": "vertical column", "relativeHeight": 1.12, "role": ["boss", "employer"], "use": "company boss, lord, banker, cold employer", "tags": ["rich", "tall", "slim", "cold", "coat", "boss"], "svg": "assets/humans/aristocrat-tall-slim.svg", "meta": "assets/humans/aristocrat-tall-slim.json", "headSocket": {"x": 600, "y": 236, "headScale": 0.63, "neckAngle": 0, "zIndex": 40}, "fitHeads": ["head-long", "head-square"], "supportedPoses": ["standing", "hands-folded", "paying", "idle", "walkFront"], "colorTokens": ["--skin-base", "--outfit-primary", "--outfit-secondary", "--outfit-accent", "--outfit-leather", "--outfit-metal", "--outfit-fur", "--outfit-cloak", "--rim-light"], "slots": ["skin", "primary", "secondary", "accent", "leather", "metal", "fur", "cloak"], "optional": ["backCloak"] },
@@ -256,5 +256,15 @@
 { "id": "wave", "character": "bear3d", "group": "aneh", "title": "melambaikan tangan", "loop": true, "seconds": 1 },
 { "id": "scratch-back", "character": "bear3d", "group": "aneh", "title": "garuk punggung di pohon", "loop": true, "seconds": 1.2, "needs": "tree trunk 0.95 m behind the feet" },
 { "id": "sneak", "character": "bear3d", "group": "aneh", "title": "mengendap dua kaki", "loop": true, "seconds": 2, "speed": 0.7 }
+],
+"moods": [
+{ "id": "fire-behind", "title": "api di belakang", "use": "threat, revenge, escape, villain; put World3.fireWall behind him", "light": "lamp or fire at 0.5, 1.5, -2.6" },
+{ "id": "gold-below", "title": "emas menyala dari bawah", "use": "treasure, greed, secret, magic; hero = the glowing thing (chest, coins, box)", "light": "lamp or fire at 0, 0.55, 0.75" },
+{ "id": "window-rays", "title": "sinar jendela", "use": "room by day: memory, hope, prayer, decision; World3.solid(room) lets the walls hold the sun back", "light": "sun or moon from -0.72, 0.42, -0.42" },
+{ "id": "forest-rays", "title": "sinar hutan", "use": "lost, wonder, rescue, morning; trees behind and in front of him cut the light into shafts", "light": "sun or moon from -0.36, 0.62, -0.74" },
+{ "id": "lamp-above", "title": "lampu gantung", "use": "interrogation, secret meeting, loneliness; one lamp over the head, the rest sinks into the dark", "light": "lamp or fire at 0, 2.75, -0.15" },
+{ "id": "sunset-back", "title": "senja dari belakang", "use": "farewell, victory, love, long road; low sun behind him, camera looks into the light", "light": "sun or moon from 0.1, 0.2, -0.97" },
+{ "id": "moon-mist", "title": "malam bulan berkabut", "use": "ghost story, hunt, lonely walk; cold light from behind, warm windows or a lantern as the only warm spot", "light": "sun or moon from 0.2, 0.42, -0.88" },
+{ "id": "blast", "title": "ledakan", "use": "war, accident, climax; put World3.fireball behind him, t0 = second of the bang", "light": "lamp or fire at -0.5, 1.9, -4.2" }
 ]
 }

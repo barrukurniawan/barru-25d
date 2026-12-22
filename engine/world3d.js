@@ -17,6 +17,7 @@ uniform vec3 key,sun,rim,rimD,tint,fogC,shadeT,lit,alt; uniform vec2 fogR; unifo
 uniform sampler2D map;
 #endif
 ${NOISE}
+${HERO_LIGHT}
 uniform vec4 lampP[4]; uniform vec3 lampC[4]; vec3 lamps(vec3 c,vec3 w,vec3 n){ for(int i=0;i<4;i++) if(lampP[i].w>0.){ vec3 d=lampP[i].xyz-w; float r=length(d)/lampP[i].w, f=dot(n,d/max(length(d),1e-3)); r+=(fbm(w.xy*2.3+w.zx*1.7)-.5)*.09; float k=(r<.5?.78:r<1.?.4:0.)*smoothstep(-.05,.02,f); c=mix(c,min(mix(c,vec3(dot(c,vec3(.3,.5,.2))),.5)*lampC[i]*2.5+lampC[i]*.07,1.),k); } return c; }
 float shadow(vec3 w,float b){ vec4 s=shM*vec4(w,1.); vec3 c=s.xyz/s.w*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 0.; float a=0.; vec2 px=1./vec2(textureSize(shT,0)); for(int i=0;i<9;i++){ vec2 o=(vec2(float(i%3),float(i/3))-1.)*px; a+=step(texture(shT,c.xy+o).x+b*shK,c.z); } return a/9.; }
 // flat brush marks; f = fine marks, m = broad ones, both fade out before they get smaller than a pixel
@@ -36,17 +37,22 @@ void main(){
 #ifdef CARD
 vec4 k=texture(map,vU); if(k.a<.5) discard;
 #endif
-if(mode>.5){ o0=vec4(gl_FragCoord.z,0.,0.,1.); o1=vec4(0.); return; }
-vec3 n=normalize(vN), v=normalize(cameraPosition-vW), c; if(!gl_FrontFacing) n=-n; float w=1.;
+if(mode>.5){ o0=vec4(mode>1.5?length(vW-heP.xyz)*.01:gl_FragCoord.z,0.,0.,1.); o1=vec4(0.); return; }
+vec3 n=normalize(vN), v=normalize(cameraPosition-vW), c, own=lit; if(!gl_FrontFacing) n=-n; float w=1.;
 #ifdef CARD
-c=k.rgb/k.a*tint;
+c=k.rgb/k.a*tint; own=c; c*=dim;
 #else
-if(flatInk>.5) c=lit; else { float nz=(fbm(vR.xy*rough+vR.zx*rough*.7)-.5)*.34*(1.-hard); vec3 B=lit*vT; float tn=fract(sin(vC*12.9898)*437.585); if(vC>.5) B=min(B*(tn<.26?vec3(.86,.85,.89):tn>.74?vec3(1.09,1.07,1.04):vec3(1.)),1.); B=paint(B,vU*ps+vC*vec2(3.7,1.3)); bool on=dot(n,key)+nz>thr;
- if(on&&dot(n,sun)>.02&&shadow(vW+n*.03,.0045)+(fbm(vW.xz*7.+vW.y*5.)-.5)*.3>.5) on=false; c=on?B:B*shadeT; c=mix(c,B,glow);
- float fr=1.-max(dot(n,v),0.); if(dot(n,rimD)>.3&&n.y<.8&&fr>rimW+nz*.3) c=mix(c,rim,mix(.8,.45,hard));
+if(flatInk>.5) c=lit; else { float nz=(fbm(vR.xy*rough+vR.zx*rough*.7)-.5)*.34*(1.-hard); vec3 B=lit*vT; float tn=fract(sin(vC*12.9898)*437.585); if(vC>.5) B=min(B*(tn<.26?vec3(.86,.85,.89):tn>.74?vec3(1.09,1.07,1.04):vec3(1.)),1.); B=paint(B,vU*ps+vC*vec2(3.7,1.3)); own=B; bool on=dot(n,key)+nz>thr&&keyK>.5;
+ if(on&&dot(n,sun)>.02&&shadow(vW+n*.03,.0045)+(fbm(vW.xz*7.+vW.y*5.)-.5)*.3>.5) on=false; c=on?B*litC:B*shadeT; c=mix(c*dim,B,glow);
+ float fr=1.-max(dot(n,v),0.); if(dot(n,rimD)+rimAdd*(1.-hard)*2.2>.3&&n.y<.8&&fr>rimW-rimAdd*(1.-hard)+nz*.3&&(rimAdd<=0.||shadow(vW+n*.13,.02)<.5)) c=mix(c,rim,mix(.8,.45,hard));
  if(hard>.5){ vec3 a=n/(abs(n.x)+abs(n.y)+abs(n.z)); vec2 o=a.z<0.?(1.-abs(a.yx))*vec2(a.x<0.?-1.:1.,a.y<0.?-1.:1.):a.xy; vec2 z=floor((o*.5+.5)*31.+.5); w=2.+z.x*32.+z.y; } }
 #endif
-if(flatInk<.5) c=lamps(c,vW,normalize(vN)); c=mix(c,fogC,(1.-noFog)*clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(id>99.5?id*128.+vC:id,vD,edge+7.*fwidth(vD),w); }`;
+if(flatInk<.5){ c=lamps(c,vW,normalize(vN)); if(glow<.5) c=hero(c,own,vW,n,v,n.y>.86?2.:hard>.5?rimW+.12:rimW);
+#ifdef CARD
+ // drawn figures get the edge light too: where the drawing ends on the side of the light
+ if(heP.w>0.){ vec3 dx=dFdx(vW),dy=dFdy(vW); vec2 ux=dFdx(vU),uy=dFdy(vU); float D=ux.x*uy.y-ux.y*uy.x; vec3 Tu=(dx*uy.y-dy*ux.y)/D,Tv=(dy*ux.x-dx*uy.x)/D,d=heP.xyz-vW; float L=length(d); d/=L; vec3 q=d-n*dot(d,n); float a=length(q); q=normalize(q+vec3(0.,.25,0.)); vec2 o=vec2(dot(q,Tu)/dot(Tu,Tu),dot(q,Tv)/dot(Tv,Tv)); float e=0.; for(int i=1;i<=4;i++) e+=1.-step(.5,texture(map,vU+o*(.012+.011*float(i))).a); if(e>.5&&dot(d,-v)>-.1&&dot(own,vec3(.34))>.14&&L<heP.w*2.) c=mix(c,heE,.94); }
+#endif
+ } c=mix(c,fogC,(1.-noFog)*clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(id>99.5?id*128.+vC:id,vD,edge+7.*fwidth(vD),w); }`;
 const World3 = {
   live: [], sets: {}, skins: [], nextId: 100,
   // o.theme: 'day' | 'sunset' | 'night' | 'dramaticDark'; o.focus, o.shadowReach: middle and half size in metres of the area with cast shadows; o.light: 'side' (default) or 'back'
@@ -56,6 +62,7 @@ const World3 = {
   },
   // change the time of day; cheap, may be called inside drawFrame at a hidden cut. name = one of the four, or an own SceneTheme object
   theme(name, o = {}) {
+    if (!this.byMood && this.moodOff) this.moodOff();
     const look = this.look = Pack3.getTheme(name), G = Ink3.G, u = Ink3.p1.u, g = Ink3.p2.u, set = (c, h) => c.value.set(h), d = look.sky.disc, raise = (v, y) => { const q = new V3(...v).normalize(); if (q.y < y) { q.y = 0; q.setLength(Math.sqrt(1 - y * y)); q.y = y; } return q; }; if (o.light) this.light = o.light; if (o.focus) this.area.look = o.focus; if (o.shadowReach) this.area.reach = o.shadowReach;
     this.key = new V3(...look.key.direction); this.sun = this.light === 'back' ? raise(d ? d.direction : look.rim.direction, .42) : raise([look.key.direction[0], look.key.direction[1] * .8, look.key.direction[2]], .42); this.disc = d ? d.direction : [0, -1, 0];
     G.rimD.value.set(...look.rim.direction).normalize(); set(G.rim, look.rim.color); set(G.tint, look.cardTint); set(G.shadeT, look.tones.shade); set(G.fogC, look.fog.color); G.fogR.value.set(look.fog.near, look.fog.far); G.dusk.value.set(look.tones.shade).lerp(new THREE.Color('#FFFFFF'), .35);
@@ -96,7 +103,7 @@ const World3 = {
   // o.samples 8-14 in fast moves; o.pre(t, c) poses and moves things for this sub-frame; o.bg, o.fg, o.lw = defaults for the shot
   frame(t, cam, o = {}) {
     const n = o.samples || 1; for (let k = 0; k < n; k++) {
-      const tt = t + (n > 1 ? ((k + .5) / n - .5) * (o.shutter ?? .5) / FPS : 0), c = cam(tt); if (o.pre) o.pre(tt, c); for (const { asset, h } of this.live) if (h.visible) asset.update(1 / FPS, tt); Ink3.G.time.value = tt;
+      const tt = t + (n > 1 ? ((k + .5) / n - .5) * (o.shutter ?? .5) / FPS : 0), c = cam(tt); if (o.pre) o.pre(tt, c); for (const { asset, h } of this.live) if (h.visible) asset.update(1 / FPS, tt); Ink3.G.time.value = tt; if (Ink3.fx) Ink3.fx.tick(tt);
       Ink3.one({ up: [Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0], focus: Math.hypot(...c.pos.map((v, i) => v - c.at[i])), bg: o.bg ?? 6, fg: o.fg ?? 16, lw: o.lw ?? 2, fov: Pack3.COMIC_FOV.default, look: this.area.look, lookR: this.area.reach, lookD: 60, key: this.key, sun: this.sun, sunV: this.disc, glow: this.glow, ...c });
       Stage.a.globalAlpha = 1 / (k + 1); Stage.a.drawImage(Stage.gl.domElement, 0, 0, W, H);
     }
