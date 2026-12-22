@@ -1,0 +1,42 @@
+[
+ {
+  "text": "Satu pasar",
+  "s": 0.25,
+  "e": 1.11
+ },
+ {
+  "text": "mengejar",
+  "s": 1.11,
+  "e": 1.85
+ },
+ {
+  "text": "maling ini.",
+  "s": 1.85,
+  "e": 2.55
+ },
+ {
+  "text": "Tiap hari,",
+  "s": 3.27,
+  "e": 3.83
+ },
+ {
+  "text": "dia curi",
+  "s": 4.15,
+  "e": 4.81
+ },
+ {
+  "text": "satu ikan.",
+  "s": 4.81,
+  "e": 5.61
+ },
+ {
+  "text": "Tapi bukan dia",
+  "s": 6.49,
+  "e": 7.95
+ },
+ {
+  "text": "yang makan.",
+  "s": 7.95,
+  "e": 8.83
+ }
+]

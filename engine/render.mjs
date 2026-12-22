@@ -7,7 +7,7 @@ const cap = path.join(out, 'captions.json'), chunks = existsSync(cap) ? JSON.par
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=' + (process.platform === 'darwin' ? 'metal' : 'default'), '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
 async function open() {
   const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => console.error('PAGE ERROR', e.stack)); p.on('console', m => m.type() === 'error' && console.error('CONSOLE', m.text()));
-  await p.goto(pathToFileURL(path.join(here, 'page.html')).href); for (const f of ['three.js', 'ink.js', 'stage.js']) await p.addScriptTag({ path: path.join(here, f) }); await p.addScriptTag({ path: path.join(dir, 'film.js') });
+  await p.goto(pathToFileURL(path.join(here, 'page.html')).href); for (const f of ['three.js', 'ink.js', 'stage.js', 'cast.js']) await p.addScriptTag({ path: path.join(here, f) }); await p.addScriptTag({ path: path.join(dir, 'film.js') });
   const dur = await p.evaluate(async c => { window.CHUNKS = c; for (const f of (window.FONTS || [])) await document.fonts.load(f).catch(() => {}); Stage.init(); await build(); return DURATION; }, chunks); return { p, dur };
 }
 const grab = (p, t, q) => p.evaluate(([t, q]) => { drawFrame(t); return document.getElementById('c').toDataURL('image/jpeg', q).split(',')[1]; }, [t, q]);

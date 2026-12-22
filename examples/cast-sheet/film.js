@@ -1,0 +1,17 @@
+// Character sheet: look at the cast on its own before staging a film. node engine/render.mjs examples/cast-sheet stills 0,1,2,3,4,5
+const INK = '#0c0b08', DURATION = 6;
+const V = [
+ { tall: 172, wide: 60, belly: 1, skin: '#d9826c', skinD: '#9c4a56', top: '#e9dcc4', topD: '#a995b4', legs: '#5a405a', head: 'square', hair: '#1a1520', beard: '#1a1520', apron: '#4667b8', armR: [40, -8, 38, -40], armL: [38, 6, 30, -26], item: 'sutil' },
+ { tall: 158, wide: 44, skin: '#e2907c', skinD: '#a95660', top: '#e4603c', topD: '#a83a3c', legs: '#27356f', head: 'round', hat: 'hijab', hatC: '#3e8f86', hatD: '#235a68', armR: [36, 2, 40, -32], armL: [32, 24, 14, 12], item: 'sapu' },
+ { tall: 186, wide: 42, skin: '#c97560', skinD: '#8c4350', top: '#4667b8', topD: '#27356f', stripe: '#dfe0f0', legs: '#3b3550', head: 'long', hat: 'caping', armR: [34, 0, 36, -36], armL: [34, 4, 40, -30], item: 'sandal' },
+ { tall: 164, wide: 48, skin: '#e8a084', skinD: '#ab5c62', top: '#e3a84a', topD: '#a5623a', legs: '#6a4a5c', head: 'egg', hat: 'peci', beard: '#d9d4dc', brow: '#8583a3', armR: [36, 6, 34, -28], armL: [32, 26, 24, 50] },
+ { tall: 176, wide: 54, belly: .5, skin: '#d08068', skinD: '#944a54', top: '#7a55a8', topD: '#46306e', legs: '#2a3a78', head: 'square', hat: 'topi', hatC: '#e4603c', hatD: '#a83a3c', hair: '#1a1520', armR: [38, -4, 36, -40], armL: [36, 0, 34, -36] } ];
+async function build() {}
+function drawFrame(t) { const g = Stage.g, k = Math.floor(t); g.fillStyle = '#6f86cc'; g.fillRect(0, 0, W, H);
+  if (k === 0) V.forEach((o, i) => { g.save(); g.translate((i % 3) * 355 + (i > 2 ? 180 : 0), i > 2 ? 980 : 60); g.scale(3.5, 3.5); g.translate(-20, 0); villager(g, { ...o, shout: i % 2, seed: i + 3 }); g.restore(); });
+  if (k === 1) { g.save(); g.translate(20, 200); g.scale(.62, .62); catHead(g, { lid: .42, slit: 1, fish: true, px: 0 }); g.restore(); g.save(); g.translate(20, 1150); g.scale(.3, .3); catHead(g, { kid: 1, slit: 0 }, CAT.abu); g.restore(); g.save(); g.translate(520, 1150); g.scale(.3, .3); catHead(g, { happy: 1 }, CAT.oren); g.restore(); g.save(); g.translate(280, 1480); g.scale(.3, .3); catHead(g, { kid: 1, slit: 0, mouth: 1 }, CAT.putih); g.restore(); }
+  if (k === 2) for (let i = 0; i < 6; i++) { g.save(); g.translate((i % 2) * 540, Math.floor(i / 2) * 420 + 60); g.scale(4.5, 4.5); catRun(g, i / 6); g.restore(); }
+  if (k === 3) { g.save(); g.scale(.36, .36); catBody(g, CAT.oren, .2, 0); g.restore(); g.save(); g.translate(540, 0); g.scale(.36, .36); g.translate(0, 700); catBack(g, CAT.oren, .2, { fish: 1 }); g.restore(); g.save(); g.translate(0, 900); g.scale(.36, .36); g.translate(0, 700); catBack(g, CAT.abu, 0, { sit: 1 }); g.restore(); ['tomat', 'jeruk', 'kol', 'ikan'].forEach((k, i) => { g.save(); g.translate(540 + (i % 2) * 260, 950 + Math.floor(i / 2) * 180); g.scale(2.5, 2.5); heap(g, k, i + 1); g.restore(); }); g.save(); g.translate(600, 1400); g.scale(4, 4); puff(g, 2); g.restore(); }
+  if (k === 4) V.slice(0, 5).concat(V[2]).forEach((o, i) => { g.save(); g.translate((i % 3) * 355, i > 2 ? 980 : 60); g.scale(3.5, 3.5); g.translate(-20, 0); villager(g, { ...o, shout: i / 5, seed: i + 3, yaw: i === 5 ? 0 : .8, run: i / 6 }); g.restore(); });
+  if (k === 5) { sunDisc(g, 540, 900, 70); placeLabel(g, ['Pasar Minggu', '06.10 pagi'], t, 4.5, 6); const c = makeCanvas(1080, 700), q = c.getContext('2d'); backHeads(q, 1080, 700, 3); g.filter = 'blur(9px)'; g.drawImage(c, 0, 1220); g.filter = 'none'; }
+}

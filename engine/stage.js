@@ -11,18 +11,23 @@ const Stage = {
     this.out = document.getElementById('c'); this.g = this.out.getContext('2d'); this.acc = makeCanvas(W, H); this.a = this.acc.getContext('2d'); this.one = makeCanvas(W, H); this.o = this.one.getContext('2d'); this.sm = makeCanvas(W / 6, H / 6);
     const n = makeCanvas(540, 540), q = n.getContext('2d'), r = rng(77), im = q.createImageData(540, 540); for (let i = 0; i < im.data.length; i += 4) { const v = 128 + (r() - .5) * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } q.putImageData(im, 0, 0); this.noise = n;
   },
+  pre: null,                                     // pre(t): move objects for this sub-frame, so things that travel WITH the camera stay sharp while the set streaks
+  cur: null, show(set) { this.cur = set; },
+  grade: null,                                   // grade(t) -> [multiplyColour, amount, liftColour, amount] : colour script for day / dusk / night
   // layers are painted in the order they are created: back to front
-  layer(name, comp = 'source-over') { const s = new THREE.Scene(); this.layers[name] = { scene: s, comp, on: true }; this.order.push(name); return s; },
+  // a film can hold several sets: pass a set name and switch with Stage.show(name)
+  layer(name, comp = 'source-over', set = null) { const s = new THREE.Scene(); this.layers[name] = { scene: s, comp, set, on: true }; this.order.push(name); return s; },
   // cam(t) -> { pos:[x,y,z], at:[x,y,z], roll, fov }, blur(t) -> { layerName: px }
   frame(t, cam, blur, samples = 1, shutter = .55) {
     for (let k = 0; k < samples; k++) {
       const tt = t + (samples > 1 ? (k / samples - .5) * shutter / FPS : 0), c = cam(tt), b = blur(tt), C = this.cam;
-      C.fov = c.fov || 34; C.position.set(...c.pos); C.up.set(Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0); C.lookAt(...c.at); C.updateProjectionMatrix();
+      C.fov = c.fov || 34; C.position.set(...c.pos); C.up.set(Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0); C.lookAt(...c.at); C.updateProjectionMatrix(); if (this.pre) this.pre(tt, c);
       this.o.fillStyle = '#1b2a55'; this.o.fillRect(0, 0, W, H);
-      for (const n of this.order) { const L = this.layers[n]; if (!L.on) continue; this.gl.render(L.scene, C); const px = b[n] || 0; this.o.filter = px > .4 ? `blur(${px.toFixed(2)}px)` : 'none'; this.o.globalCompositeOperation = L.comp; this.o.drawImage(this.gl.domElement, -PAD, -PAD); this.o.globalCompositeOperation = 'source-over'; this.o.filter = 'none'; }
+      for (const n of this.order) { const L = this.layers[n]; if (!L.on || (L.set && L.set !== this.cur)) continue; this.gl.render(L.scene, C); const px = b[n] || 0; this.o.filter = px > .4 ? `blur(${px.toFixed(2)}px)` : 'none'; this.o.globalCompositeOperation = L.comp; this.o.drawImage(this.gl.domElement, -PAD, -PAD); this.o.globalCompositeOperation = 'source-over'; this.o.filter = 'none'; }
       this.a.globalAlpha = 1 / (k + 1); this.a.drawImage(this.one, 0, 0); this.a.globalAlpha = 1;
     }
     const g = this.g; g.globalAlpha = 1; g.drawImage(this.acc, 0, 0);
+    const G = this.grade && this.grade(t); if (G) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, W, H); if (G[3]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     const s = this.sm.getContext('2d'); s.filter = 'blur(7px) brightness(.95) contrast(1.35)'; s.drawImage(this.acc, 0, 0, W / 6, H / 6); s.filter = 'none';
     g.globalCompositeOperation = 'screen'; g.globalAlpha = .17; g.imageSmoothingQuality = 'high'; g.drawImage(this.sm, 0, 0, W, H);
     g.globalCompositeOperation = 'overlay'; g.globalAlpha = .13; const f = Math.floor(t * 12), r = rng(f + 3), ox = -r() * 500, oy = -r() * 500; for (let y = oy; y < H; y += 540) for (let x = ox; x < W; x += 540) g.drawImage(this.noise, x, y);
@@ -49,6 +54,15 @@ function caption(g, chunks, t) {
   const c = chunks.find((c, i) => t >= c.s && t < (chunks[i + 1] && chunks[i + 1].s - c.e < .5 ? chunks[i + 1].s : c.e + .25)); if (!c) return;
   const u = (t - c.s) / .1, k = lerp(1.06, 1, smooth((t - c.s) / .28)); g.save(); g.globalAlpha = clamp(.25 + u); g.translate(W / 2, 1544); g.scale(k, k);
   g.font = '700 74px Futura, "Jost", "Fredoka", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const w = g.measureText(c.text).width; if (w > 900) g.scale(900 / w, 900 / w);
-  g.fillStyle = '#000'; g.strokeStyle = '#0b0a06'; g.lineWidth = 19; g.strokeText(c.text, 0, 3); g.fillStyle = '#e6c044'; g.fillText(c.text, 0, 0); g.strokeStyle = '#e6c044'; g.lineWidth = 2; g.strokeText(c.text, 0, 0); g.restore();
+  // long chunks wrap to two lines, block stays centred on the same height (seen in 3 of 7 references)
+  const max = 760, words = c.text.split(' '); let L = [c.text]; if (g.measureText(c.text).width > max && words.length > 1) { let best = null; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(g.measureText(a).width, g.measureText(b).width); if (!best || m < best[0]) best = [m, [a, b]]; } L = best[1]; }
+  const wide = Math.max(...L.map(x => g.measureText(x).width)); if (wide > 900) g.scale(900 / wide, 900 / wide);
+  L.forEach((x, i) => { const y = (i - (L.length - 1) / 2) * 88; g.fillStyle = '#000'; g.strokeStyle = '#0b0a06'; g.lineWidth = 19; g.strokeText(x, 0, y + 3); }); L.forEach((x, i) => { const y = (i - (L.length - 1) / 2) * 88; g.fillStyle = '#e6c044'; g.fillText(x, 0, y); g.strokeStyle = '#e6c044'; g.lineWidth = 2; g.strokeText(x, 0, y); }); g.restore();
 }
+
+// place / date card: white, two lines, upper third. Only when the story jumps in place or time.
+function placeLabel(g, lines, t, a, b) { const k = Math.min(clamp((t - a) / .25), clamp((b - t) / .25)); if (k <= 0) return; g.save(); g.globalAlpha = k; g.font = '700 62px Futura, "Jost", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(10,14,40,.7)'; g.shadowBlur = 22; g.fillStyle = '#fff'; lines.forEach((x, i) => g.fillText(x, W / 2, 380 + i * 76)); g.restore(); }
+// low sun behind the subject: glowing disc + haze, for a back layer. r in canvas px
+function sunDisc(g, x, y, r, col = '#ffe08a') { const q = g.createRadialGradient(x, y, r * .8, x, y, r * 7); q.addColorStop(0, 'rgba(255,214,130,.85)'); q.addColorStop(.25, 'rgba(255,190,120,.38)'); q.addColorStop(1, 'rgba(255,170,110,0)'); g.fillStyle = q; g.fillRect(x - r * 7, y - r * 7, r * 14, r * 14); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+// soft light shafts as one card (put it on a 'screen' layer with blur 12-18). slant = sideways drift per unit height
+function shafts(w, h, n, col = '255,196,128', a = .5, slant = .5, seed = 3) { const c = makeCanvas(700, 700), g = c.getContext('2d'), r = rng(seed); for (let i = 0; i < n; i++) { const x = 700 * (i + .2 + r() * .5) / n * (1 - slant * .5), q = g.createLinearGradient(0, 0, 0, 700), ww = 40 + r() * 60; q.addColorStop(0, `rgba(${col},${a * (.6 + r() * .4)})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + ww, 0); g.lineTo(x + ww * 1.7 + slant * 700, 700); g.lineTo(x + slant * 700, 700); g.fill(); } return card(c, w, h, { add: true }); }

@@ -5,7 +5,13 @@ Studied 2026-12-22 in the browser, by seeking through each video and tiling fram
 - B `4dQZZ1sYVwY` How He Won the Impossible Medal Twice (85 s) - every 1.5 s, first 12.6 s at 0.2-0.4 s steps, caption timing measured at 0.1 s for the first 30 s
 - C `nS2rfO9gUKY` She Ate Toothpaste for 39 Days (91 s) - every 1.6 s
 
-Not analysed: the soundtrack (score, effects, voice were not listened to). The sound recipe in `audio.py` is our own.
+Round 2, same day, same method (all four: whole video at 1.0-1.4 s steps, close-ups of selected moves, frame-difference scan of the whole video at 0.3 s):
+- D `92633A3xa6w` He Broke Out To Fight Lions (115 s) - animal lead, comedy
+- E `HSxJah-b38E` She Survived Her Own Execution (99 s) - crowd, dialogue, drama
+- F `znIzAn88lSU` Why He Let Maggots Eat Him Alive (93 s) - survival, revenge
+- G `u3DRph6VJGo` History's Most Shameless Gold Digger (80 s) - two-hander, satire
+
+Sound: nobody has listened to the tracks. Only levels were measured (section 8). Timbre, instruments and mix choices in `audio.py` are our own.
 Method from SciSam, "Claude + Three.js = IMPOSSIBLE Viral Animations" (`Woq60Io0qUM`): have Claude study the frames first, build cards in 3D space, then check the film frame by frame. That video also reports that Zelva's clips are AI-generated; the frames agree with it (legs, costumes and scenery appear mid-move), but Zelva does not state it.
 
 ## 1. Look
@@ -34,7 +40,7 @@ Per scene: 1 cool family + 1 warm family + ink. Danger or death = night blue; tr
 
 ## 3. Captions (measured in B)
 - Futura Bold/Heavy, sentence case with punctuation, one line, `#e6c044`-like yellow, thick black outline, no box.
-- Centre y = 1544 of 1920 (80%), always the same place. Widest seen about 730 px.
+- Centre y = 1544 of 1920 (80%), always the same place. Widest seen about 730 px. Longer chunks wrap to two lines on the same spot (D, E, F).
 - 1-3 words, on screen about 0.6-1.4 s, next one follows without a gap.
 - In: about 0.1 s fade while settling from slightly larger to 100% within 0.3 s. No karaoke colouring.
 - Place/date label only when needed: white, same font, two lines, upper part of the frame (C 9.6 "Northern Canada / 1963").
@@ -57,4 +63,53 @@ Short sentences in the present tense, "the emperor" / "the stable boy" instead o
 | camera flights | `camKeys` through a real 3D room, so parallax is true |
 | lens blur | one blur value per depth layer, animated for rack focus |
 | whip blur | 8-16 sub-frames averaged |
-| costume morphs, crowds, back views | not automatic: draw a second card and swap it inside a whip |
+| body turn front > side > back | one card per view, `pickView` + `viewYaw`, swapped inside an orbit with 14 sub-frames |
+| crowds | `villager` specs + `crowd()`: every person redrawn each frame, out of step |
+| second set, time jump | `Stage.layer(name, comp, set)` + `Stage.show(set)`, `Stage.grade` for the colour script |
+| costume morphs | not automatic: draw a second card and swap it inside a whip or a wipe |
+
+## 6. Round 2: what the four new videos add
+**Pace, measured.** A big picture change (new framing or place) comes about every 1.7-1.9 s in all four. Most of them are camera moves, not cuts:
+
+| Video | big changes | hard cuts | share of cuts |
+|---|---|---|---|
+| D | 67 | 8 | 12% |
+| E | 54 | 3 | 6% |
+| F | 49 | 7 | 14% |
+| G | 47 | 4 | 9% |
+
+(Counted by script: a "cut" is one frame that holds more than half of the change. Slow pushes are not counted, so treat the numbers as close, not exact.) Almost no 0.3 s step is still: 0-2%.
+
+**Moves not in round 1**
+- **Body turn as an opener** (G 0-1.9): she faces us, turns to profile, then we are behind her and rising; the suitors on the floor appear. One second, three views, new information.
+- **Wipe by the hero's own head or hat** (G 6.3-6.9, 20.4): camera goes past the back of the head, which fills the lens; the place or person behind it is new.
+- **Wipe by a heap** (G 12.6-13.8): gold coins slide through the foreground, next person is behind them.
+- **Object at the lens as a threat** (F 60.3-62.2): rifle muzzle, black circle, face behind it stays sharp. Also a rake (D 67) and an open hand (F 11).
+- **Inside looking out** (D 39.8 from the fridge, 41.1 from a hole): we sit where the thing is.
+- **Hold the pose, change the light** (F 36.3 > 37.4): he crawls, day turns to night, he is still crawling. Time passes without a cut.
+- **Object between two people** (G 3.6, E 46.0): faces are cropped, only the hands and the thing they pass.
+
+**Crowds (E)** are built in planes, never as one mass:
+1. backs of heads at the lens, almost black, blurred, thin warm edge (E 0.2)
+2. one or two big, fully drawn people with their own silhouette and colour (E 56, 78)
+3. two or three rows behind them with less detail, fading into haze
+4. for power: straight top view, the crowd becomes a ring round one person (E 86)
+Mouths and fists move out of step. Every front-row person has a different head shape.
+
+**Animals (D)**: one solid mass plus one colour mark you can recognise from behind (cream cap, blue back). Fur = short ticks and a jagged edge, no shading. The acting is human: half-shut lids, side glance, smirk; the body stays an animal. Comic symbols are allowed in comedy only (dust clouds 1.4, stars 16.4).
+
+**Two-handers (G)**: each person owns one colour pair for the whole film (yellow + blue against black-green). The same staging returns at the end with the power reversed.
+
+## 7. Round 2: story
+- **First second is already the middle**: E opens on a raised sword and a line of dialogue, F on the bear, D on the escape. No set-up.
+- **Dialogue** (E, F): spoken lines go in the same yellow caption, no quote marks, no name; the picture shows who speaks. One or two lines per scene, the rest is narration.
+- **Rule of repeats** (D 52-80): try, escape, keeper reacts, try again. Same beat, shorter every time, tool gets sillier (branch, rocks, rake, mud ball).
+- **Plant and pay off** (E 33-36 > 97): a strange line early, forgotten, then it is the last line.
+- **Withheld name** (B, F): the real name comes only at the end, with one fact the viewer already knows (F: a film and its Oscar).
+- **Last lines seen**: a fact that flips the opening (A, C), a mirrored sentence ("He walked away with... / She walked away from...", G), a joke on a proverb (D), a prophecy that comes true (E), the real name (B, F).
+- **Colour script**: each chapter has its own light, and the last scene is calmer or darker than the first (D sunset, G black hall). The change of light says "new chapter" before the words do.
+
+## 8. Sound, by the numbers only
+- YouTube's own loudness figure for the four files: D -14.4, E -16.7, F -15.7, G -16.1 dB. Mix ours to -14 LUFS.
+- A, played once with the output muted and sampled about 4-5 times a second: typical level -20 dB, loud parts -13 dB, quiet parts -33 dB. Twice it falls close to silence for 0.2-0.3 s (about 21.2 s and 26.5 s). So the music is not a flat bed: leave a hole right before a turn.
+- Our recipe: driving plucks while things go wrong, `cut` to nothing just before the turn, one warm chord on the reveal. `audio.py` prints how far the voice sits above everything else; keep 10 dB or more.

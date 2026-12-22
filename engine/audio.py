@@ -1,5 +1,6 @@
 # <python with numpy> audio.py <film dir>   synthesises score + sfx from script.json "sfx"/"dur", mixes build/voice.wav -> build/mix.wav
-# sfx kinds: whoosh, thump, paper, chime. Everything is generated here, so there is nothing to license.
+# sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
+# "chords": sustained pads. "pattern": [{k:pluck|tick|shaker, from, to, step, n:[midi or null], g}] = a driving groove. "cut": [[from, to, gain]] silences the MUSIC, e.g. right before the turn.
 import sys, json, wave, numpy as np
 d = sys.argv[1]; sc = json.load(open(f"{d}/script.json")); SR = 48000; dur = sc["dur"]; N = int(dur * SR); rs = np.random.default_rng(4); mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
 def add(buf, at, x, g=1.0, pan=0.0):
@@ -9,16 +10,36 @@ def band(n, lo, hi): f = np.fft.rfftfreq(n, 1 / SR); s = np.fft.rfft(rs.standard
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def piano(m, l=3.2): t = np.arange(int(l * SR)) / SR; f = hz(m); return sum(np.sin(2 * np.pi * f * k * (1 + .0004 * k * k) * t) * np.exp(-t * (1.1 + .9 * k)) / k ** 1.7 for k in range(1, 7)) * np.minimum(1, t / .006)
 def pad(ms, l): t = np.arange(int(l * SR)) / SR; e = np.minimum(1, t / .7) * np.minimum(1, (l - t) / .8); return sum(np.sin(2 * np.pi * hz(m) * t * dt + p) for m in ms for dt, p in ((1, 0), (1.003, 1), (.997, 2))) * np.clip(e, 0, 1) / (3 * len(ms))
-for c in sc["chords"]: add(mus, c["t"], pad(c["n"], c["l"]), .11); [add(mus, c["t"] + i * c.get("arp", .18), piano(m + 12), .075, (-.3, .3)[i % 2]) for i, m in enumerate(c["n"])]
+for c in sc.get("chords", []): add(mus, c["t"], pad(c["n"], c["l"]), .11); [add(mus, c["t"] + i * c.get("arp", .18), piano(m + 12), .075, (-.3, .3)[i % 2]) for i, m in enumerate(c["n"])]
 def whoosh(l=.7): n = int(l * SR); t = np.linspace(0, 1, n); return (band(n, 250, 1100) * (1 - t) + band(n, 700, 3800) * t) * np.sin(np.pi * t ** 1.4) ** 2
 def thump(): t = np.arange(int(.5 * SR)) / SR; return np.sin(2 * np.pi * (46 * t + 5 * (1 - np.exp(-t * 26)))) * np.exp(-t * 9)
 def paper(): n = int(.42 * SR); t = np.linspace(0, 1, n); g = np.repeat(rs.random(42) ** 2, n // 42 + 1)[:n]; g = np.convolve(g, np.ones(240) / 240, "same"); return band(n, 1800, 8500) * g * np.sin(np.pi * t) ** .6
 def chime(): t = np.arange(int(1.6 * SR)) / SR; return sum(np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, k in ((1318.5, 4), (1975.5, 5), (2637, 7))) / 3 * np.minimum(1, t / .004)
-for s in sc["sfx"]: add(fx, s["t"], dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime)[s["k"]](), s.get("g", .3), s.get("pan", 0))
+def pluck(m): t = np.arange(int(.5 * SR)) / SR; f = hz(m); return sum(np.sin(2 * np.pi * f * k * t) * np.exp(-t * (7 + 4.5 * k)) / k ** 1.25 for k in range(1, 9)) * np.minimum(1, t / .003)
+def tick(m=0): t = np.arange(int(.09 * SR)) / SR; return (np.sin(2 * np.pi * 1150 * t) + .6 * np.sin(2 * np.pi * 1720 * t)) * np.exp(-t * 60)
+def shaker(m=0): n = int(.07 * SR); return band(n, 5000, 11000) * np.exp(-np.linspace(0, 6, n))
+def slap(): n = int(.16 * SR); t = np.arange(n) / SR; return band(n, 500, 4200) * np.exp(-t * 45) + .7 * np.sin(2 * np.pi * 120 * t) * np.exp(-t * 34)
+def boom(): t = np.arange(int(1.1 * SR)) / SR; return np.sin(2 * np.pi * (38 * t + 6 * (1 - np.exp(-t * 14)))) * np.exp(-t * 4.2)
+def voice(f0, F, env):                                                                    # harmonics of a gliding pitch shaped by moving formants [(freq array, width, gain)]
+    ph = 2 * np.pi * np.cumsum(f0) / SR; return sum(np.sin(k * ph) * sum(a * np.exp(-((k * f0 - f) / w) ** 2) for f, w, a in F) for k in range(1, 26)) * env
+def crowd(l=3.0):                                                                          # angry crowd: a dozen shouting voices, each with its own pitch, vowel and syllables
+    n = int(l * SR); t = np.arange(n) / SR; o = np.zeros(n)
+    for i in range(13): b = rs.uniform(125, 300); sy = np.clip(np.sin(2 * np.pi * rs.uniform(1.5, 3.1) * t + rs.uniform(0, 6)) * 1.7 + rs.uniform(-.5, .3), 0, 1); f = b * (1 + .16 * sy + .02 * np.sin(2 * np.pi * 5.5 * t + i)); o += voice(f, [(rs.uniform(620, 850), 170, 1), (rs.uniform(1050, 1450), 200, .7), (2600, 350, .25)], sy)
+    o = o / np.abs(o).max() + .22 * band(n, 300, 2400); e = np.minimum(1, t / .5) * np.minimum(1, (l - t) / .6); return o * np.clip(e, 0, 1)
+def paws(l=2.0): o = np.zeros(int((l + .1) * SR)); [o.__setitem__(slice(int(x * SR), int(x * SR) + 2400), band(2400, 180, 1500) * np.exp(-np.linspace(0, 7, 2400)) * rs.uniform(.6, 1)) for c in np.arange(0, l - .12, 1 / 2.9) for x in (c, c + .07, c + .17, c + .23) if x < l - .06]; return o
+def meow(l=.42, up=1.0): n = int(l * SR); u = np.linspace(0, 1, n); f = up * (560 + 330 * np.sin(np.pi * np.minimum(1, u * 1.25)) - 90 * u); return voice(f, [(850 + 900 * np.sin(np.pi * u), 420, 1), (2700 + 0 * u, 600, .45)], np.sin(np.pi * u ** .7) ** 1.2)
+def purr(l=1.2): n = int(l * SR); t = np.arange(n) / SR; return band(n, 60, 420) * (.25 + .75 * np.clip(np.sin(2 * np.pi * 25 * t), 0, 1) ** 2) * np.clip(np.minimum(t / .3, (l - t) / .4), 0, 1)
+for p in sc.get("pattern", []): [add(mus, x, {"pluck": pluck, "tick": tick, "shaker": shaker}[p["k"]](m), p.get("g", .1), p.get("pan", 0)) for i, x in enumerate(np.arange(p["from"], p["to"], p["step"])) for m in [p["n"][i % len(p["n"])]] if m is not None]
+t_ = np.arange(N) / SR; gate = np.ones(N)
+for a, b, g in sc.get("cut", []): gate *= 1 - (1 - g) * np.clip(np.minimum((t_ - a) / .05, (b - t_) / .3), 0, 1)
+mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom)
+for s in sc.get("sfx", []): x = KIND[s["k"]](**{k: s[k] for k in ("l", "up") if k in s}); add(fx, s["t"], x / np.abs(x).max(), s.get("g", .3), s.get("pan", 0))
 add(fx, 0, band(N, 120, 900), .012)                                                      # room tone
 w = wave.open(f"{d}/build/voice.wav"); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; assert w.getframerate() == SR
 k = int(sc.get("tail", .16) * SR); ir = rs.standard_normal(k) * np.exp(-np.linspace(0, 7, k)); wet = np.fft.irfft(np.fft.rfft(v, len(v) + k) * np.fft.rfft(ir, len(v) + k)); wet /= np.abs(wet).max() + 1e-9
 vo = np.zeros(N); i = int(sc.get("delay", 0) * SR); L = min(N - i, len(wet)); vo[i:i + L] = (np.pad(v / np.abs(v).max(), (0, k)) * .72 + wet * .05)[:L]
 env = np.convolve(np.abs(vo), np.ones(9600) / 9600, "same"); duck = (1 - .5 * np.clip(env / .1, 0, 1))[:, None]
-mix = mus * duck + fx + vo[:, None]; fade = int(.35 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]; mix = np.tanh(mix * 1.15) * .93
+duck2 = (1 - sc.get("duck_fx", .45) * np.clip(env / .1, 0, 1))[:, None]; bed = mus * duck + fx * duck2; on = env > .05
+lv = lambda x: 20 * np.log10(np.sqrt((x[on] ** 2).mean()) + 1e-9); print("voice over bed: %.1f dB (keep 10 or more, or the words drown)" % (lv(vo) - lv(bed.mean(1))))
+mix = bed + vo[:, None]; fade = int(.35 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]; mix = np.tanh(mix * 1.15) * .93
 o = wave.open(f"{d}/build/mix.wav", "wb"); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix * 32767).astype("<i2").tobytes()); print("mix.wav", dur, "s, peak", round(float(np.abs(mix).max()), 3))
