@@ -1,9 +1,9 @@
 ---
-name: zelva-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Use when the user says "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+name: barru-25d
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
-# Zelva-style 2.5D ink stories
+# Barru 2.5D ink stories
 
 Read `references/style-analysis.md` before designing a film: it holds the measured numbers (palette, captions, pacing, camera moves) and what was observed in which reference video.
 Working examples, start by copying the closest one (film.js + script.json):
@@ -14,7 +14,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 **What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a body turn made of three drawn views and a crowd of about six moving people. It does not get smooth in-between body rotation, crowds of hundreds or costume morphs. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
 
 ## Pipeline
-`S=~/.claude/skills/zelva-25d`. First time on a machine: `$S/setup.sh` (Node, Google Chrome, ffmpeg and uv needed).
+`S=~/.claude/skills/barru-25d`. First time on a machine: `$S/setup.sh` (Node, Google Chrome, ffmpeg and uv needed).
 1. **Story** (get approval first): one ordinary person, one decision, one object that turns the story, last line changes how the first image reads. Start in the middle of the event, plan a new picture about every 1.8 s, and pick the kind of last line first (section 7 of the analysis). Present tense, 6-10 words per sentence. True stories need a real source; never invent facts about real people.
 2. `script.json`: `chunks` = captions of 1-3 words, `say`/voice text, `dur`, `sfx`, and music: `chords`, `pattern` (driving plucks), `cut` (silence before the turn). Kinds are listed at the top of `audio.py`.
 3. **Voice**: the user's recording -> `build/voice.wav` (48 kHz mono). Placeholder on macOS: `say -v Damayanti -r 172 -o build/v.aiff -f build/say.txt` then ffmpeg to wav.
