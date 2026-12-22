@@ -134,13 +134,13 @@ export function createWaterSurfaceStrip(
     fromTriangles([[-w, 0, d], [w, 0, d], [w, 0, back], [-w, 0, back]], [0, 1, 2, 0, 2, 3]),
     fromTriangles([[-w, bottom, d], [w, bottom, d], [w, 0, d], [-w, 0, d]], [0, 1, 2, 0, 2, 3]),
   ]);
-  group.add(kit.mesh(body, 'waterBase', 'waterBody', { castShadow: false }));
+  group.add(kit.mesh(body, 'waterBase', 'waterBody', { castShadow: false, paint: 'water', paintAlt: 'waterLight', inkGroup: 'surface' }));
 
   const layer = (name: 'waveBack' | 'waveFront', rows: WaveRow[], slot: 'waterBase' | 'waterLight', ink: number): THREE.Group => {
     const holder = new THREE.Group();
     holder.name = name;
-    holder.add(kit.mesh(merge(rows.map(ridgeGeometry)), slot, `${name}Body`, { castShadow: false }));
-    holder.add(kit.mesh(merge(rows.map((row) => foamGeometry(row, rng))), 'waterFoam', `${name}Foam`, { castShadow: false, side: 'double' }));
+    holder.add(kit.mesh(merge(rows.map(ridgeGeometry)), slot, `${name}Body`, { castShadow: false, paint: 'water', paintAlt: 'waterLight', inkGroup: 'surface' }));
+    holder.add(kit.mesh(merge(rows.map((row) => foamGeometry(row, rng))), 'waterFoam', `${name}Foam`, { castShadow: false, side: 'double', inkGroup: 'surface' }));
     holder.add(kit.line(merge(rows.map((row) => crestInk(row, ink))), `${name}Ink`));
     group.add(holder);
     return holder;

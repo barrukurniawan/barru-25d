@@ -39,6 +39,17 @@ const PALETTES: Record<ThemeName, Palette> = {
     envSecondary: '#7E4C44',
     envAccent: '#D8503F',
     windowGlow: '#FFD27A',
+    glass: '#9A8FA6',
+    fire: '#F4822E',
+    fireCore: '#FFD75E',
+    wood: '#A06A4C',
+    woodAlt: '#734A3E',
+    roof: '#B8553F',
+    roofAlt: '#7D6C86',
+    metal: '#82758A',
+    cloth: '#EFC79C',
+    skylineFar: '#D8A6A6',
+    skylineNear: '#A283A0',
     waterBase: '#7C7FC4',
     waterLight: '#A594CF',
     waterFoam: '#FFDCC4',
@@ -72,6 +83,17 @@ const PALETTES: Record<ThemeName, Palette> = {
     envSecondary: '#3A3F70',
     envAccent: '#A4506A',
     windowGlow: '#FFC75A',
+    glass: '#2C3E78',
+    fire: '#F4822E',
+    fireCore: '#FFD75E',
+    wood: '#545080',
+    woodAlt: '#3E3C68',
+    roof: '#594C80',
+    roofAlt: '#3F4F88',
+    metal: '#5C6A9C',
+    cloth: '#8C9ACB',
+    skylineFar: '#34509A',
+    skylineNear: '#28407F',
     waterBase: '#26407F',
     waterLight: '#5A83C4',
     waterFoam: '#CFE0FA',
@@ -105,6 +127,17 @@ const PALETTES: Record<ThemeName, Palette> = {
     envSecondary: '#4B3A42',
     envAccent: '#C0322F',
     windowGlow: '#FF9A3C',
+    glass: '#4A3F48',
+    fire: '#F4822E',
+    fireCore: '#FFD75E',
+    wood: '#5F4A46',
+    woodAlt: '#463638',
+    roof: '#6E3B3A',
+    roofAlt: '#4B4650',
+    metal: '#5E5862',
+    cloth: '#9C8782',
+    skylineFar: '#6E4048',
+    skylineNear: '#4A3340',
     waterBase: '#3A3F52',
     waterLight: '#70606C',
     waterFoam: '#CBB9B4',
@@ -322,7 +355,7 @@ export function applySceneTheme(scene: THREE.Scene, theme: ThemeName | SceneThem
 }
 
 /** The sky is painted, not lit: colour dome, disc and stars. It follows the camera, so nobody can reach it. */
-function createSky(look: SceneTheme): THREE.Group {
+export function createSky(look: SceneTheme): THREE.Group {
   const sky = new THREE.Group();
   sky.name = 'sky';
   sky.userData.zDepthZone = 'sky';

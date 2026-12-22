@@ -85,3 +85,7 @@ Camera fields: `pos, at, up, fov, focus` (distance), `bg` (blur in px at infinit
 
 ## Limits, say them early
 Close to the look of the studied Short, not identical: it was most likely made with an image and a video model, so faces, hands and hair there have finer drawing and the cloth moves by itself. Here cloth and hair are stiff, fingers are simple, and each new character costs a modelling session (man and bear exist; others start from them). Injury stays graphic: red shapes and lines, no bones, no tissue. Platforms may still age-limit bloody scenes.
+
+## Characters in a built place (World3)
+`World3.init()` starts this engine and puts the pack of `src/` into the same scene, so do not call `Ink3.init` or `Ink3.frame` yourself. `World3.add(man3d())` adds a rig; pose it in `pre` of `World3.frame`, exactly as in a pure Ink3 film. Theme colours, haze and lamps reach the characters by themselves. `manWalk(man, metres / .75)` gives the legs and arms of a walk and returns the height of the hips.
+The numbers of the parts decide the ink: 1-19 characters, 20-23 ground and flat things without a line, 100 and up assets of the pack (one number per mesh, plus one per piece).

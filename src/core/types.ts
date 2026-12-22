@@ -14,11 +14,22 @@ export type GroundContact =
 
 /** Every colour of the 3D pack comes from one of these slots, so a theme can swap it. */
 export type ColorSlot =
-  // buildings, props, vehicles (batch 2-5)
+  // buildings, props, vehicles: envPrimary = main wall, envSecondary = trim, envAccent = door, flag
   | 'envPrimary'
   | 'envSecondary'
   | 'envAccent'
   | 'windowGlow'
+  | 'glass'
+  | 'fire'
+  | 'fireCore'
+  | 'wood'
+  | 'woodAlt'
+  | 'roof'
+  | 'roofAlt'
+  | 'metal'
+  | 'cloth'
+  | 'skylineFar'
+  | 'skylineNear'
   // water
   | 'waterBase'
   | 'waterLight'

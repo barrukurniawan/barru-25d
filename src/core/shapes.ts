@@ -19,16 +19,41 @@ export const mix = (a: number, b: number, u: number): number => a + (b - a) * u;
 
 export const mixPoint = (a: Vec3, b: Vec3, u: number): Vec3 => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
 
-/** Joins parts into one geometry with only position and normal, so that any mix of parts fits together. */
+/**
+ * Gives a geometry uv coordinates in metres when it has none: u runs along the surface, v up or across. Brush marks,
+ * wood grain and stone spots follow them. Parts with a grain of their own (planks, beams) bring their own uv.
+ */
+export function surfaceUv(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  if (geometry.getAttribute('uv') && geometry.userData.metricUv) return geometry;
+  const position = geometry.getAttribute('position');
+  const normal = geometry.getAttribute('normal');
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const [a, b, c] = [Math.abs(normal.getX(i)), Math.abs(normal.getY(i)), Math.abs(normal.getZ(i))];
+    if (b > a && b > c) uv.set([x, z], i * 2);
+    else if (a > c) uv.set([z, y], i * 2);
+    else uv.set([x, y], i * 2);
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geometry.userData.metricUv = true;
+  return geometry;
+}
+
+/** Joins parts into one geometry with only position, normal and uv in metres, so that any mix of parts fits together. */
 export function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const clean = parts.map((part) => {
+    surfaceUv(part);
     const flat = part.index ? part.toNonIndexed() : part;
     const bare = new THREE.BufferGeometry();
     bare.setAttribute('position', flat.getAttribute('position'));
     bare.setAttribute('normal', flat.getAttribute('normal'));
+    bare.setAttribute('uv', flat.getAttribute('uv'));
     return bare;
   });
-  return mergeGeometries(clean, false);
+  const merged = mergeGeometries(clean, false);
+  merged.userData.metricUv = true;
+  return merged;
 }
 
 /** Gives every triangle its own flat normal: hard, stone-like facets. */

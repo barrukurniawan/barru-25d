@@ -36,12 +36,12 @@ const MOVES = [
 function drawFrame(t) {
   if (t >= 100) return drawSingle(Math.floor(t - 100 + 1e-6), Math.round((t % 1) * 10));
   const i = Math.min(3, Math.floor(t / 2.5)), set = SETS[i]; if (shown !== set) { World3.show(set).theme(set); hero.visible = true; shown = set; }
-  World3.frame(t, tt => MOVES[i](tt - i * 2.5), { samples: 6, pre: (tt, c) => { hero.children[0].rotation.y = Math.atan2(c.pos[0] - .35, c.pos[2]); }, blur: { sky: 1.2, 'far-bg': 1.2, foreground: 13 } });
+  World3.frame(t, tt => MOVES[i](tt - i * 2.5), { samples: 2, pre: (tt, c) => { hero.children[0].rotation.y = Math.atan2(c.pos[0] - .35, c.pos[2]); }, bg: 5, fg: 15 });
 }
 function drawSingle(n, theme) {
-  const key = 'one' + n; if (shown !== key) { single.clear(); const a = P.catalog[n].create(); if (a.update) a.update(0, .8); single.add(a.group); single.userData.meta = a.meta; World3.show('one'); shown = key; }
-  World3.theme(SETS[theme]); Object.assign(World3.scene.fog, { near: 4e3, far: 9e3 }); const m = single.userData.meta, b = P.measure(single), c = b.getCenter(new THREE.Vector3()), flat = m.groundContact === 'surface';
+  const key = 'one' + n; if (shown !== key) { single.clear(); const a = P.catalog[n].create(); if (a.update) a.update(0, .8); single.add(World3.dress(a.group, a.meta.zDepthZone)); single.userData.meta = a.meta; World3.show('one'); shown = key; }
+  World3.theme(SETS[theme]); Ink3.G.fogR.value.set(4e3, 9e3); const m = single.userData.meta, b = P.measure(single), c = b.getCenter(new THREE.Vector3()), flat = m.groundContact === 'surface';
   hero.visible = m.zDepthZone === 'stage' || m.zDepthZone === 'foreground'; hero.position.set(flat ? 0 : -m.boundingSize.width / 2 - .75, 0, flat ? 0 : .3); hero.children[0].rotation.y = 0;
-if (hero.visible) b.union(P.measure(hero)); b.getCenter(c); const size = b.getSize(new THREE.Vector3());
+  if (hero.visible) b.union(P.measure(hero)); b.getCenter(c); const size = b.getSize(new THREE.Vector3());
   const d = flat ? 14 : Math.max(size.y / 2 / Math.tan(.2618), size.x / 2 / Math.tan(.1495)) * 1.18 + size.z / 2, y = flat ? .9 : c.y; World3.frame(0, () => ({ pos: [c.x + d * .22, y + d * (flat ? .4 : .08), c.z + d], at: [flat ? 0 : c.x, y, flat ? 0 : c.z], fov: 30 })); hero.position.set(.35, 0, 0);
 }

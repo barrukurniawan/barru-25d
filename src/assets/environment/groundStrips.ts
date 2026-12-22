@@ -87,7 +87,7 @@ function patches(parts: StripParts, slot: ColorSlot, name: string, density: numb
 export function createGroundGrass(options: GroundOptions = {}): AssetInstance<GroundRig> {
   const parts = startStrip(options, 24, 300);
   const { kit, group, rig, depth, rng } = parts;
-  rig.surface.add(kit.mesh(slab(depth, 0, options.apron), 'grass', 'meadow', { castShadow: false }));
+  rig.surface.add(kit.mesh(slab(depth, 0, options.apron), 'grass', 'meadow', { castShadow: false, inkGroup: 'surface', paintAlt: 'grassAlt' }));
 
   const strokes: THREE.BufferGeometry[] = [];
   spread(depth, 1.5, rng, (x, z) => {
@@ -115,8 +115,8 @@ export function createGroundGrass(options: GroundOptions = {}): AssetInstance<Gr
   const dark: THREE.BufferGeometry[] = [];
   const light: THREE.BufferGeometry[] = [];
   spread(depth, 0.42, rng, (x, z, i) => tuft(x, z, 0.16 + rng() * 0.16, i % 3 ? dark : light));
-  rig.details.add(kit.mesh(merge(dark), 'foliage', 'tufts', { outline: 0.007 }));
-  rig.details.add(kit.mesh(merge(light), 'grassAlt', 'tuftsLight', { outline: 0.007 }));
+  rig.details.add(kit.mesh(merge(dark), 'foliage', 'tufts', { outline: 0.007, inkGroup: 'none' }));
+  rig.details.add(kit.mesh(merge(light), 'grassAlt', 'tuftsLight', { outline: 0.007, inkGroup: 'none' }));
 
   const ticks: THREE.BufferGeometry[] = [];
   spread(depth, 0.5, rng, (x, z) => {
@@ -133,7 +133,7 @@ export function createGroundGrass(options: GroundOptions = {}): AssetInstance<Gr
 export function createGroundSoil(options: GroundOptions & { wet?: boolean } = {}): AssetInstance<GroundRig> {
   const parts = startStrip(options, 24, 330);
   const { kit, group, rig, depth, rng } = parts;
-  rig.surface.add(kit.mesh(slab(depth, 0, options.apron), 'soil', 'earth', { castShadow: false }));
+  rig.surface.add(kit.mesh(slab(depth, 0, options.apron), 'soil', 'earth', { castShadow: false, inkGroup: 'surface' }));
   patches(parts, 'soilAlt', 'wornPatches', 0.2, [0.3, 1.25], 0.34, 0.45, 17, 1);
   if (options.wet) patches(parts, 'waterLight', 'puddles', 0.035, [0.4, 0.95], 0.36, 0.22, 19, 2);
 
@@ -175,7 +175,7 @@ export function createGroundSoil(options: GroundOptions & { wet?: boolean } = {}
 export function createGroundSnow(options: GroundOptions = {}): AssetInstance<GroundRig> {
   const parts = startStrip(options, 24, 360);
   const { kit, group, rig, depth, rng } = parts;
-  rig.surface.add(kit.mesh(slab(depth, 0, options.apron), 'snow', 'snowField', { castShadow: false }));
+  rig.surface.add(kit.mesh(slab(depth, 0, options.apron), 'snow', 'snowField', { castShadow: false, inkGroup: 'surface', paintAlt: 'snowShade' }));
   const drifts: THREE.BufferGeometry[] = [];
   const crests: THREE.BufferGeometry[] = [];
   spread(depth, 0.13, rng, (x, z) => {
@@ -208,7 +208,7 @@ export function createGroundSnow(options: GroundOptions = {}): AssetInstance<Gro
     mound.translate(x, 0, z);
     mounds.push(mound);
   });
-  rig.details.add(kit.mesh(merge(mounds), 'snow', 'mounds', { outline: 0.008 }));
+  rig.details.add(kit.mesh(merge(mounds), 'snow', 'mounds', { outline: 0.008, inkGroup: 'surface' }));
 
   const meta = describe(draftOf('ground-snow', 'Ground strip, snow', 'winter, mountains, polar journey, silence', ['snow', 'winter', 'cold']), group, rig);
   return { group, rig, meta };
@@ -219,7 +219,7 @@ export function createGroundCobblestone(options: GroundOptions = {}): AssetInsta
   const parts = startStrip(options, 5, 390);
   const { kit, group, rig, depth, rng } = parts;
   const joint = -0.055;
-  rig.surface.add(kit.mesh(slab(depth, joint), 'mortar', 'joints', { castShadow: false }));
+  rig.surface.add(kit.mesh(slab(depth, joint), 'mortar', 'joints', { castShadow: false, inkGroup: 'surface' }));
 
   // three stone shapes, one unit wide and deep, top at 0; every copy is stretched to its place in the row
   const shapes = [0, 1, 2].map((k) => {

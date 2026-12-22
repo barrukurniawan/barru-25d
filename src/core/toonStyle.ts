@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DAY_PALETTE, HUMAN_HEIGHT, INK } from './palette';
+import { surfaceUv } from './shapes';
 import type { AssetMeta, AssetRig, ColorSlot, CommonOptions } from './types';
 
 /*
@@ -35,7 +36,29 @@ export function getToonGradient(border = 0.16): THREE.DataTexture {
   return texture;
 }
 
+/** Drawn surface: a few flat brush marks inside the two tones. engine/world3d.js paints them; plain three.js shows the flat colour. */
+export type PaintKind = 'plain' | 'wood' | 'bark' | 'stone' | 'plaster' | 'roof' | 'grass' | 'earth' | 'snow' | 'leaf' | 'cloth' | 'water';
+
+/** What a colour slot looks like when a mesh does not say it. */
+const SLOT_PAINT: Partial<Record<ColorSlot, PaintKind>> = {
+  bark: 'bark', deadwood: 'bark', wood: 'wood', woodAlt: 'wood',
+  stone: 'stone', stoneAlt: 'stone', rock: 'stone', ridgeFar: 'stone', ridgeNear: 'stone',
+  envPrimary: 'plaster', roof: 'roof', roofAlt: 'roof', cloth: 'cloth', envAccent: 'cloth',
+  grass: 'grass', hillFar: 'grass', hillNear: 'grass', soil: 'earth', snow: 'snow',
+  foliage: 'leaf', foliageAlt: 'leaf', foliageDark: 'leaf',
+};
+
 export interface MeshStyle {
+  /** drawn surface, default by colour slot */
+  paint?: PaintKind;
+  /** second colour of the brush marks, for example dry grass between green */
+  paintAlt?: ColorSlot;
+  /** meshes of one asset with the same group are one body for the ink: no line between them. Decals join 'surface' by themselves; 'none' = no line at all */
+  inkGroup?: string;
+  /** jump in depth, in metres, that already gets a line inside one mesh; default 0.06 */
+  inkDepth?: number;
+  /** true = ink on every hard corner. Default: when edgeInk is set */
+  hardEdges?: boolean;
   /** width of the ink hull in metres; 0 or undefined = no hull */
   outline?: number;
   /** width in metres of ink on sharp edges (THREE.EdgesGeometry); 0 or undefined = none */
@@ -59,6 +82,8 @@ export function outlineWidth(size: number): number {
 
 /** Builds the meshes of one asset and shares one material per colour slot between them. */
 export class ToonKit {
+  /** false = no hulls are built, because the renderer draws the ink itself (engine/world3d.js) */
+  static hulls = true;
   private readonly materials = new Map<string, THREE.Material>();
   private readonly colors: Partial<Record<ColorSlot, string>>;
   private readonly ink: boolean;
@@ -105,11 +130,11 @@ export class ToonKit {
   mesh(geometry: THREE.BufferGeometry, slot: ColorSlot, name: string, style: MeshStyle = {}): THREE.Mesh {
     const mesh = new THREE.Mesh(geometry, this.material(slot, style));
     mesh.name = name;
-    mesh.userData.colorSlot = slot;
+    dress(mesh, slot, style);
     mesh.castShadow = style.castShadow ?? true;
     mesh.receiveShadow = style.receiveShadow ?? true;
-    if (this.ink && style.outline) mesh.add(this.hull(geometry, style.outline, `${name}Outline`, style.fog ?? true));
-    if (this.ink && style.edgeInk) {
+    if (this.ink && ToonKit.hulls && style.outline) mesh.add(this.hull(geometry, style.outline, `${name}Outline`, style.fog ?? true));
+    if (this.ink && ToonKit.hulls && style.edgeInk) {
       const lines = edgeInkGeometry(geometry, style.edgeInk, style.edgeAngle ?? 28);
       if (lines) mesh.add(this.line(lines, `${name}Edges`, style.fog ?? true));
     }
@@ -129,7 +154,7 @@ export class ToonKit {
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
     mesh.name = name;
-    mesh.userData.colorSlot = slot;
+    dress(mesh, slot, style);
     mesh.castShadow = style.castShadow ?? false;
     mesh.receiveShadow = style.receiveShadow ?? true;
     return mesh;
@@ -151,6 +176,18 @@ export class ToonKit {
     markInk(mesh);
     return mesh;
   }
+}
+
+/** Notes for the renderer and for the themes. */
+function dress(mesh: THREE.Mesh, slot: ColorSlot, style: MeshStyle): void {
+  surfaceUv(mesh.geometry);
+  mesh.userData.colorSlot = slot;
+  mesh.userData.paint = style.paint ?? SLOT_PAINT[slot] ?? 'plain';
+  if (style.paintAlt) mesh.userData.paintAlt = style.paintAlt;
+  const inkGroup = style.inkGroup ?? (style.decal ? 'surface' : undefined);
+  if (inkGroup) mesh.userData.inkGroup = inkGroup;
+  if (style.inkDepth) mesh.userData.edge = style.inkDepth;
+  if (style.hardEdges ?? Boolean(style.edgeInk)) mesh.userData.hardEdges = true;
 }
 
 function markInk(mesh: THREE.Mesh): void {

@@ -34,6 +34,12 @@ function man3d(o = {}) {
   R.handTo = (n, dir, palm) => { const g = G[n], B = (d, p) => { const x = d.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)).normalize(); return new Quat().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new V3().crossVectors(x, y))); }; R.setWorldQ('hand' + n, B(dir, palm).multiply(B(v3(g.d), v3(g.inn)).invert())); };
   R.G = G; R.fist = (n, a = .2, sp = 0) => { const s = n === 'L' ? 1 : -1; for (let i = 0; i < 4; i++) { const k = a * (1 + .12 * i); R.turn('f' + n + i, 0, 0, -s * k); R.turn('g' + n + i, 0, 0, -s * k * 1.25); if (sp) R.b['f' + n + i].rotateX((1.5 - i) * -sp); } return R; }; R.blink(0); return R;
 }
+// walk cycle for man3d. ph = metres walked / 0.75 (one step per unit), k = size of the steps, lean = body forward. Call it after rest() and move root yourself:
+// const d = speed * t; M.rest(); M.root.position.set(x, manWalk(M, d / .75), z0 + d);   (rotate root to walk in another direction)
+function manWalk(R, ph, k = 1, lean = .05) {
+  const w = ph * Math.PI, s = Math.sin(w); for (const [n, o, q] of [['L', 0, 1], ['R', Math.PI, -1]]) { const a = Math.sin(w + o), up = Math.max(0, Math.cos(w + o)); R.turn('leg' + n, -a * .46 * k - .04 - up * .16 * k, 0, 0).turn('shin' + n, (.1 + up * .78 + Math.max(0, -a) * .12) * k, 0, 0).turn('foot' + n, (-up * .2 + Math.max(0, -a) * .3 - Math.max(0, a) * .12) * k, 0, 0); R.turn('up' + n, a * .42 * k, 0, -q * .47).turn('lo' + n, -.22 - Math.max(0, -a) * .38 * k, 0, -q * .06); R.fist(n, .24); }
+  R.turn('hips', lean * .4, -s * .1 * k, Math.cos(w) * .025 * k).turn('spine', lean * .5, s * .08 * k, 0).turn('chest', lean * .4, s * .12 * k, -Math.cos(w) * .02 * k).turn('head', -lean, -s * .08 * k, 0); return (-.012 - .03 * Math.abs(s)) * k;
+}
 // drawn skin: ink lines, hair, dirt; stage 1 = fresh claw marks, stage 2 = blood has run
 function manSkin(stage, o = {}) {
   const s = 1600, w = Math.round(1.3 * s), h = Math.round(.85 * s), c = makeCanvas(w * 3, h * 1.5), g = c.getContext('2d'), B = (x, y) => [(.65 - x) * s, (1.7 - y) * s], F = (x, y) => [w + (x + .65) * s, (1.7 - y) * s], r = rng(31), ink = '#3A1A22', L = (f, pts, k = 7, col = ink) => inkLine(g, pts.map(p => f(...p)), k, col), both = (f, pts, k) => { L(f, pts, k); L(f, pts.map(([x, y]) => [-x, y]), k); };

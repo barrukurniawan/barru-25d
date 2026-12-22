@@ -192,9 +192,13 @@
   "ink": {
    "color": "#141414",
    "hull": "inverted hull, BackSide, width = 0.4 % of the largest side; mountains 0.13 m, hills 0.055 m, clouds 0.7 % because they are far away",
-   "edges": "THREE.EdgesGeometry turned into thin bars, only on real corners (stone, rock, later: walls and furniture)",
+   "edges": "THREE.EdgesGeometry turned into thin bars, only on real corners (stone, rock, walls)",
    "inner": "a few tapered strokes: bark, cracks, leaf marks, billows; never hatching"
   },
+  "renderer": "engine/world3d.js draws every asset with the character engine ink3d.js: ink from depth, part number and hard corners; two tones with an uneven border; painted surfaces; sun shadow; one lens. MeshToonMaterial and hull are the fallback for plain three.js apps",
+  "pieces": "buildings and props are built from numbered pieces (src/core/build.ts): every plank, stone and tile has its own thin line and one of three tones; inner lines fade out when a piece gets smaller than about 10 px, the silhouette keeps its line until the haze takes it",
+  "paint": ["plain", "wood", "bark", "stone", "plaster", "roof", "grass", "earth", "snow", "leaf", "cloth", "water"],
+  "light": "one sun or moon and at most four local lamps with two flat bands (World3.lamp); at night most of the frame stays blue, only the lamp is warm",
   "color": "every mesh has userData.colorSlot; themes in src/core/themes.ts recolour the slots, geometry stays",
   "themes": ["day", "sunset", "night", "dramaticDark"],
   "scale": { "unit": "1 m", "human": 1.75, "origin": "bottom centre, y = 0 touches the ground" },

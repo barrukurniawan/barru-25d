@@ -7,7 +7,7 @@ import { nodePack, registryEntry, root } from './lib/pack3d.mjs';
 const pack = await nodePack();
 const registry = JSON.parse(readFileSync(path.join(root, 'registry.json'), 'utf8')).assets3d ?? [];
 const only = process.argv.slice(2).filter((argument) => !argument.startsWith('--'));
-const MAX_TRIANGLES = 90000;
+const MAX_TRIANGLES = 100000;
 const problems = [];
 const rows = [];
 
