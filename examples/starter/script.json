@@ -1,0 +1,9 @@
+{
+  "dur": 6,
+  "delay": 0.2,
+  "say": "Setiap sore, dia pulang ke desa. Hari ini, ada yang menunggu.",
+  "chunks": ["Setiap sore,", "dia pulang", "ke desa.", "Hari ini,", "ada yang", "menunggu."],
+  "chords": [{ "t": 0, "n": [48, 55, 60, 64], "l": 3.2 }, { "t": 3, "n": [45, 52, 57, 60], "l": 3 }],
+  "pattern": [{ "k": "pluck", "from": 0.3, "to": 5.4, "step": 0.375, "g": 0.1, "n": [60, null, 64, 67, null, 64, 72, null] }],
+  "sfx": [{ "t": 3.6, "k": "chime", "g": 0.14 }]
+}

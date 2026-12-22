@@ -7,3 +7,4 @@ __pycache__
 examples/*/build/*
 !examples/*/build/captions.json
 examples/*/*/build/
+films/

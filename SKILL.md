@@ -146,6 +146,7 @@ World3.lampAt(0, candle.sockets.light, 2.3, tt).lampAt(1, room.sockets.fire, 3.2
 
 Read `references/style-analysis.md` before designing a film: it holds the measured numbers (palette, captions, pacing, camera moves) and what was observed in which reference video.
 Working examples, start by copying the closest one (film.js + script.json):
+- `examples/starter/` - the smallest complete film in a 3D place, commented; the tutorial in `README.md` uses it
 - `examples/surat-terakhir/` - one person, one room, one object, quiet drama
 - `examples/kucing-pasar/` - animal hero, running crowd, chase, body turn, two sets, reveal
 - `examples/body-templates/` - the template library moving: head swap, props, horse, bird, fire

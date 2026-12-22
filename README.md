@@ -1,77 +1,368 @@
-# barru-25d - Claude skill for 2.5D comic-ink story Shorts
+# barru-25d
 
-A Claude Code skill that makes vertical story Shorts in a 2.5D ink look: drawings made by code, placed in a real 3D room, filmed by one moving camera with lens blur. No video generator, no paid API.
+Buat video cerita vertikal (1080x1920, 24 fps) bergaya komik tinta 2.5D. Semua gambar dibuat dari kode: tanpa AI pembuat gambar atau video, tanpa API berbayar.
 
-**Proofs** (placeholder computer voice):
-- [`examples/interior/proof.mp4`](examples/interior/proof.mp4), 13.5 s: five rooms: a letter by candle light, a map, a throne, a treasure chest, a bear beside the bed (music only)
-- [`examples/buildings/proof.mp4`](examples/buildings/proof.mp4), 12.5 s: a 3D man and a 3D grizzly in 3D places: village, bridge, night camp, castle, city (music only)
-- [`examples/environment/proof.mp4`](examples/environment/proof.mp4), 10 s: nature, four places in four times of day (music only)
-- [`examples/grizzly-attack-3d/proof.mp4`](examples/grizzly-attack-3d/proof.mp4), 8.2 s: the grizzly attack with real 3D characters in three.js, one unbroken camera that goes round them (drawn blood)
-- [`examples/grizzly-attack/proof.mp4`](examples/grizzly-attack/proof.mp4), 8.2 s: a grizzly attack, giant animal, whip pan, dive to a top view, face on the ground (drawn blood)
-- [`examples/kucing-pasar/proof.mp4`](examples/kucing-pasar/proof.mp4), 9.8 s: a cat, an angry market, a chase, a reveal
-- [`examples/surat-terakhir/proof.mp4`](examples/surat-terakhir/proof.mp4), 8.6 s: a postman gets his first letter
+Bisa dipakai lewat **Claude Code** sebagai skill, lewat **model AI lain** yang bisa membaca file dan menjalankan perintah, atau **sendiri** tanpa AI.
 
-Install:
+![Lima ruangan dengan pria dan beruang](assets/gallery-interior.jpg)
 
-    git clone https://github.com/barrukurniawan/barru-25d.git ~/.claude/skills/barru-25d
-    ~/.claude/skills/barru-25d/setup.sh
+> **For AI agents:** read [`AGENTS.md`](AGENTS.md) first. It has the workflow, the rules and the error table in English.
 
-`setup.sh` also links the second skill, **barru-cinematic** (`cinematic/SKILL.md`): shot lists, multiplane camera, attack recipe, hidden cuts.
+## Daftar isi
+1. [Yang kamu dapat](#1-yang-kamu-dapat)
+2. [Pasang](#2-pasang)
+3. [Pakai dengan AI](#3-pakai-dengan-ai)
+4. [Tutorial: video pertama](#4-tutorial-video-pertama)
+5. [Mengubah isi video](#5-mengubah-isi-video)
+6. [Teks, suara, dan musik](#6-teks-suara-dan-musik)
+7. [Masalah yang sering muncul](#7-masalah-yang-sering-muncul)
+8. [Batas kemampuan](#8-batas-kemampuan)
+9. [Contoh video](#9-contoh-video)
+10. [Galeri aset](#10-galeri-aset)
+11. [Isi folder](#11-isi-folder)
 
-Then ask Claude: "buat video style barru tentang ..." or "buat adegan sinematik ...".
+## 1. Yang kamu dapat
 
-Style studied from seven public Shorts by [Zelva Studio](https://www.youtube.com/@ZelvaStudio); all credit for the original look goes to them. This project is not affiliated with Zelva Studio and contains none of their footage, frames or characters. Method learned from [SciSam's video](https://www.youtube.com/watch?v=Woq60Io0qUM).
+| Bahan | Isi | Daftar lengkap |
+|---|---|---|
+| Tempat dan benda 3D | 43 aset: alam, bangunan, ruangan, perabot, benda cerita | [`SKILL.md`](SKILL.md), `registry.json` |
+| Karakter 3D | pria (wajah, rambut, janggut, warna bisa diganti) dan beruang | [`references/3d-engine.md`](references/3d-engine.md) |
+| Gerakan | 130 gerakan siap panggil: jalan, duduk, berdoa, berkelahi, menari | [`references/motions.md`](references/motions.md) |
+| Gambar 2D | 74 aset: tubuh, kepala, hewan, properti | [`references/body-templates.md`](references/body-templates.md) |
+| Waktu | `day`, `sunset`, `night`, `dramaticDark`, diganti dengan satu kata | [`SKILL.md`](SKILL.md) |
+| Suara | musik dan efek suara dibuat dari kode | [Bagian 6](#6-teks-suara-dan-musik) |
 
-## Ready movements
-130 movements for the 3D man and the 3D bear, by name: everyday (walk, run, sit, sleep, pick up, wave), work, feelings, prayer, fight, strange (crawl, zombie, moonwalk, slip, levitate) and dance. `Motion.track(man, [['walk', { to: [2, 0] }], ['wave'], ['faint']])` plays them one after the other with soft joints. Video: [`examples/motions/proof.mp4`](examples/motions/proof.mp4), 14 s. Guide: [`references/motions.md`](references/motions.md).
+## 2. Pasang
 
-![All movements of the man](assets/gallery-motions.jpg)
-![All movements of the bear](assets/gallery-motions-bear.jpg)
+**Yang dibutuhkan:** [Git](https://git-scm.com), [Node.js](https://nodejs.org), [Google Chrome](https://www.google.com/chrome/), [ffmpeg](https://ffmpeg.org), dan [uv](https://docs.astral.sh/uv/) (untuk Python).
 
-## 3D world pack
-43 places and things as real three.js geometry, drawn by the same ink engine as the 3D characters: sky, mountains, hills, trees, rocks, ground, water, houses, a castle, a city block, two skylines, a camp, a bridge, fences, a signpost, rooms with furniture, lamps, a treasure chest, letters, maps and books. People sit on the chairs, lie in the bed and hold the props by one call each. One call changes the time of day: `World3.theme('night')`. Batch 3 of 5, the plan is in [`BATCH_PLAN.md`](BATCH_PLAN.md).
+Di Mac dengan [Homebrew](https://brew.sh), yang belum ada bisa dipasang begini:
 
-![Five rooms with the man and the grizzly](assets/gallery-interior.jpg)
-![All 14 interior assets](assets/gallery-interior-assets.jpg)
-
-![3D man and grizzly in five places](assets/gallery-buildings.jpg)
-![All 11 buildings](assets/gallery-buildings-assets.jpg)
-
-![Four places, four times of day](assets/gallery-environment.jpg)
-![All 18 nature assets](assets/gallery-environment-assets.jpg)
-
-## Body templates
-Headless bodies in one ink style; every video only swaps head, costume colours and props.
-
-![Body templates](assets/gallery.png)
-![Side views](assets/gallery-side.png)
-![Frontier pack](assets/gallery-frontier.png)
-![Frontier props](assets/gallery-frontier-props.png)
-
+```bash
+brew install git node ffmpeg uv
 ```
-SKILL.md              rules for the agent
-cinematic/SKILL.md    camera and shot directing
-style-rules.json      line, shadow, colour and head-socket rules
-registry.json         index: pick an archetype (assets) or a 3D asset (assets3d) here
-BATCH_PLAN.md         roadmap of the 3D asset pack
-src/core/             toon material, ink, themes, depth zones, tiles, shapes, carpenter's tools (build.ts)
-src/assets/environment/ 3D sky, mountains, hills, trees, rocks, ground, water
-src/assets/buildings/ 3D houses, castle, city, camp, bridge, fences, signpost
-src/assets/interior-props/ 3D rooms, furniture, lamps, chest, letter, map, book
-assets/humans/        bodies without heads (SVG + JSON); 7 of them also from the side
-assets/animals/       grizzly-colossal, wolf-predator, warhorse, maggots, ribcage, ...
-assets/living-and-props/ campfire, log, stretcher, palisade, rifle, shovel, camera, ...
-assets/living-objects/ fire and smoke, tree, bush, plant
-assets/heads/ props/  starter heads and props, meant to be replaced
-assets/_template/     how to add a new archetype
-tools/                build, validate, preview, compose, mount-head
-engine/multiplane.js  flat planes at real distances, one camera
-engine/bodies.js      plays the templates in a film, with moving joints
-engine/ink3d.js       3D characters in the ink look: shapes, bones, fur, light, lens
-engine/motion*.js     ready movements for the 3D characters
-engine/parts3d.js     face, hair, beard, hands with options, for any 3D character
-engine/cast3d.js      man, hat, grizzly for that engine
-engine/world3d.js     films with the 3D pack: places, characters, time of day, lamps, all drawn by ink3d.js
-references/3d-engine.md  how to use it, recipes, limits
+
+Lalu pilih salah satu.
+
+**A. Untuk Claude Code** (jadi skill otomatis):
+
+```bash
+git clone https://github.com/barrukurniawan/barru-25d.git ~/.claude/skills/barru-25d
+cd ~/.claude/skills/barru-25d
+./setup.sh
 ```
-`npm run assets` rebuilds the SVG files and the registry, `npm run motions` rebuilds the movement tables, `npm run check` tests drawn assets, 3D assets and movements against the rules, `npm run typecheck` checks the code in `src/`.
+
+`setup.sh` juga memasang skill kedua, **barru-cinematic**, untuk mengatur kamera dan adegan.
+
+**B. Untuk AI lain atau dipakai sendiri** (folder bebas):
+
+```bash
+git clone https://github.com/barrukurniawan/barru-25d.git
+cd barru-25d
+./setup.sh
+```
+
+Pemasangan berhasil kalau baris terakhir bertuliskan `ready`.
+
+Sudah diuji di macOS saja. Linux belum diuji. Di Windows, coba lewat WSL, karena `setup.sh` dan `mux.sh` butuh shell Unix. Font teksnya Futura, bawaan Mac; di sistem lain hurufnya bisa berbeda.
+
+## 3. Pakai dengan AI
+
+### Claude Code
+Langsung minta:
+
+> buat video style barru tentang tukang pos yang menerima surat pertamanya
+
+### Model AI lain
+Syaratnya, aplikasi AI itu harus bisa **membaca dan menulis file** serta **menjalankan perintah** di komputermu. Chat biasa di browser hanya bisa menuliskan `film.js`; perintahnya kamu jalankan sendiri.
+
+Sebaiknya pilih model yang juga **bisa melihat gambar**, supaya ia bisa memeriksa hasilnya sendiri. Kalau tidak bisa, kamu yang melihat gambarnya dan memberi tahu apa yang salah.
+
+Buka folder `barru-25d` di aplikasi itu, lalu tempel:
+
+```text
+Baca AGENTS.md sampai selesai, lalu examples/starter/film.js, lalu SKILL.md.
+Ikuti aturannya. Pakai hanya aset dan gerakan yang ada di registry.json.
+
+Buat video 15 detik tentang: [TULIS CERITAMU]
+Suasana: [siang / senja / malam / gelap dramatis]
+
+Urutan kerja:
+1. Tulis cerita dan daftar adegan, lalu tunggu persetujuan saya.
+2. Salin examples/starter ke films/[NAMA], lalu ubah film.js dan script.json.
+3. Render gambar diam dulu, lihat hasilnya, dan perbaiki.
+4. Setelah bagus, baru render video, buat suara, dan gabungkan.
+5. Laporkan dengan jujur apa yang belum bagus atau belum dicek.
+```
+
+Kalau AI-nya hanya bisa chat, tempel isi `AGENTS.md`, `examples/starter/film.js`, dan bagian `SKILL.md` yang diperlukan ke dalam obrolan.
+
+Hasilnya bergantung pada kemampuan model. Minta satu adegan pendek dulu sebelum video panjang.
+
+## 4. Tutorial: video pertama
+
+Semua perintah dijalankan dari dalam folder `barru-25d`.
+
+**Langkah 1. Salin film pemula.** Folder `films/` tidak ikut ter-push ke GitHub, jadi aman untuk karyamu.
+
+```bash
+mkdir -p films
+cp -R examples/starter films/video-saya
+```
+
+**Langkah 2. Lihat gambar diamnya.** Angka di belakang adalah detik yang ingin dilihat.
+
+```bash
+node engine/render.mjs films/video-saya stills 0.5,2,3.5,5
+```
+
+Buka `films/video-saya/build/stills/sheet.jpg`. Hasilnya seperti ini:
+
+![Hasil film pemula](assets/tutorial-starter.jpg)
+
+**Langkah 3. Ubah `films/video-saya/film.js`**, lalu ulangi langkah 2 sampai gambarnya pas. Selalu perbaiki lewat gambar diam dulu, karena jauh lebih cepat daripada merender video.
+
+**Langkah 4. Render videonya.** Angka `3` berarti tiga bagian dikerjakan bersamaan. Kalau komputer terasa berat, pakai `1`.
+
+```bash
+node engine/render.mjs films/video-saya video 3
+```
+
+**Langkah 5. Buat musik dan efek suara.**
+
+```bash
+.venv/bin/python engine/audio.py films/video-saya
+```
+
+**Langkah 6. Gabungkan gambar dan suara.**
+
+```bash
+./engine/mux.sh films/video-saya films/video-saya/out.mp4
+```
+
+Videomu ada di `films/video-saya/out.mp4`.
+
+### Isi `film.js` pemula
+Setiap film punya empat bagian: bangun tempat, atur gerakan, atur kamera, gambar.
+
+```js
+// Starter film: copy this folder, then change place, time of day, movements, camera and captions.
+const INK = '#141414', DURATION = 6;                         // ink colour, length in seconds
+let man, acting;
+
+// 1. BUILD: runs once. Put the place and the characters into the world (metres, y = 0 is the ground).
+async function build() {
+  World3.init({ theme: 'sunset', shadowReach: 15, focus: [0, 0, -3] });          // day, sunset, night, dramaticDark
+  World3.floor('grass', { alt: 'grassAlt' });
+  World3.add(Pack3.tileAlongX(Pack3.createGroundGrass({ depth: 50 }), 5), { z: -14 });
+  World3.add(Pack3.tileAlongX(Pack3.createHillsRollingMid(), 3));
+  World3.add(Pack3.tileAlongX(Pack3.createMountainsRidgeFar(), 3));
+  World3.add(Pack3.createHouseMedievalCottage({ doorOpen: .6 }), { x: -2.2, z: -6 });
+  World3.add(Pack3.createTreeOak({ seed: 2 }), { x: 4.6, z: -9 });
+  World3.add(Pack3.createCloudPuffy(), { x: 14, y: 60 });
+
+  man = man3d({ clean: true, hairStyle: 'short', beardStyle: 'short' });
+  World3.add(man);
+  // 2. ACTING: movements by name, one after the other (all names: references/motions.md)
+  acting = Motion.track(man, [['walk', { to: [1, .6] }], ['wave', { face: 0, for: 3 }]], { x: -2.4, z: .6, ry: Math.PI / 2 });
+}
+
+// 3. CAMERA: keys [second, { position, look-at point, lens angle }]
+const cam = camKeys([
+  [0, { pos: [-3.4, 1.5, 14], at: [-2, 2.3, 0], fov: 30 }],
+  [3.5, { pos: [1.4, 1.6, 10], at: [1, 1.6, 0], fov: 30 }],
+  [6, { pos: [1.2, 1.6, 7], at: [1, 1.35, 0], fov: 30 }],
+]);
+
+// 4. DRAW: called for every frame. The picture may depend on t only, never on the frame before.
+function drawFrame(t) {
+  World3.frame(t, cam, { samples: 3, bg: 4, fg: 12, pre: tt => acting.pose(tt) });
+  caption(Stage.g, window.CHUNKS, t);                        // texts from build/captions.json
+}
+```
+
+Satu aturan penting: gambar hanya boleh bergantung pada `t` (detik). Frame dirender tidak berurutan, jadi `Math.random()` atau hitungan dari frame sebelumnya akan membuat video berkedip.
+
+## 5. Mengubah isi video
+
+Ukuran memakai meter. `x` = kiri dan kanan, `y` = tinggi, `z` = maju dan mundur; angka `z` lebih kecil berarti lebih jauh dari kamera.
+
+| Ingin | Ubah |
+|---|---|
+| Ganti waktu | `theme: 'night'` |
+| Tambah benda | `World3.add(Pack3.createTreePine({ seed: 3 }), { x: 3, z: -5 })` |
+| Putar atau besarkan benda | tambahkan `ry: Math.PI / 2` atau `s: 1.2` di posisinya |
+| Ganti gerakan | nama di `Motion.track`, misalnya `['run', { to: [1, .6] }]` atau `['dance-groove']` |
+| Ganti penampilan pria | `man3d({ clean: true, hairStyle: 'bun', beardStyle: 'full' })` |
+| Kamera mendekat | perkecil angka ketiga di `pos` |
+| Kamera mengikuti karakter | samakan angka pertama `pos` dan `at` dengan `x` karakter pada detik itu |
+| Pindah tempat | beri `set: 'desa'` dan `set: 'hutan'`, lalu `World3.show('hutan')` di `drawFrame` |
+| Panjang video | `DURATION` di `film.js` **dan** `dur` di `script.json` |
+
+Melihat semua nama yang tersedia:
+
+```bash
+node -e "const r=require('./registry.json');console.log(r.assets3d.map(a=>a.factory+'  '+a.title).join('\n'))"
+```
+
+```bash
+node -e "const r=require('./registry.json');console.log(r.motions3d.map(m=>m.character+'  '+m.id+'  '+m.title).join('\n'))"
+```
+
+### Karakter memakai benda
+Panggil di dalam `pre`, setelah karakter diberi gerakan:
+
+```js
+Motion.play(man, 'sit-chair', tt, Motion.seat(chair));       // duduk di kursi
+Motion.play(man, 'lie-down', tt, Motion.lie(bed));           // berbaring di ranjang
+Motion.hold(man, 'R', lantern);                              // pegang dengan tangan kanan
+Motion.hold(man, 'both', letter);                            // pegang dengan dua tangan
+World3.lampAt(0, candle.sockets.light, 2.3, tt);             // cahaya lilin
+```
+
+Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/interior/film.js).
+
+## 6. Teks, suara, dan musik
+
+**Teks di layar** ada di `build/captions.json` dalam folder filmmu. `s` = detik mulai, `e` = detik selesai. Tulis 1 sampai 3 kata per potong.
+
+```json
+[
+ { "text": "Setiap sore,", "s": 0.3, "e": 1.1 },
+ { "text": "dia pulang", "s": 1.1, "e": 1.8 },
+ { "text": "ke desa.", "s": 1.8, "e": 2.6 },
+ { "text": "Hari ini,", "s": 3.1, "e": 3.8 },
+ { "text": "ada yang", "s": 3.8, "e": 4.5 },
+ { "text": "menunggu.", "s": 4.5, "e": 5.5 }
+]
+```
+
+**Musik dan efek** diatur di `script.json`:
+
+| Bagian | Isi |
+|---|---|
+| `chords` | nada panjang di latar: `t` mulai, `n` nada MIDI, `l` lama |
+| `pattern` | nada berulang: `pluck`, `tick`, `shaker` |
+| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar` |
+| `cut` | bagian yang musiknya dimatikan, misalnya sebelum kejutan |
+
+**Suara narator** boleh ada, boleh tidak:
+
+1. Rekam suaramu, lalu ubah ke format yang dibutuhkan:
+
+   ```bash
+   ffmpeg -i rekaman.m4a -ar 48000 -ac 1 -c:a pcm_s16le films/video-saya/build/voice.wav
+   ```
+
+2. Tulis potongan teksnya di `chunks` dalam `script.json`, dengan kata yang sama seperti rekaman.
+3. Cocokkan waktu teks dengan suara. Perintah ini **menimpa** `captions.json`, dan pertama kali akan mengunduh model pengenal suara:
+
+   ```bash
+   .venv/bin/python engine/captions.py films/video-saya small id
+   ```
+
+4. Ulangi langkah 4 sampai 6 dari tutorial.
+
+## 7. Masalah yang sering muncul
+
+| Masalah | Penyebab dan solusi |
+|---|---|
+| `Cannot find module 'playwright'` atau `three.js` tidak ada | `./setup.sh` belum selesai, jalankan lagi |
+| `uv: command not found` | pasang [uv](https://docs.astral.sh/uv/), lalu `./setup.sh` lagi |
+| Chrome tidak ditemukan | pasang Google Chrome versi biasa |
+| `PAGE ERROR ... is not defined` | ada nama yang salah tulis di `film.js` |
+| `PAGE ERROR ... has already been declared` | nama itu sudah dipakai mesin, lihat daftarnya di [`AGENTS.md`](AGENTS.md) |
+| `Pack3.create... is not a function` | nama aset salah, cek dengan perintah di bagian 5 |
+| Benda tidak terlihat | ada di luar gambar kamera, atau masuk `set` lain |
+| Karakter diam | `acting.pose(tt)` atau `Motion.play` belum dipanggil di `pre` |
+| Teks tidak muncul | `build/captions.json` belum ada, atau `caption(...)` belum dipanggil |
+| `mix.wav` tidak ada saat menggabungkan | jalankan `audio.py` dulu |
+| Render terlalu berat | pakai `video 1` |
+
+## 8. Batas kemampuan
+- Karakter 3D baru satu tubuh pria (telanjang dada) dan satu beruang. Perempuan, anak, dan baju belum ada dalam 3D; gambar 2D punya lebih banyak tubuh.
+- Mulut dan alis pria 3D belum bergerak.
+- Kain dan rambut kaku. Tulisan di surat dan buku hanya coretan.
+- Ukuran keluaran 1080x1920. Layar lebar belum jadi pilihan resmi.
+- Gayanya mirip Zelva Studio, tetapi tidak sama persis.
+
+Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 3 dari 5 sudah selesai.
+
+## 9. Contoh video
+
+| Video | Isi | Lama |
+|---|---|---|
+| [interior](examples/interior/proof.mp4) | lima ruangan: surat, peta, singgasana, peti harta, ranjang | 13,5 dtk |
+| [motions](examples/motions/proof.mp4) | gerakan siap pakai dalam lima adegan | 14 dtk |
+| [buildings](examples/buildings/proof.mp4) | desa, jembatan, kemah malam, kastel, kota | 12,5 dtk |
+| [environment](examples/environment/proof.mp4) | empat alam, empat waktu | 10 dtk |
+| [grizzly-attack-3d](examples/grizzly-attack-3d/proof.mp4) | serangan beruang, kamera mengelilingi karakter (ada darah gambar) | 8,2 dtk |
+| [grizzly-attack](examples/grizzly-attack/proof.mp4) | serangan beruang versi gambar 2D (ada darah gambar) | 8,2 dtk |
+| [kucing-pasar](examples/kucing-pasar/proof.mp4) | kucing dikejar orang sepasar, dengan narasi | 9,8 dtk |
+| [surat-terakhir](examples/surat-terakhir/proof.mp4) | tukang pos dan surat pertamanya, dengan narasi | 8,6 dtk |
+
+Kode tiap video ada di `film.js` dalam folder yang sama. Salin yang paling mirip dengan idemu.
+
+## 10. Galeri aset
+
+**Isi ruangan**
+![Isi ruangan](assets/gallery-interior-assets.jpg)
+
+**Bangunan**
+![Bangunan](assets/gallery-buildings-assets.jpg)
+
+**Alam**
+![Alam](assets/gallery-environment-assets.jpg)
+
+<details>
+<summary><b>Gerakan pria dan beruang</b></summary>
+
+![Gerakan pria](assets/gallery-motions.jpg)
+![Gerakan beruang](assets/gallery-motions-bear.jpg)
+</details>
+
+<details>
+<summary><b>Tubuh dan properti 2D</b></summary>
+
+![Tubuh](assets/gallery.png)
+![Tampak samping](assets/gallery-side.png)
+![Paket frontier](assets/gallery-frontier.png)
+![Properti frontier](assets/gallery-frontier-props.png)
+</details>
+
+<details>
+<summary><b>Contoh adegan</b></summary>
+
+![Bangunan dengan karakter](assets/gallery-buildings.jpg)
+![Empat tempat, empat waktu](assets/gallery-environment.jpg)
+</details>
+
+## 11. Isi folder
+
+```text
+AGENTS.md             petunjuk untuk semua model AI
+SKILL.md              aturan lengkap dan tabel aset
+cinematic/SKILL.md    aturan kamera dan adegan
+registry.json         daftar semua aset dan gerakan
+style-rules.json      aturan garis, bayangan, dan warna
+BATCH_PLAN.md         rencana dan cara menambah aset
+references/           panduan rinci: gerakan, karakter 3D, tubuh 2D, gaya
+examples/             contoh film; mulai dari examples/starter
+films/                tempat videomu (kamu buat sendiri, tidak ikut ter-push)
+engine/               mesin gambar, render, suara, penggabungan
+src/                  aset 3D (TypeScript, tidak perlu di-build)
+assets/               gambar 2D (SVG) dan galeri
+tools/                pembuat dan pemeriksa aset
+```
+
+Kalau menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` tiga kali.
+
+```bash
+npm run typecheck
+npm run assets
+npm run motions
+npm run check
+```
+
+## Sumber gaya
+Gaya dipelajari dari tujuh Short publik [Zelva Studio](https://www.youtube.com/@ZelvaStudio); penghargaan untuk gaya aslinya milik mereka. Proyek ini tidak berafiliasi dengan Zelva Studio dan tidak memuat rekaman, gambar, atau karakter mereka. Cara belajarnya dari [video SciSam](https://www.youtube.com/watch?v=Woq60Io0qUM).
