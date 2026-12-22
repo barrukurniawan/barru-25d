@@ -64,10 +64,11 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/body-side/` - side views walking and running
 - `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
+- `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/turnaround-3d/` - 360 degree test sheet for 3D characters
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
-**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a crowd of about six moving people, and with the 3D engine free camera moves round a body. It does not get crowds of hundreds, costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely, but only the man and the grizzly exist so far and every new one has to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
+**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a crowd of about six moving people, and with the 3D engine free camera moves round a body. It does not get crowds of hundreds, costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely; the man can get any face, hair, beard and colour by options, but women, children, other body shapes, clothes and other animals still have to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
 
 ## Pipeline
 `S=~/.claude/skills/barru-25d`. First time on a machine: `$S/setup.sh` (Node, Google Chrome, ffmpeg and uv needed).
@@ -110,6 +111,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, walkSide, runSide, gallop, flap): plays the SVG templates with moving joints |
 | `engine/multiplane.js` | `Multi.frame`, `multiKeys`, `shake`, `grassRow`, `flatShadow`: flat planes at real distances, sharp at any zoom |
 | `engine/ink3d.js` | `Ink3.init/frame`, `Rig` (bones, fur, decals, drops, `reach`), shapes `sd` + `nets`, `sunsetField`: characters with volume in the ink look, see `references/3d-engine.md` |
+| `engine/parts3d.js` | ready-made `face3d`, `hair3d` (6 styles), `beard3d` (4 styles), `hand3d`: a new person by options only |
 | `engine/cast3d.js` | `man3d`, `hat3d`, `bear3d`, `farBear3d` |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |

@@ -1,4 +1,4 @@
-# Real 3D characters in the ink look (`engine/ink3d.js`, `engine/cast3d.js`)
+# Real 3D characters in the ink look (`engine/ink3d.js`, `engine/parts3d.js`, `engine/cast3d.js`)
 
 Use this when the camera must go **round** a character, over the head, or from a wide shot into a face without a cut. The templates in `assets/` are flat drawings: they only have the angles that were drawn. Here every character has volume, bones and fur; only code, no model files, no paid tools.
 
@@ -38,6 +38,26 @@ Metres, y up. The man (1.85 m) looks to +z, the bear (4.1 m) to +x.
 | `rig.drops(n, id, paint)` | flying things: `.put(i, pos, dir, length, width)`, then `.done()` |
 | `sunsetField({ soil, tufts, keep })` | grass, lake, hills, soil patch (`setSoil(0/1)`) |
 | `onto(shape, point, height)` | pulls a point onto the skin, for cuts, scars and straps |
+
+## A new person without modelling (`man3d` options, parts in `parts3d.js`)
+```js
+man3d({ clean: true,                                   // no dirt, cuts or blood on the skin
+  colors: { skin: ['#C98A5E', '#8E5648'], hair: ['#262227', '#100E12'], trou: ['#6A5341', '#3D2F27'] },
+  hairStyle: 'short', hair: { color: 'black', tips: null }, beardStyle: 'none',
+  face: { iris: ['#5A3A28', '#38231A'], age: .1, burn: .1, dirt: 0, stubble: 0, cut: false, mouth: 'closed', nose: .8, jaw: .95 } })
+```
+| Part | Options |
+|---|---|
+| `face3d` | `skin iris hair` colours, `age burn dirt stubble` 0-1, sizes round 1: `nose noseW jaw chin cheek eye browW`, `lips`, `mouth: 'open' / 'closed'`, `cut` |
+| `hair3d(rig, style, o)` | `long short swept bun ring none`; `color: black brown red blond grey white` or `[lit, shade, stroke]`, `tips` (second colour at the ends), `part`, `loose` (strands over the forehead) |
+| `beard3d(rig, style, o)` | `full short moustache none`; `color`, `len` |
+| `handBones` + `hand3d` | palm, two-joint fingers, thumb, nails, knuckle folds, palm creases; size through `man3d({ hand: 1.1 })` |
+| `rig.strands(mesh, shape, id, paint, { n, len, w, th, flow, free, pick })` | combed strands on any shape: mane, tail, thatch roof. `th: 0` = thin drawn strokes, `th > 0` = pointed locks |
+| `skinLine(shape, points, width)` | one drawn ink line that lies on a shape |
+
+Six examples in `examples/heads-3d/`. All parts share one standard head (chin 1.62, eyes 1.76, crown 1.89), so a new body only needs `headBones(def)` and `handBones(...)`. The body is still one muscular man with bare chest: women, children, heavy people and other clothes need their own body.
+
+Hair rules: give thin hairs on skin the skin's number (id 2), else every hair gets an outline and looks like a worm; keep one clean dark mass, put pointed locks only at the edge, and thin light strokes for the shine.
 
 Camera fields: `pos, at, up, fov, focus` (distance), `bg` (blur in px at infinity), `fg` (blur of near things), `lw` (line px), `env` (turns sky, sun and hills), `sunV` (visible sun), `sun` (shadow light), `key` (2-tone light), `amb` (0-1, more shade colour), `look`, `lookR` (area with sun shadows), `glow`.
 

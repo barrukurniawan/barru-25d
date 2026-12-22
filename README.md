@@ -42,6 +42,7 @@ tools/                build, validate, preview, compose, mount-head
 engine/multiplane.js  flat planes at real distances, one camera
 engine/bodies.js      plays the templates in a film, with moving joints
 engine/ink3d.js       3D characters in the ink look: shapes, bones, fur, light, lens
+engine/parts3d.js     face, hair, beard, hands with options, for any 3D character
 engine/cast3d.js      man, hat, grizzly for that engine
 references/3d-engine.md  how to use it, recipes, limits
 ```
