@@ -30,7 +30,9 @@ Never draw a new body for a video. Take one from `registry.json`, then change on
 
 **Forbidden:** changing outline colour or width, gradients, blur or glow inside a character, a third shadow tone, cross-hatching, editing the points of a template for one video, putting a head or face inside a body file, using another character's face from the reference videos. If no body fits, add a new archetype with `assets/_template/README.md`, and `node tools/validate-assets.mjs` must print `ok`.
 
-**Limits:** human templates are front view, animals side view (mirror with `scale(-1, 1)`). For a side or back view of a person use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
+**Views:** every human also has a side view: add `-side` to the body AND to the head (`hero-muscular-side` + `head-square-side`), facing right; mirror with `scale(-1, 1)`. Front view for talking and walking at the lens, side view for walking past, running, two people facing each other. Cut between the views, never blend them. A named character needs both a front and a profile head. Move with `gait.walkSide` / `gait.runSide`.
+
+**Limits:** no back view or 3/4 view of people yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
 
 ## Film
 
@@ -39,6 +41,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/surat-terakhir/` - one person, one room, one object, quiet drama
 - `examples/kucing-pasar/` - animal hero, running crowd, chase, body turn, two sets, reveal
 - `examples/body-templates/` - the template library moving: head swap, props, horse, bird, fire
+- `examples/body-side/` - side views walking and running
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
 **What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a body turn made of three drawn views and a crowd of about six moving people. It does not get smooth in-between body rotation, crowds of hundreds or costume morphs. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
@@ -81,7 +84,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/ink.js` | `shape` (flat fill + hard shadow `shade/sh` + sun `rim` + brush outline), `brush`, `hatch`, `stipple`, `dry`, `flecks`, `clipIn`. Seeded, so lines never flicker |
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
 | `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
-| `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, gallop, flap): plays the SVG templates with moving joints |
+| `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, walkSide, runSide, gallop, flap): plays the SVG templates with moving joints |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 

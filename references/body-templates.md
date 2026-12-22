@@ -33,6 +33,17 @@ Static picture without a film: `node tools/compose.mjs spec.json out.svg` (same 
 - talking: switch `mouth` between `neutral` and `open` every 2-3 frames; blink 3 frames every 2-4 s.
 - fire: `frame: t * 12`; smoke puffs `smoke.p0..p3`: move up 260, scale .7 to 1.4, fade the last 20%.
 
+## Side view
+Ids end in `-side`, facing right. `rightArm`, `rightLeg` = near side; `leftArm`, `leftLeg` = far side, painted in the shadow tone. Negative degrees swing a limb forward, `rightShin` positive bends the knee back.
+```js
+const u = t * .9, k = 1;                              // u = step cycles; k = stride: 1 normal, .6 old, .5 long robe
+const L = M.ground.y - M.joints.rightLeg.y;            // leg length in units
+x = x0 + u * 4 * L * Math.sin(25 * k * Math.PI / 180) * .86 * scale;   // travel that matches the feet
+g.translate(0, gait.bobSide(u, k) * L / 500);          // keeps the feet on the ground
+drawBody(g, 'gaunt-elder-side', { head: 'head-elder-side', pose: gait.walkSide(u, k) });
+```
+Running: `gait.runSide(u)` at about 2 cycles per second. Full code: `examples/body-side/film.js`.
+
 ## Proportions of the seven bodies
 Heads tall = body height / head height. The reference column was read by eye off contact sheets; the template column is measured. The templates are new drawings, not tracings.
 

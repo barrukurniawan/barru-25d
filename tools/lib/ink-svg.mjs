@@ -34,13 +34,15 @@ export const xf = (P, x, y, rot = 0, k = 1, flip = 1) => P.map(p => { const a = 
 export class Asset {
   constructor(id, vb, palette) { this.id = id; this.vb = vb; this.palette = palette; this.n = 0; this.joints = {}; this.layers = {}; this.used = new Set(); }
   // flat fill + one hard shadow (o.sh offset and/or o.shades polygons) + details clipped to the shape + ink outline
+  // this.far = true: everything is painted in the shadow tone (the arm and leg on the far side of a side view)
   shape(P, slot, o = {}) {
+    if (this.far) o = { ...o, sh: null, shades: null, lit: null }; const base = this.far ? slot + '-sh' : slot;
     this.used.add(slot); const d = bez(P), id = `${this.id}-c${++this.n}`; let inn = '';
     if (o.sh) { const [x, y] = o.sh; inn += `<path class="${slot}-sh" fill-rule="evenodd" d="M-900 -900H3900V3900H-900Z${bez(P.map(p => [p[0] - x, p[1] - y, ...(p[2] ? [1] : [])]))}"/>`; }
     if (o.lit) inn += `<path class="${slot}-sh" fill-rule="evenodd" d="M-900 -900H3900V3900H-900Z${bez(o.lit)}"/>`;
     if (o.inner) inn += o.inner; for (const q of o.shades || []) inn += `<path class="${slot}-sh" d="${bez(q)}"/>`; if (o.over) inn += o.over;
     for (const l of o.lines || []) inn += line(l[0], l[1] || RULES.inner, l[2]); inn += o.marks || '';
-    return `<path class="${slot}" d="${d}"/>` + (inn ? `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inn}</g>` : '') + (o.w === 0 ? '' : o.ol ? o.ol.map((q, i) => ink(ribbon(q, o.w || RULES.outline, { taper: 0, tip: o.tips && o.tips[i] }))).join('') : ink(ribbon(P, o.w || RULES.outline, { closed: true, seed: o.seed }), true));
+    return `<path class="${base}" d="${d}"/>` + (inn ? `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inn}</g>` : '') + (o.w === 0 ? '' : o.ol ? o.ol.map((q, i) => ink(ribbon(q, o.w || RULES.outline, { taper: 0, tip: o.tips && o.tips[i] }))).join('') : ink(ribbon(P, o.w || RULES.outline, { closed: true, seed: o.seed }), true));
   }
   flat(P, slot) { this.used.add(slot); return `<path class="${slot}" d="${bez(P)}"/>`; }
   limb(J, wd, slot, o = {}) { return this.shape(limbPts(J, wd, o.step, o), slot, o.open ? { ...o, ol: limbInk(J, wd, o.step, o) } : o); }

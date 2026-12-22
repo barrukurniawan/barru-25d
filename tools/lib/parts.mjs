@@ -18,14 +18,14 @@ export function hand(A, id, at, a, k, side, slot = 'skin', base = 'relaxed', ope
   const ol = P => open ? { ol: [T(P)] } : {}, pose = (name, H) => A.shape(T(H.out), slot, { sh, w, ...ol(H.out), lines: H.lines.map(l => [T(l.filter(Array.isArray)), l.find(Number.isFinite) || 4]) }) + A.shape(T(H.thumb), slot, { sh: [8 * k, 6 * k], w: w * .85 });
   const pack = (n, body, hide) => `<g id="${id}.${n}"${hide ? ' display="none"' : ''}>${body}</g>`;
   const g = A.g(id, at, pack('relaxed', pose('relaxed', HAND[base])) + pack('grip', pose('grip', HAND.grip), 1) + pack('open', A.shape(T(openHand()), slot, { sh, w, ...ol(openHand()), lines: [[T([[-22, 36], [2, 50], [22, 40]]), 3.5], [T([[34, 30], [22, 52], [20, 72]]), 3.5]] }), 1));
-  A.hands ??= {}; A.hands[side < 0 ? 'left' : 'right'] = { group: id, grip: pt(T([[0, 78]])[0]), angle: Math.round(a * 57.296), poses: ['relaxed', 'grip', 'open'] }; return g;
+  A.hands ??= {}; A.hands[id.replace('Hand', '')] = { group: id, grip: pt(T([[0, 78]])[0]), angle: Math.round(a * 57.296), poses: ['relaxed', 'grip', 'open'] }; return g;
 }
 const pt = p => ({ x: Math.round(p[0]), y: Math.round(p[1]) });
 // arm: shoulder S, elbow E, wrist W. up/fo = widths, su/sf = colour slots, over = extra drawing on top (sleeve, armour), foreOver = drawn inside the forearm group.
 // When both pieces share a colour the elbow has no ink across it: an inked disc under the joint keeps the outline closed at any bend.
 const joint = (A, p, r, slot) => A.shape(ell(p[0], p[1], r + 1.5, r + 1.5, 14), slot, {});
 export function arm(A, side, o) {
-  const n = side < 0 ? 'left' : 'right', { S, E, W } = o, a = ang(E, W), sh = o.sh || [22, 6], one = o.su === o.sf, hs = o.hs || 'skin', hOne = hs === o.sf && !o.foreOver, fo = o.foreFirst ? 'e' : 's';
+  const n = o.name || (side < 0 ? 'left' : 'right'), { S, E, W } = o, a = ang(E, W), sh = o.sh || [22, 6], one = o.su === o.sf, hs = o.hs || 'skin', hOne = hs === o.sf && !o.foreOver, fo = o.foreFirst ? 'e' : 's';
   if (one) o.fo = [o.up.at(-1), ...o.fo.slice(1)];
   const fOpen = (one ? fo.replace('e', 's') : '') + (hOne ? 'e' : '');
   const fore = A.g(`${n}Forearm`, E, (hOne ? joint(A, W, o.fo.at(-1) / 2, o.sf) : '') + A.limb([E, mix(E, W, .5), W], o.fo, o.sf, { sh, marks: o.foreMarks, lines: o.foreLines, open: fOpen || undefined }) + hand(A, `${n}Hand`, W, a, o.hand, side, hs, o.pose, hOne) + (o.foreOver || ''));
@@ -34,7 +34,7 @@ export function arm(A, side, o) {
 }
 // leg: hip H, knee K, ankle F
 export function leg(A, side, o) {
-  const n = side < 0 ? 'left' : 'right', { H, K, F } = o, sh = o.sh || [24, 4], one = o.su === o.sl; if (one) o.lo = [o.up.at(-1), ...o.lo.slice(1)];
+  const n = o.name || (side < 0 ? 'left' : 'right'), { H, K, F } = o, sh = o.sh || [24, 4], one = o.su === o.sl; if (one) o.lo = [o.up.at(-1), ...o.lo.slice(1)];
   const shin = A.g(`${n}Shin`, K, A.limb([K, mix(K, F, .5), F], o.lo, o.sl, { sh, marks: o.loMarks, lines: o.loLines, open: one ? 's' : undefined }) + (o.foot || '')), up = A.limb([H, mix(H, K, .5), K], o.up, o.su, { sh, lines: o.upLines, open: one ? 'e' : undefined });
   return A.g(`${n}Leg`, H, (one ? joint(A, K, o.up.at(-1) / 2, o.su) : '') + (o.loFirst ? shin + up : up + shin) + (o.over || ''));
 }

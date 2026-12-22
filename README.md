@@ -19,12 +19,13 @@ Style studied from seven public Shorts by [Zelva Studio](https://www.youtube.com
 Headless bodies in one ink style; every video only swaps head, costume colours and props.
 
 ![Body templates](assets/gallery.png)
+![Side views](assets/gallery-side.png)
 
 ```
 SKILL.md              rules for the agent
 style-rules.json      line, shadow, colour and head-socket rules
 registry.json         index: pick an archetype here
-assets/humans/        7 bodies without heads (SVG + JSON)
+assets/humans/        7 bodies without heads, front and side view (SVG + JSON)
 assets/animals/       warhorse, quadruped-generic, bird-generic
 assets/living-objects/ fire and smoke, tree, bush, plant
 assets/heads/ props/  starter heads and props, meant to be replaced

@@ -1,0 +1,87 @@
+{
+ "id": "gaunt-elder-side",
+ "category": "humans",
+ "title": "Elder, gaunt, side view",
+ "heightMeters": 1.78,
+ "use": "old adviser, hermit, monk, beggar, schemer, grandfather",
+ "tags": ["old", "thin", "poor", "wise", "schemer"],
+ "frontView": "gaunt-elder",
+ "shape": "thin cylinder",
+ "view": "side, facing right",
+ "fitHeads": ["elder-side", "square-side"],
+ "svg": "gaunt-elder-side.svg",
+ "viewBox": [0, 0, 1000, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 580, "y": 430 },
+ "headScale": 0.7,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "leftArm",
+   "z": 5
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 468, "y": 566 },
+  "leftHand": { "x": 570, "y": 968 },
+  "leftForearm": { "x": 480, "y": 778 },
+  "leftArm": { "x": 508, "y": 566 },
+  "leftShin": { "x": 536, "y": 1220 },
+  "leftLeg": { "x": 520, "y": 1060 },
+  "rightShin": { "x": 510, "y": 1220 },
+  "rightLeg": { "x": 494, "y": 1060 },
+  "legs": { "x": 580, "y": 1060 },
+  "torso": { "x": 580, "y": 1060 },
+  "rightHand": { "x": 530, "y": 968 },
+  "rightForearm": { "x": 440, "y": 778 },
+  "rightArm": { "x": 468, "y": 566 },
+  "cloakFront_optional": { "x": 468, "y": 566 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 601, "y": 1033 },
+   "angle": -25,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 561, "y": 1033 },
+   "angle": -25,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E3A08C", "shadow": "#A9606A" },
+  "primary": { "base": "#8E86B8", "shadow": "#5C5488" },
+  "accent": { "base": "#E2D3B4", "shadow": "#A8928E" },
+  "leather": { "base": "#8A5A3E", "shadow": "#583530" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "cloak": { "base": "#3B3550", "shadow": "#231E38" }
+ }
+}

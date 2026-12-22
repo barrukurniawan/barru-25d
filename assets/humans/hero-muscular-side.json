@@ -1,0 +1,88 @@
+{
+ "id": "hero-muscular-side",
+ "category": "humans",
+ "title": "Hero, muscular, side view",
+ "heightMeters": 1.9,
+ "use": "soldier, wrestler, blacksmith, bodyguard, strong lead",
+ "tags": ["strong", "young", "lead", "soldier", "worker"],
+ "frontView": "hero-muscular",
+ "shape": "inverted trapezoid",
+ "view": "side, facing right",
+ "fitHeads": ["square-side", "round-side", "youth-side"],
+ "svg": "hero-muscular-side.svg",
+ "viewBox": [0, 0, 1000, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 520, "y": 330 },
+ "headScale": 0.68,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "leftArm",
+   "z": 5
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 492, "y": 462 },
+  "leftHand": { "x": 560, "y": 868 },
+  "leftForearm": { "x": 510, "y": 668 },
+  "leftArm": { "x": 532, "y": 462 },
+  "leftShin": { "x": 538, "y": 1150 },
+  "leftLeg": { "x": 518, "y": 930 },
+  "rightShin": { "x": 512, "y": 1150 },
+  "rightLeg": { "x": 492, "y": 930 },
+  "legs": { "x": 520, "y": 930 },
+  "torso": { "x": 520, "y": 930 },
+  "rightHand": { "x": 520, "y": 868 },
+  "rightForearm": { "x": 470, "y": 668 },
+  "rightArm": { "x": 492, "y": 462 },
+  "cloakFront_optional": { "x": 492, "y": 462 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 583, "y": 960 },
+   "angle": -14,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 543, "y": 960 },
+   "angle": -14,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E8957F", "shadow": "#B05C62" },
+  "primary": { "base": "#3F8A7C", "shadow": "#255A5C" },
+  "secondary": { "base": "#5A4668", "shadow": "#3A2C4C" },
+  "accent": { "base": "#EBDDB8", "shadow": "#B29A8C" },
+  "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "cloak": { "base": "#C98A3E", "shadow": "#8E5636" }
+ }
+}

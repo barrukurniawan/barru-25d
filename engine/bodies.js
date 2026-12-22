@@ -27,5 +27,9 @@ function bodyCard(id, o = {}, ppm = 900) { const M = Bodies.get(id).meta, k = pp
 const swing = (u, a) => Math.sin(u * Math.PI * 2) * a;
 const gait = { idle: t => ({ torso: { y: 0, sy: 1 + swing(t / 3.2, .006) }, leftArm: swing(t / 3.2, 1.2), rightArm: -swing(t / 3.2, 1.2) }),
   walkFront: u => ({ leftLeg: { y: -Math.max(0, swing(u, 26)), r: swing(u, 2) }, rightLeg: { y: -Math.max(0, -swing(u, 26)), r: swing(u, 2) }, leftArm: swing(u, 9), rightArm: swing(u, 9), torso: { y: -Math.abs(swing(u, 8)) } }),
+  // side view ("-side" bodies). k scales the stride: robes .5, old people .6. Add bobSide(u, k) to the y of the whole body so the feet stay on the ground
+  walkSide: (u, k = 1) => { const c = Math.cos(u * Math.PI * 2), a = swing(u, 25 * k); return { rightLeg: -a, leftLeg: a, rightShin: 4 + Math.max(0, c) * 44 * k, leftShin: 4 + Math.max(0, -c) * 44 * k, rightArm: a * .9, leftArm: -a * .9, rightForearm: -12 * k - Math.max(0, -a) * .5, leftForearm: -12 * k - Math.max(0, a) * .5 }; },
+  runSide: u => { const c = Math.cos(u * Math.PI * 2), a = swing(u, 42); return { rightLeg: -a - 8, leftLeg: a - 8, rightShin: 14 + Math.max(0, c) * 84, leftShin: 14 + Math.max(0, -c) * 84, rightArm: a, leftArm: -a, rightForearm: -82, leftForearm: -82 }; },
+  bobSide: (u, k = 1) => 46 * k * k * Math.sin(u * Math.PI * 2) ** 2,
   gallop: u => { const a = (p, k) => Math.sin((u + p) * Math.PI * 2) * k, b = (p, k) => Math.max(0, Math.cos((u + p) * Math.PI * 2)) * k; return { hindNearLeg: a(0, 30), hindFarLeg: a(.1, 30), frontNearLeg: a(.45, 32), frontFarLeg: a(.58, 32), hindNearLegLower: b(0, 46), hindFarLegLower: b(.1, 46), frontNearLegLower: b(.45, 62), frontFarLegLower: b(.58, 62), tail: 28 + a(.2, 10) }; },
   flap: u => ({ wingNear: 52 + swing(u, 74), wingFar: 52 + swing(u + .05, 74) }) };

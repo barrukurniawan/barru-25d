@@ -1,0 +1,69 @@
+{
+ "id": "head-elder-side",
+ "category": "heads",
+ "title": "Bald elder, profile",
+ "use": "adviser, monk, grandfather",
+ "view": "side, facing right",
+ "fitBodies": ["gaunt-elder-side", "noble-pear-side", "noble-tall-side"],
+ "frontView": "head-elder",
+ "svg": "head-elder-side.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 185, "y": 400 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "beard",
+   "z": 15
+  },
+  {
+   "id": "mouth",
+   "z": 20
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26
+  },
+  {
+   "id": "brows",
+   "z": 28
+  },
+  {
+   "id": "headFront",
+   "z": 30
+  }
+ ],
+ "joints": {
+  "headBack": { "x": 185, "y": 220 },
+  "skull": { "x": 185, "y": 370 },
+  "beard": { "x": 230, "y": 300 },
+  "mouth": { "x": 284, "y": 334 },
+  "pupilRight": { "x": 264, "y": 208 },
+  "eyeRight": { "x": 264, "y": 208 },
+  "eyes": { "x": 264, "y": 208 },
+  "blink": { "x": 264, "y": 208 },
+  "browRight": { "x": 264, "y": 172 },
+  "brows": { "x": 264, "y": 172 },
+  "headFront": { "x": 185, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#E3A08C", "shadow": "#A9606A" },
+  "hair": { "base": "#DAD6E6", "shadow": "#9C95BC" },
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "mouth": { "base": "#7A2434", "shadow": "#551826" }
+ }
+}
