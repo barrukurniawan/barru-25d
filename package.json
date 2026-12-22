@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "assets": "node tools/build-assets.mjs",
-    "check": "node tools/validate-assets.mjs && node tools/validate-3d.mjs",
+    "check": "node tools/validate-assets.mjs && node tools/validate-3d.mjs && node tools/validate-motions.mjs",
+    "motions": "node tools/build-motions.mjs && node tools/build-assets.mjs --registry",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

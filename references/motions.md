@@ -1,0 +1,217 @@
+# Ready movements for the 3D characters (`engine/motion.js`)
+
+Do not pose `man3d` or `bear3d` bone by bone when a movement below fits. Look at the pictures first: `assets/gallery-motions.jpg`, `assets/gallery-motions-bear.jpg`. The files are loaded for every film, nothing to import.
+
+```js
+let man, hat, run;
+async function build() {
+  World3.init({ theme: 'day' }); World3.floor('grass'); man = man3d({ clean: true }); hat = hat3d(); World3.add(man); World3.add(hat);
+  run = Motion.track(man, [                              // a chain: every joint is blended, time follows from the speed
+    ['walk', { to: [2, 0], over: 'talk' }],              // walk there, arms and head from 'talk'
+    ['surprised', { face: 0 }],                          // turn to the angle 0 (towards +z, the camera)
+    ['run', { to: [-4, 1], rate: 1.1 }],
+    ['faint'] ], { x: -2, z: 0, ry: Math.PI / 2 });      // start; run.dur = seconds, run.parts = start and end of each part
+}
+const cam = t => { const p = run.place(t); return { pos: [p.x * .9, 1.6, 8], at: [p.x * .9, 1.1, 0], fov: 34 }; };      // follows him
+function drawFrame(t) { World3.frame(t, cam, { samples: 3, pre: tt => { run.pose(tt); Motion.wear(man, hat); } }); }
+```
+
+| Call | Does |
+|---|---|
+| `Motion.play(rig, id, t, at)` | one movement, `t` = seconds since its start, `at` = `{ x, z, ry, y }` of the start; looping movements walk on by themselves (`move`) |
+| `Motion.track(rig, list, at)` | chain; per part `to: [x, z]`, `for: seconds`, `face: angle`, `rate`, `mix` (blend, default 0.3 s), `over`, `mirror`; `.pose(t)` in `pre`, `.place(t)` = `{ x, z, ry, id }` for a camera that follows |
+| `over: id`, `overAt: seconds`, `overOpt` | arms, chest and head from a second movement: `walk` + `carry`, `sit-chair` + `drink`, `sit-floor` + `pray-hands` |
+| `rate`, `mirror`, `k`, `breath: 0` | speed, left and right swapped, size of the steps, no breathing |
+| `at.y` | height of the ground, number or `(x, z) => height` (bridge: `(x) => Pack3.bridgeDeckHeight(x)`) |
+| `Motion.wear(man, hat)` | hat on the head, after every pose |
+| `Motion.hold(man, 'R', thing, off, rot)` | object (asset, rig or Object3D, origin = where it is gripped) in one hand; `'both'` = between the hands (box, tray) |
+| `Motion.pose(kind, id, t, o)` + `Motion.solve(rig, pose, at)` | numbers first, change what you like, then bones: `const P = Motion.pose('man', 'idle', t); P.head = [.2, .4, 0]; Motion.solve(man, P, { x: 1 })` |
+| `Motion.list('man')` | all ids with title, length, speed; the same list is `motions3d` in `registry.json` |
+
+Feet stay where they step when the way matches the speed: use `to:` or the speed of the table, never slide a looping walk by hand. `bear3d({ coat: 'brown' })` is the plain brown bear for day scenes; without it he has the moonlit silver back of the night attack.
+
+## A new movement
+One entry in `engine/motions-man.js` or `engine/motions-bear.js`, numbers only (fields: top of `engine/motion.js`). Units are metres in standing coordinates, so "hand at the chin" is `[.05, 1.55, .17]` even when he leans.
+```js
+M('knock', 'umum', 'mengetuk pintu', { loop: true, len: .5, make: t => ({ hR: [-.12, 1.45, .4 + .06 * S(t * TAU * 2)], eR: [-.6, -1, 0], grip: [.25, 1] }) });        // looping: a function of t
+M('salute', 'umum', 'hormat', { keys: [[0, null], [.3, { hR: [-.27, 1.65, .1], eR: [-1, 0, .1], dR: [.75, .5, .15, .2, -.6, .7], grip: [.25, .02] }], [1.1, { hR: [-.27, 1.65, .1] }], [1.4, null]] });   // key poses: null = back to standing
+```
+Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs within reach), look at it with `node engine/render.mjs examples/motions/catalog stills 0,1,2,3,4`, and rebuild tables and registry with `npm run motions`.
+
+## Limits
+- The mouth and the brows of the man do not move, only eyes and lids: laughing and crying are told by body and hands. Show such shots from half distance, or cover the mouth.
+- `man3d` options may change colours, hair and face; a much bigger or smaller body needs a look at hands that touch something (`phone`, `drink`, `cry`).
+- Objects are not part of a movement: the column "notes" says what is needed and where it must stand.
+- Drawn body cards (`bodyCard`) keep their own three: `idle`, `walkFront` / `walkSide`, `runSide`.
+
+<!-- tables: node tools/build-motions.mjs -->
+### man3d, umum (everyday)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `idle` | berdiri santai | 4 loop |  | default while others act |
+| `walk` | jalan | 1.06 loop | 1.25 |  |
+| `walk-slow` | jalan pelan | 1.36 loop | 0.75 |  |
+| `walk-fast` | jalan cepat | 0.85 loop | 1.9 |  |
+| `walk-back` | jalan mundur | 1.19 loop | -0.8 |  |
+| `run` | lari | 0.65 loop | 3.6 |  |
+| `sprint` | lari kencang | 0.53 loop | 5.6 |  |
+| `march` | baris-berbaris | 1.18 loop | 1.1 |  |
+| `stairs-up` | naik tangga | 0.97 loop | 0.62 | steps 0.17 m high, 0.30 m deep |
+| `stairs-down` | turun tangga | 0.97 loop | 0.62 | steps 0.17 m high, 0.30 m deep |
+| `turn-around` | balik badan | 0.9 |  |  |
+| `sit-chair` | duduk di kursi | 1.4 |  | needs seat 0.46 m high (seat: other height), front edge 0.15 m behind the feet |
+| `stand-up` | berdiri dari kursi | 1.25 |  |  |
+| `sit-floor` | duduk bersila | 1.3 |  |  |
+| `sit-hug-knees` | duduk memeluk lutut | 1.3 |  |  |
+| `squat` | jongkok | 0.7 |  |  |
+| `kneel` | berlutut satu kaki | 0.95 |  |  |
+| `lie-down` | berbaring lalu tidur | 2.6 |  |  |
+| `sleep-side` | tidur menyamping | 4 loop |  |  |
+| `get-up` | bangun dari tanah | 1.9 |  |  |
+| `jump` | lompat di tempat | 1.6 |  |  |
+| `jump-far` | lompat jauh | 1.9 |  |  |
+| `look-around` | celingak-celinguk | 3.1 |  |  |
+| `wave` | melambaikan tangan | 0.8 loop |  |  |
+| `point` | menunjuk ke depan | 0.35 |  |  |
+| `nod` | mengangguk | 0.9 loop |  |  |
+| `shake-head` | menggeleng | 0.9 loop |  |  |
+| `shrug` | angkat bahu | 1.25 |  |  |
+| `talk` | bicara dengan tangan | 3.2 loop |  |  |
+| `think` | berpikir, pegang dagu | 2.6 |  |  |
+| `cross-arms` | bersedekap | 0.55 |  |  |
+| `hands-on-hips` | berkacak pinggang | 0.45 |  |  |
+| `clap` | tepuk tangan | 0.42 loop |  |  |
+| `phone` | lihat HP | 0.5 |  | needs phone: Motion.hold(man, "R", phone) |
+| `drink` | minum | 2.9 |  | needs cup: Motion.hold(man, "R", cup) |
+| `eat` | makan dengan tangan | 1.7 loop |  |  |
+| `knock` | mengetuk pintu | 0.5 loop |  | needs door 0.5 m in front |
+| `salute` | hormat | 1.4 |  |  |
+
+### man3d, kerja (work and objects)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `pick-up` | ambil barang di tanah | 1.7 |  | attach the object with Motion.hold from t = 0.75 |
+| `carry` | bawa barang di depan dada | 1 loop |  | needs object: Motion.hold(man, "both", box); over a walk: Motion.play(man, 'walk', t, { over: 'carry' }) |
+| `put-down` | taruh barang ke tanah | 1.7 |  |  |
+| `give` | menyerahkan barang | 0.55 |  |  |
+| `push` | mendorong benda berat | 1.45 loop | 0.55 | needs object with its back 0.62 m in front of the body |
+| `pull` | menarik tali | 1.6 loop | -0.4 | needs rope at 1.05 m height towards the front |
+| `throw` | melempar | 1.4 |  | let the object go at t = 0.62 |
+| `dig` | mencangkul atau menyekop | 1.5 loop |  | needs hoe or shovel: Motion.hold(man, "both", tool) |
+| `chop` | mengayun kapak | 1.3 loop |  | needs axe: Motion.hold(man, "both", axe) |
+| `climb` | memanjat tangga atau dinding | 1.1 loop |  | rises 0.55 m per second; ladder 0.42 m in front, rungs 0.30 m apart |
+| `write` | menulis sambil duduk | 2.4 loop |  | needs seat 0.46 m, table top 0.75 m high from 0.05 m in front of the feet |
+| `row` | mendayung | 2 loop |  | needs seat 0.3 m high in a boat |
+
+### man3d, rasa (feelings)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `laugh` | tertawa terbahak | 2.4 loop |  |  |
+| `cry` | menangis menutup muka | 2 loop |  |  |
+| `surprised` | kaget | 1.3 |  |  |
+| `scared` | ketakutan, mundur | 1.05 loop | -0.55 |  |
+| `angry` | marah, menghentak | 1.4 loop |  |  |
+| `cheer` | bersorak lompat-lompat | 0.62 loop |  |  |
+| `sad-walk` | jalan lesu | 1.53 loop | 0.55 |  |
+| `tired` | kelelahan, ngos-ngosan | 1.3 loop |  |  |
+| `beg` | memohon berlutut | 1.6 loop |  |  |
+
+### man3d, ibadah (prayer)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `pray-hands` | berdoa menengadahkan tangan | 0.8 |  | also over sit-floor or sit-iftirasy |
+| `takbir` | takbir lalu bersedekap | 1.9 |  |  |
+| `ruku` | rukuk | 0.9 |  |  |
+| `sujud` | sujud | 1.5 |  |  |
+| `sit-iftirasy` | duduk di antara dua sujud, tahiyat | 1.4 |  |  |
+
+### man3d, laga (fight and flight)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `guard` | pasang kuda-kuda | 0.7 loop |  |  |
+| `punch` | memukul | 0.75 |  | hit at t = 0.3 |
+| `kick` | menendang | 1.05 |  | hit at t = 0.45 |
+| `dodge` | merunduk menghindar | 0.85 |  |  |
+| `hit-back` | kena pukul, terhuyung | 1.2 |  |  |
+| `hide` | jongkok melindungi kepala | 0.32 |  |  |
+| `faint` | pingsan | 1.75 |  |  |
+| `roll` | berguling ke depan | 1.45 |  |  |
+| `land-hero` | mendarat ala pahlawan super | 2 |  | touches the ground at t = 0.45 |
+| `blown-away` | terpental ke belakang | 1.6 |  | the blow hits at t = 0 |
+
+### man3d, aneh (strange)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `sneak` | mengendap-endap | 1.84 loop | 0.5 |  |
+| `crawl` | merangkak | 1.22 loop | 0.55 |  |
+| `crawl-army` | merayap tiarap | 1.5 loop | 0.38 |  |
+| `zombie` | jalan zombi | 1.7 loop | 0.5 |  |
+| `robot` | gerakan robot patah-patah | 2.4 loop |  |  |
+| `moonwalk` | moonwalk | 1 loop | -0.75 |  |
+| `drunk` | jalan sempoyongan | 2.9 loop | 0.6 |  |
+| `limp` | jalan pincang | 1.5 loop | 0.55 |  |
+| `crab-walk` | jalan menyamping seperti kepiting | 0.8 loop |  |  |
+| `spider-walk` | kayang berjalan | 1.1 loop | 0.45 |  |
+| `frog-jump` | lompat kodok | 0.95 loop |  |  |
+| `electrocuted` | kesetrum | 0.5 loop |  |  |
+| `shiver` | menggigil kedinginan | 1 loop |  |  |
+| `slip` | terpeleset | 1.5 |  | the foot slides away at t = 0.15 |
+| `levitate` | melayang bersila | 4 loop |  |  |
+| `fly` | terbang ala pahlawan super | 3 loop | 6 | height: y |
+| `fall-sky` | jatuh dari langit meronta | 1.2 loop |  | height: y as a function of time |
+| `swim` | berenang | 1.5 loop | 0.9 | y = height of the water surface |
+| `puppet` | seperti boneka tali | 2.4 loop |  |  |
+| `dragged` | diseret kakinya | 1 loop | -1.1 | something pulls the left foot, the body slides feet first |
+| `matrix-dodge` | menghindar peluru ke belakang | 2.2 |  |  |
+| `cartoon-run` | lari di tempat lalu melesat | 1.6 |  | legs spin for 1 s, then away |
+| `tornado` | berputar seperti gasing | 0.5 loop |  |  |
+| `sneeze` | bersin | 2 |  |  |
+
+### man3d, panggung (dance and stage)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `dance-groove` | joget santai | 1.9 loop |  | about 126 beats per minute |
+| `dance-disco` | joget disko | 1.9 loop |  |  |
+| `dance-chicken` | joget ayam | 1 loop |  |  |
+| `dance-floss` | joget floss | 0.9 loop |  |  |
+| `spin` | berputar satu kali | 1.6 |  |  |
+| `cartwheel` | meroda | 1.85 |  | moves 2.3 m to his left |
+| `backflip` | salto ke belakang | 1.85 |  |  |
+| `handstand-walk` | jalan dengan tangan | 1 loop | 0.3 |  |
+| `headspin` | berputar di atas kepala | 0.9 loop |  |  |
+| `air-guitar` | main gitar bohongan | 0.9 loop |  |  |
+| `bow` | membungkuk hormat | 2.1 |  |  |
+
+### bear3d, umum (everyday)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `stand` | berdiri | 4 loop |  |  |
+| `walk` | jalan dua kaki | 1.55 loop | 1.1 |  |
+| `all-fours` | berdiri empat kaki | 4 loop |  |  |
+| `walk-fours` | jalan empat kaki | 1.5 loop | 1.2 |  |
+| `stand-up` | bangkit dari empat kaki | 2 |  |  |
+| `go-down` | turun ke empat kaki | 1.6 |  |  |
+| `sniff` | mengendus tanah | 2.4 loop |  |  |
+| `sit` | duduk | 1.2 |  |  |
+| `sleep` | tidur | 5 loop |  |  |
+
+### bear3d, laga (fight and flight)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `gallop` | lari mengejar | 0.6 loop | 6.5 |  |
+| `roar` | mengaum | 2.6 |  |  |
+| `rear-up` | berdiri tinggi mengancam | 2.3 |  |  |
+| `swipe` | mencakar | 1.3 |  | hit at t = 0.55 |
+| `slam` | menghantam tanah | 2.2 |  | hit at t = 0.95 |
+| `bite` | menggigit | 1.2 |  | jaws close at t = 0.42 |
+| `hurt` | kena serang, mundur | 1.1 |  |  |
+| `fall` | roboh ke samping | 1.6 |  | hits the ground at t = 1.25 |
+
+### bear3d, aneh (strange)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `dance` | joget | 1.9 loop |  |  |
+| `wave` | melambaikan tangan | 1 loop |  |  |
+| `scratch-back` | garuk punggung di pohon | 1.2 loop |  | needs tree trunk 0.95 m behind the feet |
+| `sneak` | mengendap dua kaki | 2 loop | 0.7 |  |
+<!-- end of tables -->

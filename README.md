@@ -21,6 +21,12 @@ Then ask Claude: "buat video style barru tentang ..." or "buat adegan sinematik 
 
 Style studied from seven public Shorts by [Zelva Studio](https://www.youtube.com/@ZelvaStudio); all credit for the original look goes to them. This project is not affiliated with Zelva Studio and contains none of their footage, frames or characters. Method learned from [SciSam's video](https://www.youtube.com/watch?v=Woq60Io0qUM).
 
+## Ready movements
+130 movements for the 3D man and the 3D bear, by name: everyday (walk, run, sit, sleep, pick up, wave), work, feelings, prayer, fight, strange (crawl, zombie, moonwalk, slip, levitate) and dance. `Motion.track(man, [['walk', { to: [2, 0] }], ['wave'], ['faint']])` plays them one after the other with soft joints. Video: [`examples/motions/proof.mp4`](examples/motions/proof.mp4), 14 s. Guide: [`references/motions.md`](references/motions.md).
+
+![All movements of the man](assets/gallery-motions.jpg)
+![All movements of the bear](assets/gallery-motions-bear.jpg)
+
 ## 3D world pack
 29 places and things as real three.js geometry, drawn by the same ink engine as the 3D characters: sky, mountains, hills, trees, rocks, ground, water, houses, a castle, a city block, two skylines, a camp, a bridge, fences, a signpost. One call changes the time of day: `World3.theme('night')`. Batch 2 of 5, the plan is in [`BATCH_PLAN.md`](BATCH_PLAN.md).
 
@@ -57,9 +63,10 @@ tools/                build, validate, preview, compose, mount-head
 engine/multiplane.js  flat planes at real distances, one camera
 engine/bodies.js      plays the templates in a film, with moving joints
 engine/ink3d.js       3D characters in the ink look: shapes, bones, fur, light, lens
+engine/motion*.js     ready movements for the 3D characters
 engine/parts3d.js     face, hair, beard, hands with options, for any 3D character
 engine/cast3d.js      man, hat, grizzly for that engine
 engine/world3d.js     films with the 3D pack: places, characters, time of day, lamps, all drawn by ink3d.js
 references/3d-engine.md  how to use it, recipes, limits
 ```
-`npm run assets` rebuilds the SVG files and the registry, `npm run check` tests drawn and 3D assets against the rules, `npm run typecheck` checks the code in `src/`.
+`npm run assets` rebuilds the SVG files and the registry, `npm run motions` rebuilds the movement tables, `npm run check` tests drawn assets, 3D assets and movements against the rules, `npm run typecheck` checks the code in `src/`.

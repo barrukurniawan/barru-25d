@@ -6,6 +6,7 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 |---|---|---|---|
 | 1 | `src/assets/environment/` | langit, gunung, bukit, pohon, semak, batu, tanah, air | **selesai**, 18 aset |
 | 2 | `src/assets/buildings/` | rumah, kabin, kastel, gedung, kota, tenda, jembatan, pagar, papan jalan | **selesai**, 11 aset |
+| 2b | `engine/motions-*.js` | 109 gerakan pria dan 21 gerakan beruang (`references/motions.md`) | **selesai**, 130 gerakan |
 | 3 | `src/assets/interior-props/` | ruangan, meja, kursi, kasur, rak, lampu, benda cerita | belum |
 | 4 | `src/assets/crowd-vehicles/` | siluet kerumunan, gerobak, perahu, kapal layar, mobil | belum |
 | 5 | `src/assets/vfx/` | api, asap, cuaca, petir, benturan, cahaya, balon kata | belum |
@@ -26,7 +27,7 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 1. Tulis factory, lalu daftarkan di `index.ts` folder itu (`...Catalog`) dan di `src/index.ts` (`catalog`).
 2. `npm run typecheck`
 3. Render tiap aset sendirian dan di dalam adegan, lihat, perbaiki (contoh: `examples/environment/film.js` dengan t = 100 + nomor katalog, dan `examples/buildings/film.js`).
-4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak dua kali `ok`.
+4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak tiga kali `ok`.
 5. Perbarui tabel aset di `SKILL.md`, status di file ini, dan gambar galeri.
 
 ## Batch 1: `src/assets/environment/` (selesai)

@@ -1,0 +1,7 @@
+// node tools/build-motions.mjs   writes the tables of all movements into references/motions.md (between the two marks)
+import { readFileSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { nodeMotion } from './lib/motion.mjs';
+const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'references', 'motions.md'), Motion = await nodeMotion();
+const GROUP = { umum: 'everyday', kerja: 'work and objects', rasa: 'feelings', ibadah: 'prayer', laga: 'fight and flight', aneh: 'strange', panggung: 'dance and stage' };
+const table = kind => { const all = Motion.list(kind); return [...new Set(all.map(m => m.group))].map(g => `### ${kind}3d, ${g} (${GROUP[g]})\n| id | Indonesian | seconds | speed m/s | notes |\n|---|---|---|---|---|\n` + all.filter(m => m.group === g).map(m => `| \`${m.id}\` | ${m.title} | ${m.seconds}${m.loop ? ' loop' : ''} | ${m.speed ?? ''} | ${[m.needs && 'needs ' + m.needs, m.use].filter(Boolean).join('; ').replace(/\|/g, '/')} |`).join('\n')).join('\n\n'); };
+const A = '<!-- tables: node tools/build-motions.mjs -->', B = '<!-- end of tables -->', s = readFileSync(file, 'utf8'), i = s.indexOf(A), j = s.indexOf(B); if (i < 0 || j < i) throw Error('marks missing in motions.md');
+writeFileSync(file, s.slice(0, i + A.length) + '\n' + table('man') + '\n\n' + table('bear') + '\n' + s.slice(j)); console.log('references/motions.md', Motion.list('man').length, 'man,', Motion.list('bear').length, 'bear');

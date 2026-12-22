@@ -32,7 +32,8 @@ const Stage = {
   finish(t) {
     const g = this.g; g.globalAlpha = 1; g.drawImage(this.acc, 0, 0);
     const G = this.grade && this.grade(t); if (G) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, W, H); if (G[3]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-    const s = this.sm.getContext('2d'); s.filter = 'blur(7px) brightness(.95) contrast(1.35)'; s.drawImage(this.acc, 0, 0, W / 6, H / 6); s.filter = 'none';
+    const s = this.sm.getContext('2d'); for (const b of ['', 'blur(7px) ']) { s.filter = b + 'brightness(.95) contrast(1.35)'; s.drawImage(this.acc, 0, 0, W / 6, H / 6); }   // first pass without blur: the soft edge must not show the glow of an earlier frame
+    s.filter = 'none';
     g.globalCompositeOperation = 'screen'; g.globalAlpha = .17; g.imageSmoothingQuality = 'high'; g.drawImage(this.sm, 0, 0, W, H);
     g.globalCompositeOperation = 'overlay'; g.globalAlpha = .13; const f = Math.floor(t * 12), r = rng(f + 3), ox = -r() * 500, oy = -r() * 500; for (let y = oy; y < H; y += 540) for (let x = ox; x < W; x += 540) g.drawImage(this.noise, x, y);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
@@ -50,7 +51,7 @@ function drawnBox(w, h, d, ppm, F) { const G = new THREE.Group(), f = (a, b, fn)
 // pin a card to the lens: x,y in metres from the screen centre, d metres in front of camera c (= cam(t)); use for objects thrust at the viewer
 function holdToLens(m, c, x, y, d, roll = 0) { const o = new THREE.Object3D(); o.up.set(Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0); o.position.set(...c.pos); const cam = new THREE.PerspectiveCamera(); cam.up.copy(o.up); cam.position.copy(o.position); cam.lookAt(...c.at); cam.updateMatrixWorld(); m.position.set(x, y, -d).applyMatrix4(cam.matrixWorld); m.quaternion.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll)); }
 // eased camera keys: [[t, {pos, at, fov, roll}, easeName?], ...]
-function camKeys(K) { return t => { let i = 0; while (i < K.length - 1 && t > K[i + 1][0]) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)]; if (a === b || t <= a[0]) return a[1]; const u = (b[2] || easeIO)((t - a[0]) / (b[0] - a[0])), v = (p, q) => p.map((x, j) => lerp(x, q[j], u)); return { pos: v(a[1].pos, b[1].pos), at: v(a[1].at, b[1].at), fov: lerp(a[1].fov || 34, b[1].fov || 34, u), roll: lerp(a[1].roll || 0, b[1].roll || 0, u) }; }; }
+function camKeys(K) { return t => { let i = 0; while (i < K.length - 1 && t > K[i + 1][0]) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)]; if (a === b || t <= a[0]) return a[1]; const u = (b[2] || easeIO)((t - a[0]) / (b[0] - a[0])), v = (p, q) => p.map((x, j) => lerp(x, q[j], u)); const o = { pos: v(a[1].pos, b[1].pos), at: v(a[1].at, b[1].at), fov: lerp(a[1].fov || 34, b[1].fov || 34, u), roll: lerp(a[1].roll || 0, b[1].roll || 0, u) }; for (const q of ['focus', 'bg', 'fg', 'lw']) if (a[1][q] !== undefined && b[1][q] !== undefined) o[q] = lerp(a[1][q], b[1][q], u); return o; }; }
 function valKeys(K) { return t => { let i = 0; while (i < K.length - 1 && t > K[i + 1][0]) i++; const a = K[i], b = K[Math.min(i + 1, K.length - 1)]; return a === b || t <= a[0] ? a[1] : lerp(a[1], b[1], smooth((t - a[0]) / (b[0] - a[0]))); }; }
 // Captions, measured from the reference: Futura Bold, sentence case, yellow with thick black outline, centre y = 1544, 1-3 words,
 // ~0.10 s fade-in that settles from 106% to 100%, no gap between chunks.
