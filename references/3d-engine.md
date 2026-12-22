@@ -8,7 +8,8 @@ Examples: `examples/grizzly-attack-3d/` (one unbroken camera path, 8.2 s) and `e
 | Shot | Take |
 |---|---|
 | orbit, climb over the head, dive to a detail, fight with body contact, slow motion | **3D** |
-| many different people, quick story with cuts, crowd | flat templates (`bodies.js`, `multiplane.js`) - much less work per character |
+| crowd, soldiers, full street | `crowd3d` (`SKILL.md`, section "Crowds and vehicles") |
+| many different named people, quick story with cuts | flat templates (`bodies.js`, `multiplane.js`) - much less work per character |
 | both | separate shots, joined by a hidden cut |
 
 ## How a frame is made
@@ -32,7 +33,7 @@ Metres, y up. The man (1.85 m) looks to +z, the bear (4.1 m) to +x.
 |---|---|
 | `man3d()` | `.stage(0/1/2)` clean, fresh wound, blood run; `.look(x, y)`, `.blink(k)`, `.fist('L', amount, spread)`, `.handTo('L', fingers, palm)` |
 | `hat3d()`, `bear3d()`, `farBear3d(size)` | own rigs; bear jaw opens with `turn('jaw', 0, 0, -.68)`; colours via `bear3d({ coat: 'brown' })` (day scenes) or `bear3d({ colors: { fur: [lit, shade] } })` |
-| `Motion.play / track` | 130 ready movements by name, see `references/motions.md`; pose by hand only what is missing there |
+| `Motion.play / track` | 132 ready movements by name, see `references/motions.md`; pose by hand only what is missing there |
 | `rig.rest() .turn(bone, x, y, z) .aim(bone, dir) .reach(up, low, hand, target, elbowSide) .setWorldQ(bone, q)` | posing, call `rest()` first in every frame |
 | `rig.carry(bone, point)` | where a rest-pose point is now: hat on head, blood from a wound |
 | `rig.root`, `rig.on` | place, turn or hide the whole character |
@@ -79,6 +80,9 @@ toon3d({ ...TOONS['bocah'], hairStyle: 'short', wear: [['shorts', { color: ['#7A
 Skirts and long shirts lie on the legs: `rig.drapeOver(legs)` + part option `drape: [top, fade]`. The bone `skirt` hangs down when the hips bend.
 Two unique people in one shot should differ in height and in outline; put the short ones in front.
 
+### Many people (`crowd3d`, `engine/crowd3d.js`)
+A light copy of the same people (`CROWD`, `TOONS`, `PEOPLE`), built once and drawn many times by the graphics card. Movements are baked from `motions-man.js`, so every id works, also two together: `'walk+angry'` = legs of the first, arms of the second. A new crowd person = an entry in `CROWD` with `from: 'warga-kaos'` and only what differs; `vary` names the parts that get another colour per person. A new mixture = an entry in `CASTS`. Options and examples: `SKILL.md`.
+
 Hair rules: give thin hairs on skin the skin's number (id 2), else every hair gets an outline and looks like a worm; keep one clean dark mass, put pointed locks only at the edge, and thin light strokes for the shine.
 
 Camera fields: `pos, at, up, fov, focus` (distance), `bg` (blur in px at infinity), `fg` (blur of near things), `lw` (line px), `env` (turns sky, sun and hills), `sunV` (visible sun), `sun` (shadow light), `key` (2-tone light), `amb` (0-1, more shade colour), `look`, `lookR` (area with sun shadows), `glow`.
@@ -103,7 +107,7 @@ Camera fields: `pos, at, up, fov, focus` (distance), `bg` (blur in px at infinit
 - Eyes sit on the side of the skull, brow tube lower than you think, or the animal looks surprised instead of angry.
 - Fur blades near the eye cover it: `skip` them.
 - Strong glow turns dark animals in front of the sun brown; only the sky may glow.
-- Film-scope names already used by the engine: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, lerp, clamp, smooth, rng`.
+- Film-scope names already used by the engine: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson`.
 
 ## Limits, say them early
 Close to the look of the studied Short, not identical: it was most likely made with an image and a video model, so faces, hands and hair there have finer drawing and the cloth moves by itself. Here cloth and hair are stiff, fingers are simple, and each new character costs a modelling session (man and bear exist; others start from them). Injury stays graphic: red shapes and lines, no bones, no tissue. Platforms may still age-limit bloody scenes.

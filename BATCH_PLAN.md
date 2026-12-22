@@ -6,12 +6,13 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 |---|---|---|---|
 | 1 | `src/assets/environment/` | langit, gunung, bukit, pohon, semak, batu, tanah, air | **selesai**, 18 aset |
 | 2 | `src/assets/buildings/` | rumah, kabin, kastel, gedung, kota, tenda, jembatan, pagar, papan jalan | **selesai**, 11 aset |
-| 2b | `engine/motions-*.js` | 109 gerakan pria dan 21 gerakan beruang (`references/motions.md`) | **selesai**, 130 gerakan |
+| 2b | `engine/motions-*.js` | 111 gerakan pria dan 21 gerakan beruang (`references/motions.md`) | **selesai**, 132 gerakan |
 | 3 | `src/assets/interior-props/` | ruangan, meja, kursi, kasur, rak, lampu, benda cerita | **selesai**, 14 aset |
 | 3b | `engine/moods.js`, `engine/light3d.js` | Paket Cahaya: cahaya utama dengan bayangan, cahaya tepi, berkas sinar, kabut, percikan, api besar, bola api | **selesai**, 8 suasana |
 | 3c | `engine/people3d.js` | Orang berjas: kepala dengan bentuk sendiri, mulut dan alis bergerak, jas, dasi, pin, peci | **selesai**, 3 orang |
 | 3d | `engine/toons3d.js` | Karakter unik dengan bentuk badan sendiri: pandai besi raksasa, petani jangkung, koki bulat, bocah, nona bergaun, ibu berkerudung | **selesai**, 6 orang |
-| 4 | `src/assets/crowd-vehicles/` | siluet kerumunan, gerobak, perahu, kapal layar, mobil | belum |
+| 4 | `src/assets/crowd-vehicles/` | siluet kerumunan, gerobak, perahu, kapal layar, mobil | **selesai**, 5 aset |
+| 4b | `engine/crowd3d.js`, `engine/motion.js` | Kerumunan 3D yang bergerak (warga, massa, pasukan, jamaah), menyetir, mendayung, mendorong | **selesai**, 8 orang, 4 campuran |
 | 5 | `src/assets/vfx/` | api, asap, cuaca, petir, benturan, cahaya, balon kata | belum |
 
 ## Aturan untuk semua batch
@@ -70,12 +71,16 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 
 Pemakaian dengan karakter: `Motion.seat(kursi)`, `Motion.lie(ranjang)`, `Motion.hold(pria, 'R' | 'L' | 'both', benda)`, `World3.lampAt(i, socket, radius, t, warna)`.
 
-## Batch 4: `src/assets/crowd-vehicles/`
-- `crowdSilhouetteStrip`: tileable, 2 varian (warga, dan pasukan atau massa marah), `THREE.InstancedMesh`
-- `vehicleWoodenCart`: `rig.wheelFront`, `rig.wheelBack`, pivot di as roda
-- `vehicleRowboat`: `rig.oarLeft`, `rig.oarRight`
-- `vehicleSailingShip`: `rig.sails`, `rig.flag`
-- `vehicleModernCar`: 4 roda di rig, lampu depan `windowGlow`
+## Batch 4: `src/assets/crowd-vehicles/` (selesai)
+| File | Aset |
+|---|---|
+| `crowdSilhouetteStrip.ts` | `crowd-silhouette-strip`: tile 8 m, `THREE.InstancedMesh`, `rig.rowBack`, `rowMiddle`, `rowFront`, `mass`; `variant` (`warga`, `massa`, `pasukan`), `silhouette`, `density`, `turn` |
+| `vehicleWoodenCart.ts` | `vehicle-wooden-cart`: `rig.wheelFront`, `rig.wheelBack` (pivot di as roda), `rig.tongue`; `load`, `cover`, `lamp`; `sockets.driver`, `passenger`, `load`, `pusher` |
+| `vehicleRowboat.ts` | `vehicle-rowboat`: `rig.oarLeft`, `rig.oarRight` (pivot di dudukan dayung); `stripe`, `oarsIn`, `net`; `sockets.rower`, `passenger`, `guest` |
+| `vehicleSailingShip.ts` | `vehicle-sailing-ship`: `rig.sails`, `rig.flag`, `rig.helm`; `kind` (`galleon`, `pinisi`), `sailsSet`, `ports`; `sockets.deck`, `helm`, `bow`, `stern`, `lookout` |
+| `vehicleModernCar.ts` | `vehicle-modern-car`: 4 roda, `rig.doorLeft`, `rig.steering`, lampu depan `windowGlow`; `kind` (`mpv`, `sedan`, `pickup`), `roof`, `tinted`; `sockets.driver`, `passenger`, `headlightLeft`, `headlightRight` |
+
+Alat bersama di `src/core/vehicle.ts`: `rollWheels(aset, meter, belok)`, `rideWaves(aset, detik, { swell, speed })`, `woodenWheel`, `carWheel`, `hullPoint`, `hullWidth`, `plankHull`. Titik nol perahu dan kapal = garis air (`groundContact: 'waterline'`). Kerumunan yang dekat kamera memakai `crowd3d` dari `engine/crowd3d.js`.
 
 ## Batch 5: `src/assets/vfx/` (semua dengan `update` yang berulang mulus)
 - `vfxFireLoop`: 3 lapis datar

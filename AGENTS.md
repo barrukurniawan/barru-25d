@@ -7,7 +7,7 @@ You need: file access, a shell, Node, Google Chrome, ffmpeg. **You should also b
 1. This file.
 2. `examples/starter/film.js`: the smallest complete film, with comments.
 3. `SKILL.md`: all rules, asset tables, pipeline, checklist.
-4. Only when needed: `references/motions.md` (130 movements), `references/3d-engine.md` (3D characters), `references/body-templates.md` (drawn bodies), `references/style-analysis.md` (pacing, captions), `cinematic/SKILL.md` (camera and shot lists).
+4. Only when needed: `references/motions.md` (132 movements), `references/3d-engine.md` (3D characters), `references/body-templates.md` (drawn bodies), `references/style-analysis.md` (pacing, captions), `cinematic/SKILL.md` (camera and shot lists).
 
 `registry.json` is large: search it, do not load it whole.
 ```bash
@@ -38,8 +38,8 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `async function build()` | creates everything, runs once |
 | `function drawFrame(t)` | draws the frame at second `t` |
 
-These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng`.
+These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson`.
 
 ## Hard rules
 - Frames are rendered in parallel and out of order. Everything must follow from `t`. No `Date`, no `Math.random`, no counters that carry over.
@@ -58,6 +58,8 @@ Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat,
 | `PAGE ERROR ... has already been declared` | you declared a name from the list above |
 | `Pack3.create... is not a function` | wrong factory name, look it up with the command above |
 | a character does not move | `pose(t)` or `Motion.play` is not called in `pre` |
+| somebody of the crowd stands in front of the lens or in the hero | add `keep: [[x, z, radius], ...]` to `crowd3d` along the line from the camera to the hero |
+| wheels, rider or driver lag behind the vehicle | in `pre`: move the vehicle and call `updateMatrixWorld(true)` first, then `Pack3.rollWheels`, then `Motion.driveCar` / `rowBoat` / `follow` |
 | object missing | it is outside the picture, or belongs to another `set` |
 | main figure completely black | `at` of `World3.mood` is not where the figure stands, or `s` is wrong for a big animal |
 | no light shafts in a room | `World3.solid(room)` is missing, or the sun side has no window (sun = `key` in `engine/moods.js`) |

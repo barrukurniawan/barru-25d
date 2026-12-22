@@ -9,6 +9,8 @@ export type GroundContact =
   | 'base'
   /** the walkable or resting surface lies at y = 0, the body goes below it (ground, water) */
   | 'surface'
+  /** y = 0 is the still water, the hull goes below it (boats, ships); on land lift it by its draught */
+  | 'waterline'
   /** hangs in the air, y = 0 is its own lowest point (clouds) */
   | 'free';
 
@@ -30,6 +32,9 @@ export type ColorSlot =
   | 'gold'
   | 'paper'
   | 'cloth'
+  // people of a drawn crowd; rubber = tyres, soles, black caps
+  | 'skin'
+  | 'rubber'
   | 'skylineFar'
   | 'skylineNear'
   // water

@@ -26,6 +26,12 @@ export function placeInZone<T extends AssetInstance>(asset: T, x = 0, z?: number
   return asset;
 }
 
+/** clone() copies the list of places of an InstancedMesh; the twins use the same list, so one update() moves them all. */
+function shareInstances(from: THREE.Object3D, to: THREE.Object3D): void {
+  if (from instanceof THREE.InstancedMesh && to instanceof THREE.InstancedMesh) to.instanceMatrix = from.instanceMatrix;
+  from.children.forEach((child, i) => shareInstances(child, to.children[i]));
+}
+
 /**
  * Row of copies of a tileable asset, joined along X and centred on x = 0. Copies share geometry and materials.
  * The middle tile is the asset itself, so its rig and update() stay valid; the copies follow it.
@@ -44,6 +50,7 @@ export function tileAlongX(asset: AssetInstance, count: number): { group: THREE.
     tile.position.x = (i - (count - 1) / 2) * tileWidth;
     row.add(tile);
     if (i === middle) continue;
+    shareInstances(asset.group, tile);
     for (const part of parts) {
       const twin = tile.getObjectByName(part.name);
       if (twin) followers.push({ from: part, to: twin });

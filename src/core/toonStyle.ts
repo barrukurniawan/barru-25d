@@ -159,6 +159,15 @@ export class ToonKit {
     dress(mesh, slot, style);
     mesh.castShadow = style.castShadow ?? false;
     mesh.receiveShadow = style.receiveShadow ?? true;
+    if (this.ink && ToonKit.hulls && style.outline) {
+      // the outline copies share the places of the figures, so update() has to move them only once
+      const hull = new THREE.InstancedMesh(hullGeometry(geometry, style.outline), this.inkMaterial(THREE.BackSide, style.fog ?? true), matrices.length);
+      hull.instanceMatrix = mesh.instanceMatrix;
+      hull.computeBoundingSphere();
+      hull.name = `${name}Outline`;
+      markInk(hull);
+      mesh.add(hull);
+    }
     return mesh;
   }
 

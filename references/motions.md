@@ -26,6 +26,9 @@ function drawFrame(t) { World3.frame(t, cam, { samples: 3, pre: tt => { run.pose
 | `Motion.wear(man, hat)` | hat on the head, after every pose |
 | `Motion.hold(man, 'R', thing, off, rot)` | object in one hand; `'both'` = between the hands (box, tray, map). Assets of the pack are held at their own `sockets.handGrip`; lantern, bag, letter, map and book stay upright by themselves. Other objects: origin = where they are gripped |
 | `Motion.seat(chair)`, `Motion.lie(bed)` | the right `at` for that seat or bed, also turned, on a step or scaled: `Motion.play(man, 'sit-chair', t, { ...Motion.seat(throne), over: 'point', overAt: .8 })`. Second argument = another socket (`'edge'` of the bed) |
+| `Motion.driveCar(man, car, t)`, `Motion.rowBoat(man, boat, t, { rate })` | seat, feet and both hands on the steering wheel or the oars; call `Pack3.rollWheels(car, metres, steer)` before it |
+| `Motion.follow(man, id, t, asset, socket, { turn, fwd })` | a movement on a spot of something that itself moves: deck, load of a pickup, behind a cart; `fwd` = metres forward of the spot |
+| `Motion.grab(man, pose, at, { L: V3, R: V3 })` | palms on two points of the world, for handles and rails |
 | `Motion.pose(kind, id, t, o)` + `Motion.solve(rig, pose, at)` | numbers first, change what you like, then bones: `const P = Motion.pose('man', 'idle', t); P.head = [.2, .4, 0]; Motion.solve(man, P, { x: 1 })` |
 | `Motion.list('man')` | all ids with title, length, speed; the same list is `motions3d` in `registry.json` |
 
@@ -59,6 +62,7 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | id | Indonesian | seconds | speed m/s | notes |
 |---|---|---|---|---|
 | `idle` | berdiri santai | 4 loop |  | default while others act |
+| `attention` | berdiri tegap siap | 4 loop |  | soldiers, guards, ceremony |
 | `walk` | jalan | 0.94 loop | 1.25 |  |
 | `walk-slow` | jalan pelan | 1.36 loop | 0.75 |  |
 | `walk-fast` | jalan cepat | 0.85 loop | 1.9 |  |
@@ -71,6 +75,7 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | `turn-around` | balik badan | 0.9 |  |  |
 | `sit-chair` | duduk di kursi | 1.4 |  | needs seat 0.46 m high: Motion.play(man, "sit-chair", t, Motion.seat(chair)) finds place and height by itself; by hand: front edge of the seat 0.15 m behind the feet, seat: other height |
 | `stand-up` | berdiri dari kursi | 1.25 |  |  |
+| `drive` | menyetir | 4 loop |  | needs low seat of a car: Motion.driveCar(man, car, t) finds seat and steering wheel by itself |
 | `sit-floor` | duduk bersila | 1.3 |  |  |
 | `sit-hug-knees` | duduk memeluk lutut | 1.3 |  |  |
 | `squat` | jongkok | 0.7 |  |  |
@@ -104,7 +109,7 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | `carry` | bawa barang di depan dada | 1 loop |  | needs object: Motion.hold(man, "both", box); over a walk: Motion.play(man, 'walk', t, { over: 'carry' }) |
 | `put-down` | taruh barang ke tanah | 1.7 |  |  |
 | `give` | menyerahkan barang | 0.55 |  |  |
-| `push` | mendorong benda berat | 1.45 loop | 0.55 | needs object with its back 0.62 m in front of the body |
+| `push` | mendorong benda berat | 1.45 loop | 0.55 | needs object with its back 0.62 m in front of the body; { lean: .4 } keeps the head of a big man behind it |
 | `pull` | menarik tali | 1.6 loop | -0.4 | needs rope at 1.05 m height towards the front |
 | `throw` | melempar | 1.4 |  | let the object go at t = 0.62 |
 | `dig` | mencangkul atau menyekop | 1.5 loop |  | needs hoe or shovel: Motion.hold(man, "both", tool) |

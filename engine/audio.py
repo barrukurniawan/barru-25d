@@ -1,5 +1,5 @@
 # <python with numpy> audio.py <film dir>   synthesises score + sfx from script.json "sfx"/"dur", mixes build/voice.wav -> build/mix.wav
-# sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
+# sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
 # "chords": sustained pads. "pattern": [{k:pluck|tick|shaker, from, to, step, n:[midi or null], g}] = a driving groove. "cut": [[from, to, gain]] silences the MUSIC, e.g. right before the turn.
 import sys, os, json, wave, numpy as np
 d = sys.argv[1]; sc = json.load(open(f"{d}/script.json")); SR = 48000; dur = sc["dur"]; N = int(dur * SR); rs = np.random.default_rng(4); mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
@@ -32,10 +32,22 @@ def purr(l=1.2): n = int(l * SR); t = np.arange(n) / SR; return band(n, 60, 420)
 def roar(l=1.4):                                                                          # big animal: rough low pitch + throat noise, opens and closes
     n = int(l * SR); u = np.linspace(0, 1, n); e = np.minimum(1, u / .09) * np.clip((1 - u) / .45, 0, 1) ** .8; j = np.interp(np.arange(n), np.arange(0, n, 900), rs.uniform(.86, 1.14, len(np.arange(0, n, 900)))); f = (74 + 46 * np.sin(np.pi * u ** .7)) * j
     return np.tanh((voice(f, [(330 + 260 * np.sin(np.pi * u), 190, 1), (1050, 330, .55), (2300, 600, .2)], e) / 6 + band(n, 160, 1500) * e * (.55 + .45 * np.sin(2 * np.pi * 31 * u * l) ** 2)) * 2.2)
+def swell(l, a=.35, b=.5): t = np.arange(int(l * SR)) / SR; return np.clip(np.minimum(t / a, (l - t) / b), 0, 1)          # fade in and out
+def waves(l=3.0): n = int(l * SR); t = np.arange(n) / SR; return (band(n, 180, 1400) * (.35 + .65 * np.sin(np.pi * t / 1.9) ** 2) + .35 * band(n, 1500, 6000) * np.sin(np.pi * t / 1.9 + .5) ** 6) * swell(l)
+def wheels(l=3.0):                                                                        # wooden cart on stones: rumble, knocks, a creak each turn
+    n = int(l * SR); t = np.arange(n) / SR; o = .3 * band(n, 60, 420)
+    for x in np.arange(.05, l - .1, .17): k = int((x + rs.uniform(0, .05)) * SR); m = min(2600, n - k); o[k:k + m] += (band(2600, 220, 1700) * np.exp(-np.linspace(0, 8, 2600)) * rs.uniform(.3, .9))[:m]
+    return (o + .12 * voice(330 + 60 * np.sin(2 * np.pi * .6 * t), [(900, 500, 1)], np.clip(np.sin(2 * np.pi * .6 * t), 0, 1) ** 5)) * swell(l, .2, .3)
+def march(l=2.6, up=1.94):                                                                # many boots, nearly together; up = steps per second
+    n = int(l * SR); o = np.zeros(n)
+    for x in np.arange(.04, l - .15, 1 / up):
+        for _ in range(9): k = int((x + abs(rs.normal(0, .016))) * SR); m = min(5200, n - k); o[k:k + m] += ((band(5200, 90, 700) + .5 * band(5200, 900, 4200)) * np.exp(-np.linspace(0, 9, 5200)) * rs.uniform(.5, 1))[:m]
+    return o * swell(l, .05, .3)
+def engine(l=3.0): n = int(l * SR); t = np.arange(n) / SR; f = 46 + 16 * t / l; return (voice(f, [(95, 60, 1), (210, 120, .5), (520, 260, .16)], 1 + .1 * np.sin(2 * np.pi * 11 * t)) + .5 * band(n, 120, 900)) * (.35 + .65 * (t / l) ** 1.5) * swell(l, .3, .4)
 for p in sc.get("pattern", []): [add(mus, x, {"pluck": pluck, "tick": tick, "shaker": shaker}[p["k"]](m), p.get("g", .1), p.get("pan", 0)) for i, x in enumerate(np.arange(p["from"], p["to"], p["step"])) for m in [p["n"][i % len(p["n"])]] if m is not None]
 t_ = np.arange(N) / SR; gate = np.ones(N)
 for a, b, g in sc.get("cut", []): gate *= 1 - (1 - g) * np.clip(np.minimum((t_ - a) / .05, (b - t_) / .3), 0, 1)
-mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom, roar=roar)
+mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom, roar=roar, waves=waves, wheels=wheels, march=march, engine=engine)
 for s in sc.get("sfx", []): x = KIND[s["k"]](**{k: s[k] for k in ("l", "up") if k in s}); add(fx, s["t"], x / np.abs(x).max(), s.get("g", .3), s.get("pan", 0))
 add(fx, 0, band(N, 120, 900), .012)                                                      # room tone
 v = np.zeros(SR)                                                                         # no build/voice.wav: music and effects only

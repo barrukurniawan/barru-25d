@@ -25,9 +25,10 @@ Bisa dipakai lewat **Claude Code** sebagai skill, lewat **model AI lain** yang b
 
 | Bahan | Isi | Daftar lengkap |
 |---|---|---|
-| Tempat dan benda 3D | 43 aset: alam, bangunan, ruangan, perabot, benda cerita | [`SKILL.md`](SKILL.md), `registry.json` |
-| Karakter 3D | pria (wajah, rambut, janggut, warna bisa diganti) dan beruang | [`references/3d-engine.md`](references/3d-engine.md) |
-| Gerakan | 130 gerakan siap panggil: jalan, duduk, berdoa, berkelahi, menari | [`references/motions.md`](references/motions.md) |
+| Tempat dan benda 3D | 48 aset: alam, bangunan, ruangan, perabot, benda cerita, gerobak, perahu, kapal, mobil | [`SKILL.md`](SKILL.md), `registry.json` |
+| Karakter 3D | 10 orang (pria, wanita, anak) dan seekor beruang | [`references/3d-engine.md`](references/3d-engine.md) |
+| Kerumunan 3D | warga desa, massa marah, pasukan, jamaah; semuanya bergerak | [Kerumunan dan kendaraan](#kerumunan-dan-kendaraan) |
+| Gerakan | 132 gerakan siap panggil: jalan, duduk, berdoa, berkelahi, menari, menyetir | [`references/motions.md`](references/motions.md) |
 | Gambar 2D | 74 aset: tubuh, kepala, hewan, properti | [`references/body-templates.md`](references/body-templates.md) |
 | Cahaya | 8 suasana sinematik: api, emas, jendela, hutan, lampu, senja, bulan, ledakan | [Cahaya](#cahaya) |
 | Waktu | `day`, `sunset`, `night`, `dramaticDark`, diganti dengan satu kata | [`SKILL.md`](SKILL.md) |
@@ -261,6 +262,33 @@ World3.lampAt(0, candle.sockets.light, 2.3, tt);             // cahaya lilin
 
 Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/interior/film.js).
 
+### Kerumunan dan kendaraan
+Kerumunan cukup dipanggil sekali di `build()`, lalu bergerak sendiri:
+
+```js
+World3.add(crowd3d({ who: 'desa', n: 60, area: [-6, 6, -9, -2], act: ['cheer', 'clap'], face: [0, 0] }));
+```
+
+| Bagian | Isi |
+|---|---|
+| `who` | `desa`, `massa` (marah, bawa obor dan garpu), `pasukan` (bawa tombak), `jamaah` |
+| `n`, `area` | jumlah orang, dan kotak tempat berdiri: kiri, kanan, belakang, depan |
+| `act` | nama gerakan, boleh digabung: `'walk+angry'` = kaki berjalan, tangan marah |
+| `keep` | tempat yang harus kosong, misalnya `[[0, 0, 2]]` = 2 meter di sekitar tokoh utama |
+| `go` | mereka berjalan: `{ speed: 1.2, angle: 0 }`, angka 0 = ke arah kamera |
+
+Kendaraan dipasang seperti benda lain, lalu digerakkan di dalam `pre`:
+
+```js
+Pack3.rollWheels(car, z);                                    // roda berputar sejauh z meter
+Motion.driveCar(man, car, tt);                               // duduk dan memegang setir
+Pack3.rideWaves(boat, tt, { swell: 1 });                     // perahu ikut ombak
+Motion.rowBoat(man, boat, tt);                               // mendayung, tangan tetap di dayung
+Motion.follow(boy, 'wave', tt, ship, 'bow');                 // melambai dari haluan kapal
+```
+
+Contoh lengkap: [`examples/crowd-vehicles/film.js`](examples/crowd-vehicles/film.js).
+
 ## 6. Teks, suara, dan musik
 
 **Teks di layar** ada di `build/captions.json` dalam folder filmmu. `s` = detik mulai, `e` = detik selesai. Tulis 1 sampai 3 kata per potong.
@@ -282,7 +310,7 @@ Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/in
 |---|---|
 | `chords` | nada panjang di latar: `t` mulai, `n` nada MIDI, `l` lama |
 | `pattern` | nada berulang: `pluck`, `tick`, `shaker` |
-| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar` |
+| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine` |
 | `cut` | bagian yang musiknya dimatikan, misalnya sebelum kejutan |
 
 **Suara narator** boleh ada, boleh tidak:
@@ -312,6 +340,7 @@ Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/in
 | `PAGE ERROR ... is not defined` | ada nama yang salah tulis di `film.js` |
 | `PAGE ERROR ... has already been declared` | nama itu sudah dipakai mesin, lihat daftarnya di [`AGENTS.md`](AGENTS.md) |
 | `Pack3.create... is not a function` | nama aset salah, cek dengan perintah di bagian 5 |
+| Orang di kerumunan menutupi tokoh utama | tambah `keep` di `crowd3d`, lihat [Kerumunan dan kendaraan](#kerumunan-dan-kendaraan) |
 | Benda tidak terlihat | ada di luar gambar kamera, atau masuk `set` lain |
 | Karakter diam | `acting.pose(tt)` atau `Motion.play` belum dipanggil di `pre` |
 | Teks tidak muncul | `build/captions.json` belum ada, atau `caption(...)` belum dipanggil |
@@ -320,19 +349,20 @@ Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/in
 
 ## 8. Batas kemampuan
 - Karakter 3D: satu pria telanjang dada, tiga pria berjas, enam karakter unik (dua di antaranya perempuan, satu anak), dan satu beruang. Gambar 2D punya lebih banyak tubuh.
-- Semua 109 gerakan pria jalan di karakter unik, tetapi badan yang sangat pendek atau sangat bulat perlu dicek dulu dengan `stills`, terutama saat memegang benda atau duduk di lantai.
-- Mulut dan alis hanya bergerak pada pria berjas. Gerak bibirnya mengikuti waktu, belum mengikuti kata di suara.
+- Semua 111 gerakan pria jalan di karakter unik, tetapi badan yang sangat pendek atau sangat bulat perlu dicek dulu dengan `stills`, terutama saat memegang benda atau duduk di lantai.
+- Mulut dan alis bergerak pada pria berjas dan karakter unik, tidak pada pria telanjang dada dan orang di kerumunan. Gerak bibirnya mengikuti waktu, belum mengikuti kata di suara.
 - Cahaya hanya punya satu sumber utama per adegan, ditambah 4 lampu kecil tanpa bayangan.
 - Kain dan rambut kaku. Tulisan di surat dan buku hanya coretan.
 - Ukuran keluaran 1080x1920. Layar lebar belum jadi pilihan resmi.
 - Gayanya mirip Zelva Studio, tetapi tidak sama persis.
 
-Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 3 dari 5 dan paket cahaya sudah selesai.
+Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 4 dari 5 dan paket cahaya sudah selesai. Asap, hujan, dan petir belum ada.
 
 ## 9. Contoh video
 
 | Video | Isi | Lama |
 |---|---|---|
+| [crowd-vehicles](examples/crowd-vehicles/proof.mp4) | gerobak di jalan ramai, perahu, kapal layar, pasukan, massa marah, mobil malam | 17,4 dtk |
 | [toons-3d](examples/toons-3d/proof.mp4) | enam karakter unik: pandai besi, petani, koki, bocah, nona, ibu berkerudung | 21 dtk |
 | [gents-3d](examples/gents-3d/proof.mp4) | tiga pria berjas: menyapa, bicara, berjalan, tertawa | 16 dtk |
 | [light](examples/light/proof.mp4) | delapan cahaya, adegan yang sama sebelum dan sesudah | 15,2 dtk |
@@ -348,6 +378,9 @@ Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 3 dari 5 
 Kode tiap video ada di `film.js` dalam folder yang sama. Salin yang paling mirip dengan idemu.
 
 ## 10. Galeri aset
+
+**Kerumunan dan kendaraan**
+![Kerumunan dan kendaraan](assets/gallery-crowd-vehicles.jpg)
 
 **Isi ruangan**
 ![Isi ruangan](assets/gallery-interior-assets.jpg)

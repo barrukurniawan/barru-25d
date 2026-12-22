@@ -109,6 +109,7 @@ for (const entry of pack.catalog) {
   const box = pack.measure(group);
   const size = box.getSize(new THREE.Vector3());
   if (meta.groundContact === 'base' && Math.abs(box.min.y) > 0.002) fail(`lowest point is y = ${box.min.y.toFixed(3)}, must be 0`);
+  if (meta.groundContact === 'waterline' && !(box.min.y < -0.05 && box.max.y > 0.05)) fail('y = 0 must be the water: part of the hull below it, part above');
   if (meta.groundContact === 'surface') {
     const share = surfaceShare(group, box);
     const top = pack.measure(rig.surface ?? group).max.y;

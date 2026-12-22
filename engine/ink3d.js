@@ -91,6 +91,9 @@ const FS3 = `precision highp float; precision highp sampler2D; in vec3 vN,vC,vS,
 #ifdef TUFT
 in float vH;
 #endif
+#ifdef CROWD
+flat in float vI;
+#endif
 uniform vec3 key,sun,rim,dusk,rimD,tint,fogC; uniform vec2 fogR; uniform float shK; uniform float mode,id,unlit,rimW,edge,rough,sunOn,thr,amb,ambOn; uniform sampler2D shT; uniform mat4 shM;
 #ifdef DECAL
 uniform sampler2D dec; uniform vec4 dbox; uniform float dmode, wound; uniform vec3 wc; uniform vec2 dax;
@@ -104,6 +107,9 @@ uniform vec4 lampP[4]; uniform vec3 lampC[4]; vec3 lamps(vec3 c,vec3 w,vec3 n){ 
 float shadow(vec3 w,float b){ vec4 s=shM*vec4(w,1.); vec3 c=s.xyz/s.w*.5+.5; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 0.; float a=0.; for(int i=0;i<9;i++){ vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)/2048.; a+=step(texture(shT,c.xy+o).x+b*shK,c.z); } return a/9.; }
 void main(){ if(mode>.5){ o0=vec4(mode>1.5?length(vW-heP.xyz)*.01:gl_FragCoord.z,0.,0.,1.); o1=vec4(0.); return; }
 vec3 n=normalize(vN), v=normalize(cameraPosition-vW); vec3 c, own=vec3(.5); float ID=id;
+#ifdef CROWD
+ID=vI;
+#endif
 #ifdef GROUNDC
 #ifdef GRASS
 { float sh=smoothstep(.3,.6,shadow(vC,.004)); c=grassC(vC.xz,sh); float hh=h2(floor(vC.xz*997.)); c=mix(c*.84,mix(c*1.08,hh>.8?vec3(.93,.68,.4):gB,(hh>.8?.6:.22)*(1.-sh)),vH); }

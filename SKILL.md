@@ -1,6 +1,6 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, furniture, story props) for day, sunset, night and storm, 8 cinematic light moods, and real-3D characters (men, women, child, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, crowds, animal heroes, lens blur / rack focus, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, props, cart, boats, cars) for day, sunset, night and storm, 8 light moods, 3D crowds, and real-3D characters (men, women, child, grizzly) with 132 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
@@ -56,7 +56,7 @@ Never draw a new body for a video. Take one from `registry.json`, then change on
 **Limits:** back view only for `rugged-muscular-bare-back`, no 3/4 views, frontier bodies have no walking side view yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
 
 ## Scene Composition, Z-Depth & Camera Rules (Three.js 2.5D)
-Places come from the 3D pack, not from new drawings: filter `assets3d` in `registry.json` by `zDepthZone` and `tags`, build the set with `World3`, put 3D characters (`man3d`, `bear3d`) or drawn body cards into it. One engine (`ink3d.js`) draws everything: ink lines, uneven two-tone shade, painted surfaces, sun shadows, one real lens. Start from `examples/buildings/film.js`. `BATCH_PLAN.md` says what exists and what comes next (interiors, vehicles and effects are NOT there yet: use the drawn props or say so).
+Places come from the 3D pack, not from new drawings: filter `assets3d` in `registry.json` by `zDepthZone` and `tags`, build the set with `World3`, put 3D characters (`man3d`, `bear3d`) or drawn body cards into it. One engine (`ink3d.js`) draws everything: ink lines, uneven two-tone shade, painted surfaces, sun shadows, one real lens. Start from `examples/buildings/film.js`. `BATCH_PLAN.md` says what exists and what comes next (effects such as smoke, rain and lightning are NOT there yet: use the drawn props or say so).
 
 **1. Depth zones.** 1 unit = 1 m, the camera stands at z = 7 to 13 and looks towards -Z.
 
@@ -106,6 +106,11 @@ Fill at least four zones in every wide shot: the parallax between them is the 2.
 | books | `createFurnitureBookshelf` | `fill`, `bookOut` pulls one book (secret door) |
 | light | `createLightLantern`, `createLightWallTorch`, `createLightCandle` | `lit`, `count: 3` = candlestick, `left` = burnt down; `World3.lampAt` makes it light the room |
 | story props | `createStoryChest`, `createStoryScrollLetter`, `createStoryMapSheet`, `createStoryMoneyBag`, `createStoryOpenBook` | `open` + `rig.lid`, `rolled`, `progress` + `rig.route` (red dashes one by one), `spilled`, `turn` = page |
+| people far away or right at the lens | `createCrowdSilhouetteStrip` | `variant: 'warga' / 'massa' / 'pasukan'`, `silhouette: true` (one dark colour), `density`, `turn`; tile 8 m. From 12 m on; closer take `crowd3d` |
+| cart | `createVehicleWoodenCart` | `load: 'hay' / 'crates' / 'sacks'`, `cover`, `lamp`; seats `driver`, `passenger` |
+| boat | `createVehicleRowboat` | `stripe`, `oarsIn`, `net`; seats `rower`, `passenger`, `guest` |
+| ship | `createVehicleSailingShip` | `kind: 'galleon' / 'pinisi'`, `sailsSet`, `ports`; people on `deck`, `helm`, `bow`, `stern`, `lookout` |
+| car | `createVehicleModernCar` | `kind: 'mpv' / 'sedan' / 'pickup'`, `roof: 'taxi' / 'rack' / 'siren'`, `tinted`, `colors: { envAccent }` = paint; `rig.doorLeft` opens |
 
 ```js
 const INK = '#141414', DURATION = 5; let man, run;
@@ -136,6 +141,40 @@ World3.lampAt(0, candle.sockets.light, 2.3, tt).lampAt(1, room.sockets.fire, 3.2
 - Put things on sockets (`surfaceTop`, `mantel`, `seatFront`), not on guessed heights. The grizzly needs `root.scale.setScalar(.62)` under a 2.8 m ceiling.
 - A close look at a map, a letter or a book: camera 0.8-1.2 m above it, `focus` = that distance.
 
+## Crowds and vehicles
+Start from `examples/crowd-vehicles/film.js`: village street, river, sea, soldiers, angry crowd, night road.
+
+**A crowd** is one call; it moves by itself, nothing to do in `pre`.
+```js
+World3.add(crowd3d({ who: 'desa', n: 60, area: [-6, 6, -9, -2], act: ['cheer', 'clap', 'talk'], face: [0, 0] }));                 // x0, x1, z0, z1; everybody looks at the point 0, 0
+World3.add(crowd3d({ who: 'pasukan', rows: [7, 9, 1.05, 1.25], act: 'march', go: { speed: 1.1, angle: 0 } }), { z: -4 });         // across, deep, gaps; the whole block marches
+World3.add(crowd3d({ who: 'massa', n: 34, area: [-3.4, 3.4, -9, 0], act: ['walk+angry', 'walk+cheer'], go: { speed: 1.25, angle: 0 }, detail: 'near' }));   // legs + arms
+World3.add(crowd3d({ who: 'desa', n: 40, area: [-5, 5, -8, -2], act: 'idle', react: { at: 2, act: ['surprised'], spread: 1.2, from: [0, 0] } }));   // a wave of reaction from one point
+```
+| Option | Values |
+|---|---|
+| `who` | mixtures `desa` (villagers), `massa` (angry, with torches and forks), `pasukan` (soldiers with spears), `jamaah` (men in koko and peci); or a list of people: `warga-kaos warga-peci warga-kerja warga-nona warga-ibu warga-anak warga-tani prajurit`, every id of `toon3d` and `gent3d` |
+| place | `area`, `rows`, `ring: [inner, outer]` round the hero, `spots: [[x, z, ry], ...]`; `keep: [[x, z, radius], ...]` = stays free: the way of the hero **and the line from the camera to the hero** |
+| `hold` | `torch spear pitchfork flag lantern`, or `null` |
+| `go` | `{ speed, angle }` = one block that walks away with the time of the whole film: at a later cut start it at `z: -speed * second of the cut`. `{ speed, angle, length }` = an endless stream in a street |
+| `detail` | `near` within 8 m, `mid`, `far` |
+
+- The hero is never part of the crowd: a separate `toon3d` or `gent3d`, in a free place, in another colour.
+- Behind the last row put a `createCrowdSilhouetteStrip` of the same kind, then the street looks full to the end.
+- People in a crowd have fixed faces: no talking lips, no props in both hands.
+
+**Vehicles** have their front at +Z: `ry = Math.atan2(dx, dz)`. In `pre`: first put the vehicle in its place, then the wheels or waves, then the people.
+```js
+const h = World3.add(car, { set: 'road' });                                                                       // the holder that moves
+h.position.z = z; h.updateMatrixWorld(true); Pack3.rollWheels(car, z, steer);                                     // metres driven: wheels never slide
+Motion.driveCar(man, car, t);  Motion.play(woman, 'sit-chair', 3 + t, Motion.seat(car, 'passenger'));              // both hands stay on the wheel, also in a turn
+World3.lampAt(0, car.sockets.headlightLeft, 2.2, t, '#FFD98A');                                                   // headlights on the road
+Pack3.rideWaves(boat, t, { swell: 1, speed: .8 });  Motion.rowBoat(man, boat, t);                                 // boats: y = 0 is the water; he looks to the stern, as real rowers do
+Motion.follow(boy, 'wave', t, ship, 'bow');  Motion.follow(man, 'push', t, cart, 'pusher', { lean: .4, fwd: -.34 });   // stands on a moving thing; lean and fwd for a big man
+```
+- `rideWaves` and the water strip take the same `swell`. A ship is 19 m high: camera 25-30 m away, `shadowReach: 22`.
+- A car at night: `moon-mist` plus two `lampAt`. People inside are seen best from the front at 5-6 m, eye height 1.3 m.
+
 ## Light
 
 **Rule: every scene chooses one main light before anything is built.** Ask "where does the light come from, and why is it there?" (burning house, gold, lamp, moon), then take the mood for it. Never two moods in one shot; a new mood comes with a cut or with an event inside the story (lamp goes on, bang). Two scenes in a row should differ in colour or direction.
@@ -154,6 +193,7 @@ World3.mood('fire-behind', { at: [0, 0, 0] });      // first line of drawFrame, 
 | `blast` | flash, ball of fire, flying sparks | war, accident, climax | `World3.add(World3.fireball(2.3, t0), { y: .9, z: -5 })`, the same `t0` in the mood |
 
 Options: `at` feet of the main figure, `ry` when the camera does not look along -z (turns the whole light), `s` size of the figure / 1.75 m (bear 1.9), `power` 0.5-1.5, `source` world place of the light, `t0` second of the bang, `shadowReach`, `focus`. `World3.heroAt(lantern.sockets.light)` in `pre`: the hero light travels with a thing (only moods with a `hero`). `World3.theme(name)` = plain light again. Own mood: copy an entry of `engine/moods.js` into the film and pass the object instead of a name; keep one warm and one cold colour.
+- `window-rays` and `forest-rays` fill the air with light. In open land everything turns pale: copy the mood, set `air: { beams: 0, mist: 0, color: [1, .8, .5], reach: 9, bits: [['dust', 120]] }` and `fog` with `near: 26, far: 170` (see `OPEN` in `examples/crowd-vehicles/film.js`).
 - The main figure stays darker than what is behind it, except with light from below or above. Bright and blurred behind, dark and sharp in front: `bg: 8-10`.
 - The camera looks into the light, at most 40 degrees beside it. From the side of the light the edge disappears.
 - Fire, lamp or gold that causes the light must be in the picture, or have been seen just before.
@@ -163,7 +203,7 @@ Options: `at` feet of the main figure, `ry` when the camera does not look along 
 
 **Outside this engine** (own three.js app, Remotion) the pack still works, with a simpler look (no painted surfaces, no line round every single stone): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
 
-**Limits.** Characters with volume are one man (any face, hair, beard, colours) and one grizzly; everybody else is a drawn card, which only turns in three views. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
+**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people, eight simple people for crowds, one grizzly; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars and no dust behind the wheels; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
 
 **New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times).
 
@@ -180,6 +220,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/toons-3d/` (proof.mp4) - six unique people (`toon3d`): giant blacksmith, tall farmer, ball-shaped cook, big-headed boy, lady in a bell dress, mother with head scarf
+- `examples/crowd-vehicles/` (proof.mp4) - crowds and vehicles: hay cart in a full street, rowing boat, sailing ships, marching soldiers, angry crowd with torches, car at night
 - `examples/gents-3d/` (proof.mp4) - three men in suits (`gent3d`): greeting, talking lips, walk, belly laugh
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
 - `examples/light/` (proof.mp4) - the eight light moods, each scene first in plain light, then with the mood
@@ -189,7 +230,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/turnaround-3d/` - 360 degree test sheet for 3D characters
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
-**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a crowd of about six moving people, and with the 3D engine free camera moves round a body. It does not get crowds of hundreds, costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely; the man can get any face, hair, beard and colour by options, but women, children, other body shapes, clothes and other animals still have to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
+**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a drawn crowd of about six people, and with the 3D engine crowds of hundreds and free camera moves round a body. It does not get costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely; the man can get any face, hair, beard and colour by options, other people start from `toon3d` or `gent3d`; other animals still have to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
 
 ## Pipeline
 `S=~/.claude/skills/barru-25d`. First time on a machine: `$S/setup.sh` (Node, Google Chrome, ffmpeg and uv needed).
@@ -206,7 +247,8 @@ Working examples, start by copying the closest one (film.js + script.json):
 |---|---|
 | Body turns round | cards for 0, 90, 180 degrees; `v = pickView(a)`, `group.rotation.y = viewYaw(a, v)`; keep the switch inside an orbit of 0.5-0.6 s |
 | Run with the hero | camera keys as angle / distance / height round the hero (see `kA` in kucing-pasar); move hero and crowd in `Stage.pre(t, c)`, so they stay sharp while the set streaks; 7 samples while tracking, 14 in turns |
-| Crowd | 5-6 `villager` specs with different `head`, `tall`, `wide`, `hat`, `item`; `mob.draw(t, yaw)` once per frame, `mob.place(x, camPos, lag)` in `Stage.pre`. For "we stand in it": `backHeads` on a card near the lens, blur 9-18 |
+| Crowd in a 3D place | `crowd3d`, see "Crowds and vehicles" |
+| Crowd of drawn cards | 5-6 `villager` specs with different `head`, `tall`, `wide`, `hat`, `item`; `mob.draw(t, yaw)` once per frame, `mob.place(x, camPos, lag)` in `Stage.pre`. For "we stand in it": `backHeads` on a card near the lens, blur 9-18 |
 | Go to a new place | layers get a set name, `Stage.show('b')` at the cut. Hide it: (1) dive into a hole until the frame is dark, then a jagged hole opens behind the hero; (2) the hero's head covers the lens |
 | New chapter or time | `Stage.grade = t => [multiplyColour, amount, liftColour, amount]`; `placeLabel` only if the words do not say it |
 | Night that still glows | everything blue, ONE warm shaft that ends on the thing that matters. If more than a third of the frame is warm, it reads as day |
@@ -238,9 +280,10 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/cast3d.js` | `man3d`, `manWalk`, `hat3d`, `bear3d`, `farBear3d` |
 | `engine/people3d.js` | `gent3d(id)`: men in suits with their own head shape, moving mouth and brows (`talk`, `mouth`, `brows`); ids in `registry.json` under `people` |
 | `engine/toons3d.js` | `toon3d(id)`: unique people, each with an own body plan and clothes, same movements and same face controls as `gent3d`; ids in `registry.json` under `people` |
-| `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`: 130 movements by name, see `references/motions.md` |
+| `engine/crowd3d.js` | `crowd3d(options)`: many moving people in one call; all options at the top of the file |
+| `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`, on vehicles `follow/driveCar/rowBoat/grab`: 132 movements by name, see `references/motions.md` |
 | `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
-| `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |
+| `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `rollWheels`, `rideWaves`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 

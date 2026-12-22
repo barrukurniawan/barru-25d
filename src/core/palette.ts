@@ -23,6 +23,8 @@ export const DAY_PALETTE: Palette = {
   gold: '#E3B03A',
   paper: '#F1E0B8',
   cloth: '#E4D3AE',
+  skin: '#D9A074',
+  rubber: '#3B3A46',
   skylineFar: '#A9C3D8',
   skylineNear: '#7F9FBC',
   waterBase: '#3D8DB6',

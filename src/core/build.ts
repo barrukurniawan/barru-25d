@@ -685,9 +685,9 @@ export function turned(profile: [number, number][], sides = 14): THREE.BufferGeo
   return geometry;
 }
 
-/** Stuffed cushion, origin in its middle. `square` = 2 is an egg, 4 and more a cushion with corners. */
-export function pad(width: number, height: number, depth: number, square = 4.5): THREE.BufferGeometry {
-  const geometry = new THREE.SphereGeometry(1, 40, 16);
+/** Stuffed cushion, origin in its middle. `square` = 2 is an egg, 4 and more a cushion with corners. Fewer `sides` for small ones. */
+export function pad(width: number, height: number, depth: number, square = 4.5, sides = 40): THREE.BufferGeometry {
+  const geometry = new THREE.SphereGeometry(1, sides, Math.round(sides * 0.4));
   geometry.deleteAttribute('uv');
   const position = geometry.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
@@ -748,4 +748,56 @@ export function writing(b: Builder, left: number, top: number, width: number, li
       x += word + gap * 0.45;
     }
   }
+}
+
+/**
+ * Skin over a row of cross-sections. Every ring has the same number of points; each side of the ring becomes its own
+ * smooth surface with a hard edge to the next one. `closed` joins the last point of a ring with the first.
+ */
+export function loft(rings: Vec3[][], style: { closed?: boolean; caps?: boolean; smooth?: boolean; grain?: Grain } = {}): THREE.BufferGeometry {
+  const { closed = true, caps = closed, smooth = false } = style;
+  const size = rings[0].length;
+  const sides = closed ? size : size - 1;
+  const parts: THREE.BufferGeometry[] = [];
+  const face = (columns: number[]): THREE.BufferGeometry => {
+    const points = rings.flatMap((ring) => columns.map((k) => ring[k % size]));
+    const n = columns.length;
+    const triangles: number[] = [];
+    for (let i = 0; i < rings.length - 1; i++) {
+      for (let j = 0; j < n - 1; j++) {
+        const a = i * n + j;
+        triangles.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+      }
+    }
+    return fromTriangles(points, triangles);
+  };
+  if (smooth) parts.push(face(Array.from({ length: sides + 1 }, (_, k) => k)));
+  else for (let k = 0; k < sides; k++) parts.push(face([k, k + 1]));
+  if (caps) {
+    for (const [ring, back] of [[rings[0], true], [rings[rings.length - 1], false]] as const) {
+      const middle = ring.reduce<Vec3>((sum, p) => [sum[0] + p[0] / size, sum[1] + p[1] / size, sum[2] + p[2] / size], [0, 0, 0]);
+      const triangles = ring.flatMap((_, k) => (back ? [0, 1 + k, 1 + ((k + 1) % size)] : [0, 1 + ((k + 1) % size), 1 + k]));
+      parts.push(facet(fromTriangles([middle, ...ring], triangles)));
+    }
+  }
+  return grain(merge(parts), style.grain ?? 'z');
+}
+
+/** The same shape on the other side of the plane x = 0. */
+export function mirrorX(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const twin = (geometry.index ? geometry.toNonIndexed() : geometry.clone()) as THREE.BufferGeometry;
+  twin.scale(-1, 1, 1);
+  for (const name of Object.keys(twin.attributes)) {
+    const attribute = twin.getAttribute(name) as THREE.BufferAttribute;
+    const n = attribute.itemSize;
+    const array = attribute.array;
+    for (let i = 0; i < attribute.count; i += 3) {
+      for (let c = 0; c < n; c++) {
+        const [b, d] = [(i + 1) * n + c, (i + 2) * n + c];
+        [array[b], array[d]] = [array[d], array[b]];
+      }
+    }
+  }
+  twin.userData = { ...geometry.userData };
+  return twin;
 }
