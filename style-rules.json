@@ -185,5 +185,20 @@
   },
   "rule": "draw every asset in a shot at the same pixels per unit; then relativeHeight is right by itself. Depth is made by the camera, never by resizing one character",
   "tolerance": 0.04
+ },
+ "scene3d": {
+  "appliesTo": "src/ (three.js assets with volume), enforced by tools/validate-3d.mjs",
+  "material": "THREE.MeshToonMaterial with a two-band DataTexture (NearestFilter): lit side = palette colour, shadow side = palette colour x theme shade",
+  "ink": {
+   "color": "#141414",
+   "hull": "inverted hull, BackSide, width = 0.4 % of the largest side; mountains 0.13 m, hills 0.055 m, clouds 0.7 % because they are far away",
+   "edges": "THREE.EdgesGeometry turned into thin bars, only on real corners (stone, rock, later: walls and furniture)",
+   "inner": "a few tapered strokes: bark, cracks, leaf marks, billows; never hatching"
+  },
+  "color": "every mesh has userData.colorSlot; themes in src/core/themes.ts recolour the slots, geometry stays",
+  "themes": ["day", "sunset", "night", "dramaticDark"],
+  "scale": { "unit": "1 m", "human": 1.75, "origin": "bottom centre, y = 0 touches the ground" },
+  "zones": ["sky", "far-bg", "mid-bg", "stage", "foreground", "overlay"],
+  "camera": { "fovMin": 28, "fovDefault": 30, "fovMax": 32 }
  }
 }

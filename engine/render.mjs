@@ -4,10 +4,12 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 const here = path.dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(path.join(here, '../node_modules/'))('playwright');
 const [film, mode, arg] = process.argv.slice(2), dir = path.resolve(film), out = path.join(dir, 'build'); mkdirSync(path.join(out, 'stills'), { recursive: true });
 const cap = path.join(out, 'captions.json'), chunks = existsSync(cap) ? JSON.parse(readFileSync(cap, 'utf8')) : [], FPS = 24;
+// films that use World3 also get the 3D asset pack (src/*.ts), bundled fresh on every run
+const pack = /\bWorld3\b/.test(readFileSync(path.join(dir, 'film.js'), 'utf8')) ? await (await import('../tools/lib/pack3d.mjs')).browserPack() : null;
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=' + (process.platform === 'darwin' ? 'metal' : 'default'), '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
 async function open() {
   const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', e => console.error('PAGE ERROR', e.stack)); p.on('console', m => m.type() === 'error' && console.error('CONSOLE', m.text()));
-  await p.goto(pathToFileURL(path.join(here, 'page.html')).href); for (const f of ['three.js', 'ink.js', 'stage.js', 'cast.js', 'bodies.js', 'multiplane.js', 'ink3d.js', 'parts3d.js', 'cast3d.js']) await p.addScriptTag({ path: path.join(here, f) }); await p.addScriptTag({ path: path.join(dir, 'film.js') });
+  await p.goto(pathToFileURL(path.join(here, 'page.html')).href); for (const f of ['three.js', 'ink.js', 'stage.js', 'cast.js', 'bodies.js', 'multiplane.js', 'ink3d.js', 'parts3d.js', 'cast3d.js']) await p.addScriptTag({ path: path.join(here, f) }); if (pack) { await p.addScriptTag({ content: pack }); await p.addScriptTag({ path: path.join(here, 'world3d.js') }); } await p.addScriptTag({ path: path.join(dir, 'film.js') });
   // SVG templates named in the film's ASSETS list
   const need = await p.evaluate(() => typeof ASSETS === 'undefined' ? [] : ASSETS), reg = need.length ? JSON.parse(readFileSync(path.join(here, '../registry.json'), 'utf8')).assets : [], lib = {}; for (const id of need) { const a = reg.find(a => a.id === id); if (!a) throw Error(`ASSETS: "${id}" is not in registry.json`); lib[id] = { svg: readFileSync(path.join(here, '..', a.svg), 'utf8'), meta: JSON.parse(readFileSync(path.join(here, '..', a.meta), 'utf8')) }; } await p.evaluate(l => { window.LIB = l; }, lib);
   const dur = await p.evaluate(async c => { window.CHUNKS = c; for (const f of (window.FONTS || [])) await document.fonts.load(f).catch(() => {}); Stage.init(); await build(); return DURATION; }, chunks); return { p, dur };

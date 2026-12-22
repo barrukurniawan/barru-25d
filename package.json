@@ -1,1 +1,19 @@
-{ "name": "barru-25d", "private": true, "type": "module", "scripts": { "assets": "node tools/build-assets.mjs", "check": "node tools/validate-assets.mjs" }, "dependencies": { "playwright": "1.56.1", "three": "0.170.0" } }
+{
+  "name": "barru-25d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node tools/build-assets.mjs",
+    "check": "node tools/validate-assets.mjs && node tools/validate-3d.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "esbuild": "0.24.2",
+    "playwright": "1.56.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "typescript": "5.7.3"
+  }
+}

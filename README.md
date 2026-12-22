@@ -3,6 +3,7 @@
 A Claude Code skill that makes vertical story Shorts in a 2.5D ink look: drawings made by code, placed in a real 3D room, filmed by one moving camera with lens blur. No video generator, no paid API.
 
 **Proofs** (placeholder computer voice):
+- [`examples/environment/proof.mp4`](examples/environment/proof.mp4), 10 s: the 3D environment pack, four places in four times of day (music only)
 - [`examples/grizzly-attack-3d/proof.mp4`](examples/grizzly-attack-3d/proof.mp4), 8.2 s: the grizzly attack with real 3D characters in three.js, one unbroken camera that goes round them (drawn blood)
 - [`examples/grizzly-attack/proof.mp4`](examples/grizzly-attack/proof.mp4), 8.2 s: a grizzly attack, giant animal, whip pan, dive to a top view, face on the ground (drawn blood)
 - [`examples/kucing-pasar/proof.mp4`](examples/kucing-pasar/proof.mp4), 9.8 s: a cat, an angry market, a chase, a reveal
@@ -19,6 +20,12 @@ Then ask Claude: "buat video style barru tentang ..." or "buat adegan sinematik 
 
 Style studied from seven public Shorts by [Zelva Studio](https://www.youtube.com/@ZelvaStudio); all credit for the original look goes to them. This project is not affiliated with Zelva Studio and contains none of their footage, frames or characters. Method learned from [SciSam's video](https://www.youtube.com/watch?v=Woq60Io0qUM).
 
+## 3D environment pack
+Sky, mountains, hills, trees, bushes, rocks, ground and water as real three.js geometry in the ink look. One call changes the time of day: `applySceneTheme(scene, 'night')`. Batch 1 of 5, the plan is in [`BATCH_PLAN.md`](BATCH_PLAN.md).
+
+![Four places, four times of day](assets/gallery-environment.jpg)
+![All 18 assets](assets/gallery-environment-assets.jpg)
+
 ## Body templates
 Headless bodies in one ink style; every video only swaps head, costume colours and props.
 
@@ -31,7 +38,10 @@ Headless bodies in one ink style; every video only swaps head, costume colours a
 SKILL.md              rules for the agent
 cinematic/SKILL.md    camera and shot directing
 style-rules.json      line, shadow, colour and head-socket rules
-registry.json         index: pick an archetype here
+registry.json         index: pick an archetype (assets) or a 3D asset (assets3d) here
+BATCH_PLAN.md         roadmap of the 3D asset pack
+src/core/             toon material, ink, themes, depth zones, tiles, shapes
+src/assets/environment/ 3D sky, mountains, hills, trees, rocks, ground, water
 assets/humans/        bodies without heads (SVG + JSON); 7 of them also from the side
 assets/animals/       grizzly-colossal, wolf-predator, warhorse, maggots, ribcage, ...
 assets/living-and-props/ campfire, log, stretcher, palisade, rifle, shovel, camera, ...
@@ -44,6 +54,7 @@ engine/bodies.js      plays the templates in a film, with moving joints
 engine/ink3d.js       3D characters in the ink look: shapes, bones, fur, light, lens
 engine/parts3d.js     face, hair, beard, hands with options, for any 3D character
 engine/cast3d.js      man, hat, grizzly for that engine
+engine/world3d.js     films with the 3D pack: one scene, sun, shadows, lens blur per zone
 references/3d-engine.md  how to use it, recipes, limits
 ```
-`npm run assets` rebuilds the SVG files, `npm run check` tests them against the style rules.
+`npm run assets` rebuilds the SVG files and the registry, `npm run check` tests drawn and 3D assets against the rules, `npm run typecheck` checks the code in `src/`.

@@ -1,7 +1,7 @@
 # <python with numpy> audio.py <film dir>   synthesises score + sfx from script.json "sfx"/"dur", mixes build/voice.wav -> build/mix.wav
 # sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
 # "chords": sustained pads. "pattern": [{k:pluck|tick|shaker, from, to, step, n:[midi or null], g}] = a driving groove. "cut": [[from, to, gain]] silences the MUSIC, e.g. right before the turn.
-import sys, json, wave, numpy as np
+import sys, os, json, wave, numpy as np
 d = sys.argv[1]; sc = json.load(open(f"{d}/script.json")); SR = 48000; dur = sc["dur"]; N = int(dur * SR); rs = np.random.default_rng(4); mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
 def add(buf, at, x, g=1.0, pan=0.0):
     i = int(at * SR); x = x[: max(0, N - i)]
@@ -38,11 +38,13 @@ for a, b, g in sc.get("cut", []): gate *= 1 - (1 - g) * np.clip(np.minimum((t_ -
 mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom, roar=roar)
 for s in sc.get("sfx", []): x = KIND[s["k"]](**{k: s[k] for k in ("l", "up") if k in s}); add(fx, s["t"], x / np.abs(x).max(), s.get("g", .3), s.get("pan", 0))
 add(fx, 0, band(N, 120, 900), .012)                                                      # room tone
-w = wave.open(f"{d}/build/voice.wav"); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; assert w.getframerate() == SR
+v = np.zeros(SR)                                                                         # no build/voice.wav: music and effects only
+if os.path.exists(f"{d}/build/voice.wav"): w = wave.open(f"{d}/build/voice.wav"); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; assert w.getframerate() == SR
 k = int(sc.get("tail", .16) * SR); ir = rs.standard_normal(k) * np.exp(-np.linspace(0, 7, k)); wet = np.fft.irfft(np.fft.rfft(v, len(v) + k) * np.fft.rfft(ir, len(v) + k)); wet /= np.abs(wet).max() + 1e-9
-vo = np.zeros(N); i = int(sc.get("delay", 0) * SR); L = min(N - i, len(wet)); vo[i:i + L] = (np.pad(v / np.abs(v).max(), (0, k)) * .72 + wet * .05)[:L]
+vo = np.zeros(N); i = int(sc.get("delay", 0) * SR); L = min(N - i, len(wet)); vo[i:i + L] = (np.pad(v / (np.abs(v).max() + 1e-9), (0, k)) * .72 + wet * .05)[:L]
 env = np.convolve(np.abs(vo), np.ones(9600) / 9600, "same"); duck = (1 - .5 * np.clip(env / .1, 0, 1))[:, None]
 duck2 = (1 - sc.get("duck_fx", .45) * np.clip(env / .1, 0, 1))[:, None]; bed = mus * duck + fx * duck2; on = env > .05
-lv = lambda x: 20 * np.log10(np.sqrt((x[on] ** 2).mean()) + 1e-9); print("voice over bed: %.1f dB (keep 10 or more, or the words drown)" % (lv(vo) - lv(bed.mean(1))))
+lv = lambda x: 20 * np.log10(np.sqrt((x[on] ** 2).mean()) + 1e-9)
+if on.any(): print("voice over bed: %.1f dB (keep 10 or more, or the words drown)" % (lv(vo) - lv(bed.mean(1))))
 mix = bed + vo[:, None]; fade = int(.35 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]; mix = np.tanh(mix * 1.15) * .93
 o = wave.open(f"{d}/build/mix.wav", "wb"); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix * 32767).astype("<i2").tobytes()); print("mix.wav", dur, "s, peak", round(float(np.abs(mix).max()), 3))

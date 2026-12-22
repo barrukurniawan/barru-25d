@@ -1,6 +1,6 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with a library of headless body templates (20+ human bodies, colossal grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, plus a real-3D ink engine (man, grizzly, field) for shots where the camera goes all the way round a character. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D environment pack (sky, mountains, trees, rocks, ground, water) for day, sunset, night and dramatic dark, plus a real-3D ink engine (man, grizzly, field) for shots where the camera goes all the way round a character. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
@@ -54,6 +54,62 @@ Never draw a new body for a video. Take one from `registry.json`, then change on
 
 **Limits:** back view only for `rugged-muscular-bare-back`, no 3/4 views, frontier bodies have no walking side view yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
 
+## Scene Composition, Z-Depth & Camera Rules (Three.js 2.5D)
+Places come from the 3D pack, not from new drawings: filter `assets3d` in `registry.json` by `zDepthZone` and `tags`, build the set with `World3`, put the drawn characters into it as cards. Start from `examples/environment/film.js`. `BATCH_PLAN.md` says what exists and what comes next (buildings, interiors, vehicles and effects are NOT there yet: use the drawn props or say so).
+
+**1. Depth zones.** 1 unit = 1 m, the camera stands at z = 7 to 13 and looks towards -Z.
+
+| Zone | Z in metres | What goes there | Lens blur |
+|---|---|---|---|
+| `sky` | -260 to -170 | clouds, y = 35 to 95 (the sky itself follows the camera) | 0-2 px |
+| `far-bg` | -160 to -80 | `mountains-ridge-far` | 0-2 px |
+| `mid-bg` | -70 to -16 | `hills-rolling-mid`; hides the far edge of the ground | 0-2 px |
+| `stage` | -14 to 2.5 | ground, characters (z = 0), trees behind them (z = -2 to -14), rocks | sharp |
+| `foreground` | 3 to 6.5 | one bush or branch at the side of the frame, never in front of a face | 10-16 px |
+| `overlay` | 7 to 8.6 | things right at the lens; move them with the camera | 14-20 px |
+
+Fill at least four zones in every wide shot: the parallax between them is the 2.5D effect. `World3.add(asset, { x, z, s, ry, y, set })` puts an asset into its own zone (`DEPTH_ZONES`), with y = 0.
+
+**2. Camera.** FOV 28-32 degrees (`COMIC_FOV`), never wider: a narrow lens keeps the drawn look and stacks the layers. Eye height 1.3-1.8 m, 0.5 m for a threat, 5 m and more for a crane shot. Distance for a full body in 9:16: 9-10 m. One slow move per shot; sideways moves show the depth best. Fast moves: `samples: 8` to `14`.
+
+**3. Standing on the ground.** Origin of every asset = bottom centre, the ground surface is exactly y = 0, so x and z are enough. Only clouds get a height. Water beside a shore: `y: -.14`. A road on grass: leave a gap between two grass strips and put the road into it. Person = 1.75 m; `relativeScale` = height / 1.75. The drawn bodies use 1.0 = 1.8 m, so scale their cards by 1.75 / 1.8. A card needs `contactShadow(.42)` under the feet and turns towards the camera in `pre`.
+
+**4. Time of day.** `World3.theme('night')`, or without this engine `applySceneTheme(scene, 'night', { focus, shadowReach })`: sets sky, haze, key light, hard rim light and every palette colour, no geometry is rebuilt. Themes: `day`, `sunset`, `night`, `dramaticDark`. For objects added later call `applyPalette(object, theme)` (`World3.add` does it). Own colour for one asset: `createTreeOak({ colors: { foliage: '#C7762E' } })`; it is still tinted by the theme. Never set material colours by hand.
+
+**5. Joining tiles.** `isTileable` assets repeat along X without a seam: place copies exactly `tileWidth` apart, or `Pack3.tileAlongX(asset, 5)`, which also keeps the copies moving. The four ground strips all repeat after 16 m, so they can be mixed in one row. Enough tiles = visible width at that distance (9:16: 0.3 x distance, 16:9: 0.95 x distance) plus the way the camera travels. Open plain or sea without hills: `apron: 90` continues the surface to the horizon.
+
+**6. Moving parts.** Every factory returns `{ group, rig, update?, meta }`. Trees sway by themselves (`wind: 0` still, `1` breeze, `3` storm), water flows (`swell`, `current`), clouds breathe; `World3` calls `update`. For a push or a hit turn `rig.trunk` / `rig.canopy` yourself in `pre`. Motion may depend on `elapsed` only, because frames are rendered out of order.
+
+| Want | Take | Options worth knowing |
+|---|---|---|
+| sky | `createCloudPuffy`, `createCloudOvercast`, `createCloudStorm` | `seed` changes the shape |
+| horizon | `createMountainsRidgeFar` | `snowCaps: false` |
+| countryside | `createHillsRollingMid` | `trees: false`, `colors: { hillNear, hillFar }` for snow or desert |
+| trees | `createTreeOak`, `createTreePine`, `createTreeDead`, `createTreePalm` | `wind`, `snow` (pine), `coconuts: false` (date palm) |
+| bushes, rocks | `createBushRound`, `createBushJagged`, `createRockBoulder`, `createRockCluster` | `berries` |
+| ground | `createGroundGrass`, `createGroundSoil`, `createGroundSnow`, `createGroundCobblestone` | `depth`, `apron`, `wet` (soil) |
+| water | `createWaterSurfaceStrip` | `swell`, `current`, `depth`, `apron` |
+
+```js
+const INK = '#141414', DURATION = 5, ASSETS = ['hero-muscular', 'head-square'];
+async function build() {
+  World3.init({ theme: 'sunset', shadowReach: 15, focus: [0, 0, -3] });           // World3 in film.js loads the pack as Pack3
+  World3.add(Pack3.tileAlongX(Pack3.createGroundGrass({ depth: 50 }), 5), { z: -14 });
+  World3.add(Pack3.tileAlongX(Pack3.createHillsRollingMid(), 3)); World3.add(Pack3.tileAlongX(Pack3.createMountainsRidgeFar(), 3));
+  World3.add(Pack3.createTreeOak({ seed: 2 }), { x: -2.7, z: -5 }); World3.add(Pack3.createCloudPuffy(), { x: 14, y: 60 });
+  const man = new THREE.Group(), card = bodyCard('hero-muscular', { head: 'head-square' }).mesh; card.scale.multiplyScalar(1.75 / 1.8); man.add(card, contactShadow(.42)); World3.add(man, { x: .3 });
+}
+const cam = camKeys([[0, { pos: [-1.5, 1.4, 10.4], at: [-.3, 1.95, 0], fov: 30 }], [5, { pos: [1.3, 1.7, 9.2], at: [.3, 2, 0], fov: 30 }]]);
+function drawFrame(t) { World3.frame(t, cam, { samples: 4, blur: { sky: 1.2, 'far-bg': 1.2, foreground: 13 } }); }
+```
+Two places in one film: give the objects `set: 'village'` / `set: 'forest'`, then `World3.show('forest').theme('night')` at the cut.
+
+**Outside this engine** (own three.js app, Remotion): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
+
+**Limits.** The 3D characters `man3d` / `bear3d` have their own renderer and cannot stand in a `World3` scene yet; drawn body cards can. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
+
+**New 3D asset:** follow `BATCH_PLAN.md`, use `ToonKit` and `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` twice).
+
 ## Film
 
 Read `references/style-analysis.md` before designing a film: it holds the measured numbers (palette, captions, pacing, camera moves) and what was observed in which reference video.
@@ -65,6 +121,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
+- `examples/environment/` (proof.mp4) - the 3D environment pack: village road, palm coast, winter forest, battlefield; day, sunset, night, dramatic dark
 - `examples/turnaround-3d/` - 360 degree test sheet for 3D characters
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
@@ -113,6 +170,8 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/ink3d.js` | `Ink3.init/frame`, `Rig` (bones, fur, decals, drops, `reach`), shapes `sd` + `nets`, `sunsetField`: characters with volume in the ink look, see `references/3d-engine.md` |
 | `engine/parts3d.js` | ready-made `face3d`, `hair3d` (6 styles), `beard3d` (4 styles), `hand3d`: a new person by options only |
 | `engine/cast3d.js` | `man3d`, `hat3d`, `bear3d`, `farBear3d` |
+| `engine/world3d.js` | `World3.init/add/show/theme/frame`, `contactShadow`: films with the 3D environment pack |
+| `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `placeInZone`, `DEPTH_ZONES`, `ToonKit` |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 
