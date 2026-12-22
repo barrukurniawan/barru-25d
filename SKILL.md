@@ -1,6 +1,6 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, camp, bridge) for day, sunset, night and storm, and real-3D characters (man, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, furniture, story props) for day, sunset, night and storm, and real-3D characters (man, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
@@ -99,6 +99,13 @@ Fill at least four zones in every wide shot: the parallax between them is the 2.
 | crossing | `createBridgeStoneArch` | `length`, `rise`, `lamps`; hide `rig.parapetFront` for a low camera |
 | borders | `createFenceWoodenPalisade`, `createWallStoneLow` | `height`, repeat after 8 m |
 | signpost | `createRoadSignpost` | `boards`; text cards go on `sockets.board0` ... |
+| room | `createInteriorRoomShell` | `style: 'cottage' / 'castle' / 'cabin'`, `bays: ['window', 'hearth', 'door', 'arch', 'plain']` (one word = 1.9 m of wall), `left` / `right` = side walls, `doorOpen`, `ceiling`, `burning`; the windows are real holes, so put trees or hills behind them |
+| tables | `createFurnitureTableWooden` | `shape: 'farm' / 'round' / 'desk'`, `runner`, `drawerOpen`; things stand on `sockets.surfaceTop`, chairs on `seatFront` / `seatBack` |
+| seats | `createFurnitureChairWooden`, `createFurnitureThroneOrnate` | `kind: 'chair' / 'stool' / 'bench'`, `cushion`; `step: false` |
+| bed | `createFurnitureBedSimple` | `width: 1.6` = double, `filled: 1` = blanket over a body, `cover` = how far up |
+| books | `createFurnitureBookshelf` | `fill`, `bookOut` pulls one book (secret door) |
+| light | `createLightLantern`, `createLightWallTorch`, `createLightCandle` | `lit`, `count: 3` = candlestick, `left` = burnt down; `World3.lampAt` makes it light the room |
+| story props | `createStoryChest`, `createStoryScrollLetter`, `createStoryMapSheet`, `createStoryMoneyBag`, `createStoryOpenBook` | `open` + `rig.lid`, `rolled`, `progress` + `rig.route` (red dashes one by one), `spilled`, `turn` = page |
 
 ```js
 const INK = '#141414', DURATION = 5; let man, run;
@@ -116,9 +123,22 @@ function drawFrame(t) {
 ```
 Two places in one film: give the objects `set: 'village'` / `set: 'forest'`, then `World3.show('forest').theme('night')` at the cut.
 
+**Inside a room.** Start from `examples/interior/film.js`.
+```js
+room = Pack3.createInteriorRoomShell({ bays: ['window', 'hearth', 'plain'] }); World3.add(room, { set: 'study' });          // back wall z = -2.3 (depth / 2), floor y = 0, no front wall: the camera stands there
+desk = Pack3.createFurnitureTableWooden({ shape: 'desk' }); World3.add(desk, { set: 'study', x: -.3, z: .2, ry: -1.2 });
+// in pre, after the poses:
+Motion.play(man, 'write', tt, Motion.seat(chair));  Motion.play(man, 'lie-down', 3, Motion.lie(bed));  Motion.hold(man, 'R', lantern);  Motion.hold(man, 'both', letter);
+World3.lampAt(0, candle.sockets.light, 2.3, tt).lampAt(1, room.sockets.fire, 3.2, tt, '#FF9A4A');                            // 4 lamps, radius in metres; World3.lamp(i, null, 0) switches one off at a cut
+```
+- Camera inside: distance 3.5 to 5.5 m, `fov` 34-38, eye 1.4-1.8 m, `at` 0.9-1.2 m high. Farther away the edge of the ceiling and the sky above it come into the picture: go closer, look lower or give the room more `height`.
+- Theme decides the base: `night` with candle and fire, `dramaticDark` with torches, `day` / `sunset` with an open door. Lamp radius 1.5-3.2; a bigger or paler lamp burns the walls yellow. In `dramaticDark` the default sky is red behind windows.
+- Put things on sockets (`surfaceTop`, `mantel`, `seatFront`), not on guessed heights. The grizzly needs `root.scale.setScalar(.62)` under a 2.8 m ceiling.
+- A close look at a map, a letter or a book: camera 0.8-1.2 m above it, `focus` = that distance.
+
 **Outside this engine** (own three.js app, Remotion) the pack still works, with a simpler look (no painted surfaces, no line round every single stone): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
 
-**Limits.** Characters with volume are one man (any face, hair, beard, colours) and one grizzly; everybody else is a drawn card, which only turns in three views. Houses are shells: a look through a door ends at a lit panel, interiors come with batch 3. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
+**Limits.** Characters with volume are one man (any face, hair, beard, colours) and one grizzly; everybody else is a drawn card, which only turns in three views. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
 
 **New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` three times).
 
@@ -134,6 +154,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
+- `examples/interior/` (proof.mp4) - inside: letter by candle light, map on a table, throne with torches, treasure chest, a bear beside the bed
 - `examples/motions/` (proof.mp4) - ready movements in five scenes: walk and wave, chase by a galloping bear, jump, hero landing, dance; `examples/motions/catalog/` draws every movement on five pages
 - `examples/environment/` (proof.mp4) - the nature part of the pack: village road, palm coast, winter forest, battlefield; from t = 100 every asset of the catalog alone
 - `examples/turnaround-3d/` - 360 degree test sheet for 3D characters
@@ -185,7 +206,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/parts3d.js` | ready-made `face3d`, `hair3d` (6 styles), `beard3d` (4 styles), `hand3d`: a new person by options only |
 | `engine/cast3d.js` | `man3d`, `manWalk`, `hat3d`, `bear3d`, `farBear3d` |
 | `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`: 130 movements by name, see `references/motions.md` |
-| `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
+| `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
 | `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |

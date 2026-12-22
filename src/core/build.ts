@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createRng, facet, fromTriangles, merge, mix, pressToGround, surfaceUv, tube, type Vec3 } from './shapes';
+import { createRng, curve, facet, fromTriangles, merge, mix, pressToGround, surfaceUv, tube, type Vec3 } from './shapes';
 import type { MeshStyle, ToonKit } from './toonStyle';
 import type { ColorSlot } from './types';
 
@@ -612,4 +612,140 @@ export function drawnStones(
     const matrix = near ? place(x, y) : null;
     if (matrix) b.set(bins[rng() < 0.68 ? 0 : bins.length - 1], stone(w - 0.03, h - 0.03, thickness * (0.75 + rng() * 0.6), rng), matrix);
   }, ratio);
+}
+
+/**
+ * Cloth, paper or leather along a profile in the XY plane, `width` metres across Z. `thickness` goes to the left side of
+ * the profile (up, when it runs to +X). shape() may bend every point; u runs along the profile, v across.
+ */
+export function strip(
+  profile: [number, number][],
+  width: number,
+  thickness: number,
+  columns = 1,
+  shape: (point: Vec3, u: number, v: number) => Vec3 = (point) => point,
+): THREE.BufferGeometry {
+  const last = profile.length - 1;
+  const way = [0];
+  for (let i = 1; i <= last; i++) way.push(way[i - 1] + Math.hypot(profile[i][0] - profile[i - 1][0], profile[i][1] - profile[i - 1][1]));
+  const total = way[last] || 1;
+  const layer = (lift: number): Vec3[] =>
+    profile.flatMap(([x, y], i) => {
+      const [a, b] = [profile[Math.max(0, i - 1)], profile[Math.min(last, i + 1)]];
+      const size = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const [nx, ny] = [-(b[1] - a[1]) / size, (b[0] - a[0]) / size];
+      return Array.from({ length: columns + 1 }, (_, j): Vec3 => shape([x + nx * lift, y + ny * lift, (j / columns - 0.5) * width], way[i] / total, j / columns));
+    });
+  const row = columns + 1;
+  const metric = (geometry: THREE.BufferGeometry, uv: number[]): THREE.BufferGeometry => {
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geometry.userData.metricUv = true;
+    return geometry;
+  };
+  const sheetUv = profile.flatMap((_, i) => Array.from({ length: row }, (__, j) => [way[i], (j / columns) * width]).flat());
+  const face = (points: Vec3[], up: boolean): THREE.BufferGeometry => {
+    const triangles: number[] = [];
+    for (let i = 0; i < last; i++) {
+      for (let j = 0; j < columns; j++) {
+        const a = i * row + j;
+        if (up) triangles.push(a, a + 1, a + row + 1, a, a + row + 1, a + row);
+        else triangles.push(a, a + row + 1, a + 1, a, a + row, a + row + 1);
+      }
+    }
+    return metric(fromTriangles(points, triangles), sheetUv);
+  };
+  const [top, bottom] = [layer(thickness), layer(0)];
+  // closed rim, so that the sheet has an edge from every side
+  const border: number[] = [];
+  for (let j = 0; j < columns; j++) border.push(j);
+  for (let i = 0; i < last; i++) border.push(i * row + columns);
+  for (let j = columns; j > 0; j--) border.push(last * row + j);
+  for (let i = last; i > 0; i--) border.push(i * row);
+  const rim: Vec3[] = border.flatMap((k) => [top[k], bottom[k]]);
+  const triangles: number[] = [];
+  for (let k = 0; k < border.length; k++) {
+    const [a, b] = [k * 2, ((k + 1) % border.length) * 2];
+    triangles.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  return merge([face(top, true), face(bottom, false), metric(facet(fromTriangles(rim, triangles)), new Array((triangles.length || 0) * 2).fill(0.5))]);
+}
+
+/** Points of a round corner or roll in the XY plane, from angle `from` to `to` in radians. */
+export function arc(x: number, y: number, radius: number, from: number, to: number, steps = 8, radiusEnd = radius): [number, number][] {
+  return Array.from({ length: steps + 1 }, (_, i): [number, number] => {
+    const [a, r] = [mix(from, to, i / steps), mix(radius, radiusEnd, i / steps)];
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r];
+  });
+}
+
+/** Turned wood, brass, wax: profile of [radius, height], bottom to top. */
+export function turned(profile: [number, number][], sides = 14): THREE.BufferGeometry {
+  const geometry = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(Math.max(0.0005, r), y)), sides);
+  geometry.deleteAttribute('uv');
+  return geometry;
+}
+
+/** Stuffed cushion, origin in its middle. `square` = 2 is an egg, 4 and more a cushion with corners. */
+export function pad(width: number, height: number, depth: number, square = 4.5): THREE.BufferGeometry {
+  const geometry = new THREE.SphereGeometry(1, 40, 16);
+  geometry.deleteAttribute('uv');
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const flat = Math.hypot(x, z);
+    const [cx, cz] = flat > 1e-6 ? [x / flat, z / flat] : [1, 0];
+    const reach = flat / Math.pow(Math.abs(cx) ** square + Math.abs(cz) ** square, 1 / square);
+    // thin towards the corners, like something stuffed
+    const corner = 1 - 0.3 * Math.min(1, (Math.abs(cx * cz) * 2) ** 2) * flat * flat;
+    position.setXYZ(i, (cx * reach * width) / 2, (Math.sign(y) * Math.pow(Math.abs(y), 0.72) * height * corner) / 2, (cz * reach * depth) / 2);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Marks a place on an asset: where to sit, to grip, to put a lamp. */
+export function socket(parent: THREE.Object3D, name: string, at: Vec3, turn: Vec3 = [0, 0, 0]): THREE.Object3D {
+  const mark = new THREE.Object3D();
+  mark.name = name;
+  mark.position.set(...at);
+  mark.rotation.set(turn[0], turn[1], turn[2], 'YXZ');
+  parent.add(mark);
+  return mark;
+}
+
+/** Named group that hangs at its pivot. */
+export function part(parent: THREE.Object3D, name: string, at: Vec3 = [0, 0, 0]): THREE.Group {
+  const group = new THREE.Group();
+  group.name = name;
+  group.position.set(...at);
+  parent.add(group);
+  return group;
+}
+
+/**
+ * Lines of handwriting or print on a page that lies in the XZ plane, read from +Z. `left`, `top` = first letter,
+ * the lines run to +X, the next line is closer to +Z.
+ */
+export function writing(b: Builder, left: number, top: number, width: number, lines: number, gap: number, y: number | ((x: number, z: number) => number) = 0, size = 0.0022): void {
+  const { rng } = b;
+  const height = typeof y === 'number' ? () => y : y;
+  for (let line = 0; line < lines; line++) {
+    const z = top + line * gap;
+    let x = left;
+    const end = left + width * (line === lines - 1 ? 0.45 : 0.86 + rng() * 0.14);
+    while (x < end - 0.006) {
+      const word = Math.min(end - x, gap * (0.9 + rng() * 2.4));
+      const steps = Math.max(3, Math.round(word / (gap * 0.2)));
+      // loops of a running hand: small up and down, now and then a tall letter or one with a tail
+      const tall = rng();
+      const hand = Array.from({ length: steps + 1 }, (_, i): Vec3 => {
+        const px = x + (word * (i + (i % 2 ? 0.3 : -0.1))) / steps;
+        const long = (i * 0.37 + tall) % 1;
+        return [px, 0, z + (i % 2 ? -1 : 1) * gap * (i % 2 ? (long < 0.24 ? 0.42 : 0.13) : long > 0.86 ? 0.34 : 0.1)];
+      });
+      const points = curve(hand, steps * 3).map(([px, , pz]): Vec3 => [px, height(px, pz) + 0.0012, pz]);
+      b.ink(tube(points, () => size / 2, 3));
+      x += word + gap * 0.45;
+    }
+  }
 }

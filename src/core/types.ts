@@ -27,6 +27,8 @@ export type ColorSlot =
   | 'roof'
   | 'roofAlt'
   | 'metal'
+  | 'gold'
+  | 'paper'
   | 'cloth'
   | 'skylineFar'
   | 'skylineNear'

@@ -56,7 +56,8 @@ function surfaceShare(group, box) {
   let flat = 0;
   const total = 200;
   for (let i = 0; i < total; i++) {
-    const x = -7 + ((i * 0.618034) % 1) * 14;
+    const half = Math.min(7, (box.max.x - box.min.x) / 2 - 0.4);
+    const x = -half + ((i * 0.618034) % 1) * half * 2;
     const z = box.min.z + 0.2 + ((i + 0.5) / total) * (box.max.z - box.min.z - 0.4);
     ray.set(new THREE.Vector3(x, 5, z), new THREE.Vector3(0, -1, 0));
     if (ray.intersectObjects(targets, false).some((hit) => Math.abs(hit.point.y) < 1e-4)) flat++;

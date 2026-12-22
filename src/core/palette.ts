@@ -20,6 +20,8 @@ export const DAY_PALETTE: Palette = {
   roof: '#C4604A',
   roofAlt: '#6F7F96',
   metal: '#7E8496',
+  gold: '#E3B03A',
+  paper: '#F1E0B8',
   cloth: '#E4D3AE',
   skylineFar: '#A9C3D8',
   skylineNear: '#7F9FBC',

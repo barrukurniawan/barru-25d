@@ -67,6 +67,8 @@ export interface MeshStyle {
   edgeAngle?: number;
   castShadow?: boolean;
   receiveShadow?: boolean;
+  /** false = no coloured light from behind on its edges: fire, walls of a room, thin cloth */
+  rim?: boolean;
   /** false for things that stand in front of the haze, such as clouds */
   fog?: boolean;
   /** 'double' for open sheets */
@@ -188,6 +190,7 @@ function dress(mesh: THREE.Mesh, slot: ColorSlot, style: MeshStyle): void {
   if (inkGroup) mesh.userData.inkGroup = inkGroup;
   if (style.inkDepth) mesh.userData.edge = style.inkDepth;
   if (style.hardEdges ?? Boolean(style.edgeInk)) mesh.userData.hardEdges = true;
+  if (style.rim === false) mesh.userData.rimW = 2;
 }
 
 function markInk(mesh: THREE.Mesh): void {

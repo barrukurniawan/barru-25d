@@ -7,7 +7,7 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 | 1 | `src/assets/environment/` | langit, gunung, bukit, pohon, semak, batu, tanah, air | **selesai**, 18 aset |
 | 2 | `src/assets/buildings/` | rumah, kabin, kastel, gedung, kota, tenda, jembatan, pagar, papan jalan | **selesai**, 11 aset |
 | 2b | `engine/motions-*.js` | 109 gerakan pria dan 21 gerakan beruang (`references/motions.md`) | **selesai**, 130 gerakan |
-| 3 | `src/assets/interior-props/` | ruangan, meja, kursi, kasur, rak, lampu, benda cerita | belum |
+| 3 | `src/assets/interior-props/` | ruangan, meja, kursi, kasur, rak, lampu, benda cerita | **selesai**, 14 aset |
 | 4 | `src/assets/crowd-vehicles/` | siluet kerumunan, gerobak, perahu, kapal layar, mobil | belum |
 | 5 | `src/assets/vfx/` | api, asap, cuaca, petir, benturan, cahaya, balon kata | belum |
 
@@ -19,8 +19,8 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 5. Setiap factory mengembalikan `{ group, rig, sockets?, update?(delta, elapsed), meta }`. `update` hanya boleh bergantung pada `elapsed`, karena frame dirender tidak berurutan.
 6. `meta` diukur otomatis oleh `describe()`: `id, category, zDepthZone (sky | far-bg | mid-bg | stage | foreground | overlay), relativeScale, boundingSize {width, height, depth}, isTileable (+ tileWidth), colorSlots, rigParts`.
 7. Aset tileable: tepi kiri dan kanan harus sama persis sepanjang sumbu X.
-8. Benda buatan manusia dirakit dengan `Builder` (`src/core/build.ts`): `bin(nama, slot, gaya)` untuk tiap mesh, `put` untuk tiap potong (papan, batu, genteng; otomatis punya garis tinta dan rona sendiri), `fill` untuk bidang polos, `ink` untuk goresan, `flush(group, '', true)` di akhir. Alat siap pakai: `box, beam, pole, drum, stone, plate, windowUnit, doorLeaf, lantern, coverRoof, coneRoof, ivy, flagGeometry`.
-9. Permukaan: `paint` = `wood, bark, stone, plaster, roof, grass, earth, snow, leaf, cloth, water, plain`. Api memakai slot `fire` dan `fireCore` (selalu menyala).
+8. Benda buatan manusia dirakit dengan `Builder` (`src/core/build.ts`): `bin(nama, slot, gaya)` untuk tiap mesh, `put` untuk tiap potong (papan, batu, genteng; otomatis punya garis tinta dan rona sendiri), `fill` untuk bidang polos, `ink` untuk goresan, `flush(group, '', true)` di akhir. Alat siap pakai: `box, beam, pole, drum, stone, plate, windowUnit, doorLeaf, lantern, coverRoof, coneRoof, ivy, flagGeometry`. Untuk benda kecil dan kain: `turned` (bentuk bubut), `strip` (kain, kertas, papan lengkung), `pad` (bantal), `arc`, `writing` (coretan tulisan), `part` (bagian bergerak dengan pivot), `socket` (titik pasang), `createFlame` di `src/core/flame.ts`.
+9. Permukaan: `paint` = `wood, bark, stone, plaster, roof, grass, earth, snow, leaf, cloth, water, plain`. Api memakai slot `fire` dan `fireCore` (selalu menyala). Emas dan kertas: slot `gold` dan `paper`. Kain tipis, dinding ruangan, dan api memakai `rim: false` supaya tidak ada garis cahaya pucat di tepinya.
 10. Batas 100.000 segitiga per aset.
 
 ## Urutan kerja satu batch
@@ -54,14 +54,18 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 | `wallFenceStrips.ts` | `fence-wooden-palisade`, `wall-stone-low`: tile 8 m, `rig.barrier`, `rig.plants` |
 | `roadSignpost.ts` | `road-signpost`: `rig.boards`, `rig.lantern`; `sockets.board0` ... untuk teks |
 
-## Batch 3: `src/assets/interior-props/`
-- `interiorRoomShell`: dinding belakang modular, lantai di y = 0, lubang jendela sungguhan
-- `furnitureTableWooden`: `sockets.surfaceTop`
-- `furnitureChairsPack`: kursi biasa dan `throneOrnate`, `sockets.seatAnchor`
-- `furnitureBedSimple`: `rig.blanket`
-- `furnitureBookshelf`
-- `lightingPropsPack`: `lantern`, `wallTorch`, `candle`; `rig.flame`, `PointLight` opsional, `update` untuk kedipan
-- `storyPropsPack`: peti dengan `rig.lid` (pivot engsel belakang), `scrollLetter`, `mapSheet`, `moneyBag`, `openBook`; `sockets.handGrip`
+## Batch 3: `src/assets/interior-props/` (selesai)
+| File | Aset |
+|---|---|
+| `interiorRoomShell.ts` | `interior-room-shell`: `rig.door`, `rig.fire`, `rig.ceiling`, `rig.rug`; `style`, `bays`, `left`, `right`; `sockets.window`, `door`, `fire`, `mantel`, `lamp` |
+| `furnitureTableWooden.ts` | `furniture-table-wooden`: `rig.drawer`; `shape` (`farm`, `round`, `desk`); `sockets.surfaceTop`, `seatFront`, `seatBack` |
+| `furnitureChairsPack.ts` | `furniture-chair-wooden` (`chair`, `stool`, `bench`), `furniture-throne-ornate`: `sockets.seatAnchor`, `feet` |
+| `furnitureBedSimple.ts` | `furniture-bed-simple`: `rig.blanket`, `rig.pillow`; `width`, `filled`, `cover`; `sockets.lie`, `edge` |
+| `furnitureBookshelf.ts` | `furniture-bookshelf`: `rig.book`; `fill`, `bookOut` |
+| `lightingPropsPack.ts` | `light-lantern`, `light-wall-torch`, `light-candle`: `rig.flame`, `PointLight` opsional (`light: true`), `sockets.light`, `handGrip` |
+| `storyPropsPack.ts` | `story-chest` (`rig.lid`, engsel belakang), `story-scroll-letter`, `story-map-sheet` (`rig.route`), `story-money-bag`, `story-open-book`: `sockets.handGrip` |
+
+Pemakaian dengan karakter: `Motion.seat(kursi)`, `Motion.lie(ranjang)`, `Motion.hold(pria, 'R' | 'L' | 'both', benda)`, `World3.lampAt(i, socket, radius, t, warna)`.
 
 ## Batch 4: `src/assets/crowd-vehicles/`
 - `crowdSilhouetteStrip`: tileable, 2 varian (warga, dan pasukan atau massa marah), `THREE.InstancedMesh`

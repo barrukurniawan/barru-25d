@@ -66,6 +66,8 @@ const World3 = {
   recolour(s) { const L = this.look, pick = (slot, own) => { const c = new THREE.Color(own || L.palette[slot]); return own ? c.multiply(new THREE.Color(L.ownColorTint)) : c; }; if (s.fixed) s.u.lit.value.set(s.fixed); else { s.u.lit.value.copy(pick(s.slot, s.own)); s.u.alt.value.copy(s.alt ? pick(s.alt) : s.u.lit.value.clone().multiplyScalar(1.12)); } s.u.glow.value = s.slot === 'windowGlow' ? L.glow : /^fire/.test(s.slot) ? 1 : 0; },
   // up to four warm lights (fire, lantern, open door): lamp(0, [x, y, z], radius in metres, colour); radius 0 = off. Call it in drawFrame; a small sine on the radius makes a fire flicker
   lamp(i, pos, radius, color = '#FFB255') { const c = new THREE.Color(color); Ink3.G.lampP.value[i].set(...(pos || [0, 0, 0]), radius || 0); Ink3.G.lampC.value[i].set(c.r, c.g, c.b); return this; },
+  // lamp that sits on a socket of an asset and flickers: World3.lampAt(0, candle.sockets.light, 2.4, t). Call it in `pre` of frame after everything is posed
+  lampAt(i, socket, radius, t = 0, color) { socket.updateWorldMatrix(true, false); const p = new V3().setFromMatrixPosition(socket.matrixWorld); return this.lamp(i, [p.x, p.y, p.z], radius * (1 + .035 * Math.sin(t * 11 + i * 2) + .025 * Math.sin(t * 17.3 + i)), color); },
   // swap the plain three.js materials of an asset for ink-engine materials; ids decide where a line runs
   dress(root, zone = 'stage') {
     const U = v => ({ value: v }), groups = new Map(), far = { sky: .05, 'far-bg': .07, 'mid-bg': .2 }[zone] || 1, id = k => { if (!groups.has(k)) { groups.set(k, this.nextId); if (++this.nextId > 2000) this.nextId = 100; } return groups.get(k); }, done = new Map(), drop = [];

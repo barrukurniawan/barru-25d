@@ -3,6 +3,7 @@
 A Claude Code skill that makes vertical story Shorts in a 2.5D ink look: drawings made by code, placed in a real 3D room, filmed by one moving camera with lens blur. No video generator, no paid API.
 
 **Proofs** (placeholder computer voice):
+- [`examples/interior/proof.mp4`](examples/interior/proof.mp4), 13.5 s: five rooms: a letter by candle light, a map, a throne, a treasure chest, a bear beside the bed (music only)
 - [`examples/buildings/proof.mp4`](examples/buildings/proof.mp4), 12.5 s: a 3D man and a 3D grizzly in 3D places: village, bridge, night camp, castle, city (music only)
 - [`examples/environment/proof.mp4`](examples/environment/proof.mp4), 10 s: nature, four places in four times of day (music only)
 - [`examples/grizzly-attack-3d/proof.mp4`](examples/grizzly-attack-3d/proof.mp4), 8.2 s: the grizzly attack with real 3D characters in three.js, one unbroken camera that goes round them (drawn blood)
@@ -28,7 +29,10 @@ Style studied from seven public Shorts by [Zelva Studio](https://www.youtube.com
 ![All movements of the bear](assets/gallery-motions-bear.jpg)
 
 ## 3D world pack
-29 places and things as real three.js geometry, drawn by the same ink engine as the 3D characters: sky, mountains, hills, trees, rocks, ground, water, houses, a castle, a city block, two skylines, a camp, a bridge, fences, a signpost. One call changes the time of day: `World3.theme('night')`. Batch 2 of 5, the plan is in [`BATCH_PLAN.md`](BATCH_PLAN.md).
+43 places and things as real three.js geometry, drawn by the same ink engine as the 3D characters: sky, mountains, hills, trees, rocks, ground, water, houses, a castle, a city block, two skylines, a camp, a bridge, fences, a signpost, rooms with furniture, lamps, a treasure chest, letters, maps and books. People sit on the chairs, lie in the bed and hold the props by one call each. One call changes the time of day: `World3.theme('night')`. Batch 3 of 5, the plan is in [`BATCH_PLAN.md`](BATCH_PLAN.md).
+
+![Five rooms with the man and the grizzly](assets/gallery-interior.jpg)
+![All 14 interior assets](assets/gallery-interior-assets.jpg)
 
 ![3D man and grizzly in five places](assets/gallery-buildings.jpg)
 ![All 11 buildings](assets/gallery-buildings-assets.jpg)
@@ -53,6 +57,7 @@ BATCH_PLAN.md         roadmap of the 3D asset pack
 src/core/             toon material, ink, themes, depth zones, tiles, shapes, carpenter's tools (build.ts)
 src/assets/environment/ 3D sky, mountains, hills, trees, rocks, ground, water
 src/assets/buildings/ 3D houses, castle, city, camp, bridge, fences, signpost
+src/assets/interior-props/ 3D rooms, furniture, lamps, chest, letter, map, book
 assets/humans/        bodies without heads (SVG + JSON); 7 of them also from the side
 assets/animals/       grizzly-colossal, wolf-predator, warhorse, maggots, ribcage, ...
 assets/living-and-props/ campfire, log, stretcher, palisade, rifle, shovel, camera, ...

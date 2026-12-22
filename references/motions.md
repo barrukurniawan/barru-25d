@@ -24,7 +24,8 @@ function drawFrame(t) { World3.frame(t, cam, { samples: 3, pre: tt => { run.pose
 | `rate`, `mirror`, `k`, `breath: 0` | speed, left and right swapped, size of the steps, no breathing |
 | `at.y` | height of the ground, number or `(x, z) => height` (bridge: `(x) => Pack3.bridgeDeckHeight(x)`) |
 | `Motion.wear(man, hat)` | hat on the head, after every pose |
-| `Motion.hold(man, 'R', thing, off, rot)` | object (asset, rig or Object3D, origin = where it is gripped) in one hand; `'both'` = between the hands (box, tray) |
+| `Motion.hold(man, 'R', thing, off, rot)` | object in one hand; `'both'` = between the hands (box, tray, map). Assets of the pack are held at their own `sockets.handGrip`; lantern, bag, letter, map and book stay upright by themselves. Other objects: origin = where they are gripped |
+| `Motion.seat(chair)`, `Motion.lie(bed)` | the right `at` for that seat or bed, also turned, on a step or scaled: `Motion.play(man, 'sit-chair', t, { ...Motion.seat(throne), over: 'point', overAt: .8 })`. Second argument = another socket (`'edge'` of the bed) |
 | `Motion.pose(kind, id, t, o)` + `Motion.solve(rig, pose, at)` | numbers first, change what you like, then bones: `const P = Motion.pose('man', 'idle', t); P.head = [.2, .4, 0]; Motion.solve(man, P, { x: 1 })` |
 | `Motion.list('man')` | all ids with title, length, speed; the same list is `motions3d` in `registry.json` |
 
@@ -59,13 +60,13 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | `stairs-up` | naik tangga | 0.97 loop | 0.62 | steps 0.17 m high, 0.30 m deep |
 | `stairs-down` | turun tangga | 0.97 loop | 0.62 | steps 0.17 m high, 0.30 m deep |
 | `turn-around` | balik badan | 0.9 |  |  |
-| `sit-chair` | duduk di kursi | 1.4 |  | needs seat 0.46 m high (seat: other height), front edge 0.15 m behind the feet |
+| `sit-chair` | duduk di kursi | 1.4 |  | needs seat 0.46 m high: Motion.play(man, "sit-chair", t, Motion.seat(chair)) finds place and height by itself; by hand: front edge of the seat 0.15 m behind the feet, seat: other height |
 | `stand-up` | berdiri dari kursi | 1.25 |  |  |
 | `sit-floor` | duduk bersila | 1.3 |  |  |
 | `sit-hug-knees` | duduk memeluk lutut | 1.3 |  |  |
 | `squat` | jongkok | 0.7 |  |  |
 | `kneel` | berlutut satu kaki | 0.95 |  |  |
-| `lie-down` | berbaring lalu tidur | 2.6 |  |  |
+| `lie-down` | berbaring lalu tidur | 2.6 |  | in a bed: Motion.play(man, "lie-down", 3, Motion.lie(bed)), bed with filled: 1 |
 | `sleep-side` | tidur menyamping | 4 loop |  |  |
 | `get-up` | bangun dari tanah | 1.9 |  |  |
 | `jump` | lompat di tempat | 1.6 |  |  |
