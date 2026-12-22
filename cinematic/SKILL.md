@@ -1,11 +1,11 @@
 ---
 name: barru-cinematic
-description: Direct cinematic 2.5D shots for vertical Shorts with the barru-25d asset library - shot lists, multiplane camera, animal attacks, chases, hidden cuts, whip pans, rack focus, impact timing, rim light. Use when the user wants a cinematic video or scene ("video sinematik", "adegan serangan", "beruang menyerang", "bikin lebih film"), or wants to rebuild the staging of a reference Short with our own drawings.
+description: Direct cinematic 2.5D shots for vertical Shorts with the barru-25d asset library - shot lists, multiplane camera, free 3D camera round the characters, animal attacks, chases, hidden cuts, whip pans, rack focus, impact timing, rim light. Use when the user wants a cinematic video or scene ("video sinematik", "adegan serangan", "beruang menyerang", "bikin lebih film"), or wants to rebuild the staging of a reference Short with our own drawings.
 ---
 
 # Barru cinematic: directing shots
 
-Characters, colours, captions and rendering come from **barru-25d** (`~/.claude/skills/barru-25d/SKILL.md`, read it first). This file is only about the camera and the timing. Working example: `~/.claude/skills/barru-25d/examples/grizzly-attack/film.js`.
+Characters, colours, captions and rendering come from **barru-25d** (`~/.claude/skills/barru-25d/SKILL.md`, read it first). This file is only about the camera and the timing. Working examples: `~/.claude/skills/barru-25d/examples/grizzly-attack/film.js` (flat planes, hidden cuts) and `~/.claude/skills/barru-25d/examples/grizzly-attack-3d/film.js` (real 3D, one unbroken camera).
 
 ## 1. From reference or idea to shot list
 1. Tile the reference at 3 frames per second, then every frame of each transition. Write one row per shot: time, distance, angle, what moves, how it leaves the shot.
@@ -37,6 +37,19 @@ Multi.frame(t, cam, [
 - Draw feet at `y = 0` on every plane. Same units everywhere, so the scale rule holds.
 - `yaw` turns the far planes, `roll` tilts (0.02-0.05 unrest, 0.5 only inside a dive), `sx, sy` for `shake()`.
 - `samples`: 1-2 calm, 8 fast pull, 12-14 whip or dive. Check that the subject stays partly in frame during a whip.
+
+## 2b. Free camera with 3D characters
+When the shot must go **round** the bodies, planes cannot do it: use `man3d` and `bear3d` (`~/.claude/skills/barru-25d/references/3d-engine.md`). Path of the example:
+
+| Time | Camera | World |
+|---|---|---|
+| 0.0 | 2 m from his face, low, sun behind | he looks up, only an arm of the bear in frame |
+| 0.13-0.7 | fast pull back to 8 m | head comes down, paw hits at 0.27, hat and blood fly |
+| 0.7-2.1 | orbit from the side to behind him | almost frozen, only drops, hat and jaw move |
+| 2.1-2.9 | climbs over his head to a top view | she lets go, he falls, soil appears inside the blur |
+| 4.0-4.4 | rolls and dives to the back | calm |
+| 5.0-5.4 | slides past the shoulder to the ground | sky turned, mother and cubs walk away before the sun |
+| 5.4-8.2 | very slow push on the face | two blinks, fingers move |
 
 ## 3. Attack recipe
 1. **Delay the monster.** 0.2 s on the victim's face; only a dark shoulder of the threat is visible.

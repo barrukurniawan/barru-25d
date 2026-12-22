@@ -1,11 +1,12 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with a library of headless body templates (20+ human bodies, colossal grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with a library of headless body templates (20+ human bodies, colossal grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, plus a real-3D ink engine (man, grizzly, field) for shots where the camera goes all the way round a character. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
 
 For camera work, attacks, chases and shot lists also read `cinematic/SKILL.md`.
+Camera goes round a character, over the head or from wide to face without a cut? Read `references/3d-engine.md` and use the 3D characters.
 
 ## Characters: ALWAYS from the template library
 Never draw a new body for a video. Take one from `registry.json`, then change only **head/face, costume colours and props**. Details, API and pose numbers: `references/body-templates.md`.
@@ -62,9 +63,11 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/body-templates/` - the template library moving: head swap, props, horse, bird, fire
 - `examples/body-side/` - side views walking and running
 - `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
+- `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
+- `examples/turnaround-3d/` - 360 degree test sheet for 3D characters
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
-**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a body turn made of three drawn views and a crowd of about six moving people. It does not get smooth in-between body rotation, crowds of hundreds or costume morphs. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
+**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a crowd of about six moving people, and with the 3D engine free camera moves round a body. It does not get crowds of hundreds, costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely, but only the man and the grizzly exist so far and every new one has to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
 
 ## Pipeline
 `S=~/.claude/skills/barru-25d`. First time on a machine: `$S/setup.sh` (Node, Google Chrome, ffmpeg and uv needed).
@@ -106,6 +109,8 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
 | `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, walkSide, runSide, gallop, flap): plays the SVG templates with moving joints |
 | `engine/multiplane.js` | `Multi.frame`, `multiKeys`, `shake`, `grassRow`, `flatShadow`: flat planes at real distances, sharp at any zoom |
+| `engine/ink3d.js` | `Ink3.init/frame`, `Rig` (bones, fur, decals, drops, `reach`), shapes `sd` + `nets`, `sunsetField`: characters with volume in the ink look, see `references/3d-engine.md` |
+| `engine/cast3d.js` | `man3d`, `hat3d`, `bear3d`, `farBear3d` |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 

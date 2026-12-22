@@ -3,6 +3,7 @@
 A Claude Code skill that makes vertical story Shorts in a 2.5D ink look: drawings made by code, placed in a real 3D room, filmed by one moving camera with lens blur. No video generator, no paid API.
 
 **Proofs** (placeholder computer voice):
+- [`examples/grizzly-attack-3d/proof.mp4`](examples/grizzly-attack-3d/proof.mp4), 8.2 s: the grizzly attack with real 3D characters in three.js, one unbroken camera that goes round them (drawn blood)
 - [`examples/grizzly-attack/proof.mp4`](examples/grizzly-attack/proof.mp4), 8.2 s: a grizzly attack, giant animal, whip pan, dive to a top view, face on the ground (drawn blood)
 - [`examples/kucing-pasar/proof.mp4`](examples/kucing-pasar/proof.mp4), 9.8 s: a cat, an angry market, a chase, a reveal
 - [`examples/surat-terakhir/proof.mp4`](examples/surat-terakhir/proof.mp4), 8.6 s: a postman gets his first letter
@@ -40,5 +41,8 @@ assets/_template/     how to add a new archetype
 tools/                build, validate, preview, compose, mount-head
 engine/multiplane.js  flat planes at real distances, one camera
 engine/bodies.js      plays the templates in a film, with moving joints
+engine/ink3d.js       3D characters in the ink look: shapes, bones, fur, light, lens
+engine/cast3d.js      man, hat, grizzly for that engine
+references/3d-engine.md  how to use it, recipes, limits
 ```
 `npm run assets` rebuilds the SVG files, `npm run check` tests them against the style rules.

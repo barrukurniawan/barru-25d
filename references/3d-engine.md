@@ -1,0 +1,67 @@
+# Real 3D characters in the ink look (`engine/ink3d.js`, `engine/cast3d.js`)
+
+Use this when the camera must go **round** a character, over the head, or from a wide shot into a face without a cut. The templates in `assets/` are flat drawings: they only have the angles that were drawn. Here every character has volume, bones and fur; only code, no model files, no paid tools.
+
+Examples: `examples/grizzly-attack-3d/` (one unbroken camera path, 8.2 s) and `examples/turnaround-3d/` (test sheet, 360 degrees).
+
+## Which engine
+| Shot | Take |
+|---|---|
+| orbit, climb over the head, dive to a detail, fight with body contact, slow motion | **3D** |
+| many different people, quick story with cuts, crowd | flat templates (`bodies.js`, `multiplane.js`) - much less work per character |
+| both | separate shots, joined by a hidden cut |
+
+## How a frame is made
+1. **Shape**: `sd.ell`, `sd.cap`, `sd.add`, `sd.cut` describe a body as soft blobs; `nets()` turns that into one smooth mesh.
+2. **Bones**: `new Rig({ bone: [parent, joint, tip, radius] })`; every mesh point follows the nearest bones.
+3. **Surface**: 2 tones with an uneven edge, hard warm rim, sun shadow. `fur()` plants blades and thin ink strokes, `decal` puts drawn lines, dirt and wounds on the skin.
+4. **Ink**: outlines where the part number (`id`) or the depth jumps. id 1-19 gets ink, 20 and up (ground, hills) does not.
+5. **Lens**: blur by distance, sun glow and beams, true motion blur from sub-frames, then bloom and paper grain.
+
+## Film skeleton
+```js
+const INK = '#141414', DURATION = 5; let M, F;
+async function build() { Ink3.init(); F = sunsetField(); M = man3d(); }
+function pose(t) { M.rest(); M.turn('head', -.2, .3, 0); M.reach('upL', 'loL', 'handL', new V3(.3, 1.2, .4), new V3(1, -.3, 0)); }
+function cam(t) { return { pos: [Math.sin(t) * 4, 1.4, Math.cos(t) * 4], at: [0, 1, 0], fov: 30, focus: 4, bg: 12, lw: 1.8 }; }
+function drawFrame(t) { Ink3.frame(t, cam, pose, 2, .5); caption(Stage.g, window.CHUNKS, t); }
+```
+Metres, y up. The man (1.85 m) looks to +z, the bear (4.1 m) to +x.
+
+| Call | Does |
+|---|---|
+| `man3d()` | `.stage(0/1/2)` clean, fresh wound, blood run; `.look(x, y)`, `.blink(k)`, `.fist('L', amount, spread)`, `.handTo('L', fingers, palm)` |
+| `hat3d()`, `bear3d()`, `farBear3d(size)` | own rigs; bear jaw opens with `turn('jaw', 0, 0, -.68)`; colours via `bear3d({ colors: { fur: [lit, shade] } })` |
+| `rig.rest() .turn(bone, x, y, z) .aim(bone, dir) .reach(up, low, hand, target, elbowSide) .setWorldQ(bone, q)` | posing, call `rest()` first in every frame |
+| `rig.carry(bone, point)` | where a rest-pose point is now: hat on head, blood from a wound |
+| `rig.root`, `rig.on` | place, turn or hide the whole character |
+| `rig.drops(n, id, paint)` | flying things: `.put(i, pos, dir, length, width)`, then `.done()` |
+| `sunsetField({ soil, tufts, keep })` | grass, lake, hills, soil patch (`setSoil(0/1)`) |
+| `onto(shape, point, height)` | pulls a point onto the skin, for cuts, scars and straps |
+
+Camera fields: `pos, at, up, fov, focus` (distance), `bg` (blur in px at infinity), `fg` (blur of near things), `lw` (line px), `env` (turns sky, sun and hills), `sunV` (visible sun), `sun` (shadow light), `key` (2-tone light), `amb` (0-1, more shade colour), `look`, `lookR` (area with sun shadows), `glow`.
+
+## One camera without a cut
+- Write the path as keys with position, look-at **and up vector**, joined by a smooth curve that never overshoots (`K`, `herm`, `cam` in the example).
+- **Slow motion only for the world**: `slow(t)` drives blood, spit and hat while the camera keeps its speed. That is what makes an orbit read as a frozen moment.
+- Change things that nobody should notice (soil patch, sky direction, far animals, second hand pose) inside the 3-4 frames with the most blur.
+- Body falls: pose A and pose B as snapshots, blend all bones with a rising curve (`held`, `down`).
+- Samples per frame: 10-12 in fast moves, 8 in an orbit with flying drops (fewer gives double images), 1 in calm shots.
+
+## Build order (saves hours)
+1. Character alone, `turnaround-3d` style, all 360 degrees plus close-ups of face, hands, back.
+2. Pose with contact: `reach` the paws or hands to world points, look from the side **and** from behind.
+3. Stills at the key moments, next to the reference at the same seconds. Fix the biggest difference first: silhouette, then position in the frame, then light, then detail.
+4. Video, then every frame of the fast parts on one sheet.
+
+## Mistakes already made
+- Two shapes that almost touch leave a **hole** (nose bridge): look at the profile at full size.
+- A rounded shoulder next to a chest crease reads as something else: put hair, dirt and cuts on it and choose a side angle.
+- Lips, teeth and brows must taper; a tube with an open end looks like a plastic frame.
+- Eyes sit on the side of the skull, brow tube lower than you think, or the animal looks surprised instead of angry.
+- Fur blades near the eye cover it: `skip` them.
+- Strong glow turns dark animals in front of the sun brown; only the sky may glow.
+- Film-scope names already used by the engine: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, lerp, clamp, smooth, rng`.
+
+## Limits, say them early
+Close to the look of the studied Short, not identical: it was most likely made with an image and a video model, so faces, hands and hair there have finer drawing and the cloth moves by itself. Here cloth and hair are stiff, fingers are simple, and each new character costs a modelling session (man and bear exist; others start from them). Injury stays graphic: red shapes and lines, no bones, no tissue. Platforms may still age-limit bloody scenes.
