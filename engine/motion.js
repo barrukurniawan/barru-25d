@@ -62,7 +62,7 @@ const Motion = (() => {
       const f = P['f' + n], t = P['t' + n], w = num(f[3]), E = Q(t), base = hq.clone().slerp(rq, w), piv = K.v([0, 0, t[0] > 0 ? K.ball : K.heel]), an = K.v([0, K.ankle, 0]).sub(piv).applyQuaternion(E).add(piv.clone().applyQuaternion(Q([0, t[1], 0]))), p = K.v(f).add(an), goal = w >= 1 ? p.applyMatrix4(M) : R.carry('hips', p.toArray()).lerp(p.applyMatrix4(M), w);
       R.reach('leg' + n, 'shin' + n, 'foot' + n, goal, K.v(P['k' + n]).applyQuaternion(base)); R.setWorldQ('foot' + n, base.multiply(E)); }
     for (const [n] of LR) { // arms
-      const h = P['h' + n], w = num(h[3]), goal = on('chest', h).lerp(plan(h), w); R.reach('up' + n, 'lo' + n, K.hand + n, goal, K.v(P['e' + n]).applyQuaternion(cq));
+      const h = R.clear ? R.clear(P['h' + n]) : P['h' + n], w = num(h[3]), goal = on('chest', h).lerp(plan(h), w); R.reach('up' + n, 'lo' + n, K.hand + n, goal, K.v(P['e' + n]).applyQuaternion(cq));
       const d = P['d' + n], e = P['w' + n]; if (e[0] || e[1] || e[2]) b[K.hand + n].quaternion.copy(Q(e)); if (man && d[6] > 0) { const h0 = b['hand' + n], own = wq(h0), fw = cq.clone().slerp(rq, w); R.handTo(n, K.v(d).applyQuaternion(fw), K.v(d.slice(3)).applyQuaternion(fw)); if (d[6] < 1) R.setWorldQ('hand' + n, own.slerp(wq(h0), d[6])); }
       if (man) { const i = n === 'L' ? 0 : 1; R.fist(n, P.grip[i], P.spread[i]); if (P.point[i] > 0) { const q = 1 - P.point[i]; for (const j of ['f', 'g']) b[j + n + 0].quaternion.slerp(new Quat(), 1 - q); } } }
     if (man) R.look(P.look[0], P.look[1]).blink(P.blink[0]);

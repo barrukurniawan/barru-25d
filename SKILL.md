@@ -179,6 +179,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
+- `examples/gents-3d/` (proof.mp4) - three men in suits (`gent3d`): greeting, talking lips, walk, belly laugh
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
 - `examples/light/` (proof.mp4) - the eight light moods, each scene first in plain light, then with the mood
 - `examples/interior/` (proof.mp4) - inside: letter by candle light, map on a table, throne with torches, treasure chest, a bear beside the bed
@@ -232,8 +233,9 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, walkSide, runSide, gallop, flap): plays the SVG templates with moving joints |
 | `engine/multiplane.js` | `Multi.frame`, `multiKeys`, `shake`, `grassRow`, `flatShadow`: flat planes at real distances, sharp at any zoom |
 | `engine/ink3d.js` | `Ink3.init/frame`, `Rig` (bones, fur, decals, drops, `reach`), shapes `sd` + `nets`, `sunsetField`: characters with volume in the ink look, see `references/3d-engine.md` |
-| `engine/parts3d.js` | ready-made `face3d`, `hair3d` (6 styles), `beard3d` (4 styles), `hand3d`: a new person by options only |
+| `engine/parts3d.js` | ready-made `face3d`, `hair3d` (8 styles), `beard3d` (4 styles), `hand3d`: a new person by options only |
 | `engine/cast3d.js` | `man3d`, `manWalk`, `hat3d`, `bear3d`, `farBear3d` |
+| `engine/people3d.js` | `gent3d(id)`: men in suits with their own head shape, moving mouth and brows (`talk`, `mouth`, `brows`); ids in `registry.json` under `people` |
 | `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`: 130 movements by name, see `references/motions.md` |
 | `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
 | `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |

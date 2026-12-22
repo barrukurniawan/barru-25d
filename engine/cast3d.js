@@ -3,12 +3,22 @@ const nrm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); },
 // closed band round a limb: centre, radii x/z, height, thickness, tilt
 function bandM(c, rx, rz, h, th, n = 40, wob = 0, tilt = 0) { const P = [], N = [], T = [], pr = [[th, h / 2], [th * 1.25, 0], [th, -h / 2]]; for (let i = 0; i < n; i++) { const a = i / n * TAU, dx = Math.cos(a), dz = Math.sin(a), y0 = c[1] + tilt * dx + wob * Math.sin(a * 3); pr.forEach(([t, y]) => { P.push(c[0] + dx * (rx + t), y0 + y, c[2] + dz * (rz + t)); N.push(...nrm([dx / rx, y / h * 1.2, dz / rz])); }); const q = (i + 1) % n * 3, p = i * 3; for (const k of [0, 1]) T.push(p + k, q + k, p + k + 1, q + k, q + k + 1, p + k + 1); } return { P, N, T }; }
 // ------------------------------------------------ man ------------------------------------------------
+// bones shared by all people (man3d, gent3d), so every movement of the library fits all of them. L = +x
+function manBones(k = 1) {
+  const def = { hips: [null, [0, .98, 0], [0, 1.08, 0], .17], spine: ['hips', [0, 1.12, 0], [0, 1.24, 0], .16], chest: ['spine', [0, 1.28, -.01], [0, 1.47, -.01], .19], neck: ['chest', [0, 1.55, -.015], [0, 1.63, 0], .07], }, G = {}; headBones(def);
+  for (const [n, s] of [['L', 1], ['R', -1]]) {
+    const S = [.222 * s, 1.475, -.015], E = [.405 * s, 1.235, -.025], Wr = [.54 * s, 1.0, .005], d = nrm(plus(Wr, E, -1)), z = [0, 0, 1], inn = nrm([-s * .86, -.5, 0]), sp = z; def['up' + n] = ['chest', S, E, .062]; def['lo' + n] = ['up' + n, E, Wr, .05]; const H = plus(Wr, d, .105); G[n] = { S, E, Wr, H, d, inn, ...handBones(def, n, 'lo' + n, Wr, d, inn, sp, k) };
+    def['leg' + n] = ['hips', [.088 * s, .93, 0], [.115 * s, .52, .01], .09]; def['shin' + n] = ['leg' + n, [.115 * s, .51, .01], [.125 * s, .1, -.012], .06]; def['foot' + n] = ['shin' + n, [.125 * s, .085, -.012], [.14 * s, .035, .13], .05]; }
+  return { def, G };
+}
+// handTo: point a hand, dir = where the fingers point, palm = where the palm looks (world). fist: close the fingers
+function manHands(R, G) {
+  R.handTo = (n, dir, palm) => { const g = G[n], B = (d, p) => { const x = d.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)).normalize(); return new Quat().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new V3().crossVectors(x, y))); }; R.setWorldQ('hand' + n, B(dir, palm).multiply(B(v3(g.d), v3(g.inn)).invert())); };
+  R.G = G; R.fist = (n, a = .2, sp = 0) => { const s = n === 'L' ? 1 : -1; for (let i = 0; i < 4; i++) { const k = a * (1 + .12 * i); R.turn('f' + n + i, 0, 0, -s * k); R.turn('g' + n + i, 0, 0, -s * k * 1.25); if (sp) R.b['f' + n + i].rotateX((1.5 - i) * -sp); } return R; };
+}
 function man3d(o = {}) {
   const C = { skin: ['#EA8A81', '#AE5B66'], trou: ['#6A5341', '#3D2F27'], leather: ['#4A3328', '#251915'], wrap: ['#CDB491', '#8E7A69'], boot: ['#7A5138', '#4A2F25'], hair: ['#2A2529', '#121014'], grey: ['#9BA2B6', '#6C7189'], white: ['#FFF8EC', '#D9CBD0'], iris: ['#4F7FC0', '#3C6299'], fur: ['#5C4636', '#33261F'], ...o.colors };
-  const def = { hips: [null, [0, .98, 0], [0, 1.08, 0], .17], spine: ['hips', [0, 1.12, 0], [0, 1.24, 0], .16], chest: ['spine', [0, 1.28, -.01], [0, 1.47, -.01], .19], neck: ['chest', [0, 1.55, -.015], [0, 1.63, 0], .07], }, G = {}; headBones(def);
-  for (const [n, s] of [['L', 1], ['R', -1]]) { // L = +x
-    const S = [.222 * s, 1.475, -.015], E = [.405 * s, 1.235, -.025], Wr = [.54 * s, 1.0, .005], d = nrm(plus(Wr, E, -1)), z = [0, 0, 1], inn = nrm([-s * .86, -.5, 0]), sp = z; def['up' + n] = ['chest', S, E, .062]; def['lo' + n] = ['up' + n, E, Wr, .05]; const H = plus(Wr, d, .105); G[n] = { S, E, Wr, H, d, inn, ...handBones(def, n, 'lo' + n, Wr, d, inn, sp, o.hand || 1) };
-    def['leg' + n] = ['hips', [.088 * s, .93, 0], [.115 * s, .52, .01], .09]; def['shin' + n] = ['leg' + n, [.115 * s, .51, .01], [.125 * s, .1, -.012], .06]; def['foot' + n] = ['shin' + n, [.125 * s, .085, -.012], [.14 * s, .035, .13], .05]; }
+  const { def, G } = manBones(o.hand || 1);
   const R = new Rig(def), arms = ['upL', 'loL', 'upR', 'loR'], bodyB = ['hips', 'spine', 'chest', 'neck', ...arms, 'handL', 'handR'];
   // body
   const armS = s => { const g = G[s > 0 ? 'L' : 'R'], mid = plus(g.S, plus(g.E, g.S, -1), .5), fm = plus(g.E, plus(g.Wr, g.E, -1), .3); return [sd.ell([.232 * s, 1.468, -.012], [.076, .088, .08]), sd.cap(g.S, g.E, .056, .045), sd.ell(plus(mid, [0, -.01, .022]), [.05, .075, .048]), sd.ell(plus(mid, [.008 * s, 0, -.03]), [.045, .085, .042]), sd.cap(g.E, g.Wr, .046, .031), sd.ell(plus(fm, [.004 * s, 0, .006]), [.046, .078, .047])]; };
@@ -30,9 +40,7 @@ function man3d(o = {}) {
   if (!o.clean) { const pt = [[.29, 1.52, -.05, .035], [.3, 1.41, .03, .04], [.2, 1.36, -.12, .045], [.31, 1.43, -.06, .025], [.13, 1.56, -.03, .03]], hit = (x, y, z) => pt.some(([a, b, c, q]) => len3(x - a, y - b, z - c) < q * (.75 + .5 * Math.sin(x * 130 + y * 170 + z * 90) ** 2)); R.fur(bm, 2, () => ['#A86A5C', '#844A4C'], { bones: bodyB, sharp: 6, gap: .0042, per: 2, L: .0055, w: .0062, only: true, tickCol: '#A3665A', tickW: .5, up: .0012, lift: .01, mess: 1.2, seed: 21, rimW: 2, edge: 1, skip: (x, y, z) => !hit(x, y, z) }); R.fur(bm, 2, () => ['#5A2A33', '#4A2029'], { bones: bodyB, sharp: 6, gap: .015, per: 1, L: .011, w: .002, only: true, tickCol: '#5A2A33', tickW: .5, up: .0012, lift: .05, mess: .7, seed: 22, rimW: 2, edge: 1, skip: (x, y, z) => Math.abs(x) < .2 || y < 1.33 }); }
   // torn knee: red blades under the left cuff, switched on by the hit
   R.gash = R.part(nets(sd.add([sd.ell([.128, .5, .052], [.058, .075, .04]), sd.ell([.1, .45, .06], [.035, .06, .03])], .02), [.03, .34, -.02], [.22, .62, .12], .009), 7, ['#A81F2A', '#6E121B'], { bone: 'shinL', edge: .02 }); R.gash.show = false;
-  // point a hand: dir = where the fingers point, palm = where the palm looks (world)
-  R.handTo = (n, dir, palm) => { const g = G[n], B = (d, p) => { const x = d.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)).normalize(); return new Quat().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new V3().crossVectors(x, y))); }; R.setWorldQ('hand' + n, B(dir, palm).multiply(B(v3(g.d), v3(g.inn)).invert())); };
-  R.G = G; R.fist = (n, a = .2, sp = 0) => { const s = n === 'L' ? 1 : -1; for (let i = 0; i < 4; i++) { const k = a * (1 + .12 * i); R.turn('f' + n + i, 0, 0, -s * k); R.turn('g' + n + i, 0, 0, -s * k * 1.25); if (sp) R.b['f' + n + i].rotateX((1.5 - i) * -sp); } return R; }; R.blink(0); return R;
+  manHands(R, G); R.blink(0); return R;
 }
 // walk cycle for man3d. ph = metres walked / 0.75 (one step per unit), k = size of the steps, lean = body forward. Call it after rest() and move root yourself:
 // const d = speed * t; M.rest(); M.root.position.set(x, manWalk(M, d / .75), z0 + d);   (rotate root to walk in another direction)

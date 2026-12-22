@@ -266,5 +266,10 @@
 { "id": "sunset-back", "title": "senja dari belakang", "use": "farewell, victory, love, long road; low sun behind him, camera looks into the light", "light": "sun or moon from 0.1, 0.2, -0.97" },
 { "id": "moon-mist", "title": "malam bulan berkabut", "use": "ghost story, hunt, lonely walk; cold light from behind, warm windows or a lantern as the only warm spot", "light": "sun or moon from 0.2, 0.42, -0.88" },
 { "id": "blast", "title": "ledakan", "use": "war, accident, climax; put World3.fireball behind him, t0 = second of the bang", "light": "lamp or fire at -0.5, 1.9, -4.2" }
+],
+"people": [
+{ "id": "pria-jas-muda", "title": "Pria muda berjas, rambut naik", "use": "gent3d('pria-jas-muda')" },
+{ "id": "pria-jas-kurus", "title": "Pria kurus berjas, belah samping", "use": "gent3d('pria-jas-kurus')" },
+{ "id": "pria-jas-peci", "title": "Pria gemuk berjas dan peci", "use": "gent3d('pria-jas-peci')" }
 ]
 }

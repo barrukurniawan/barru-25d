@@ -50,13 +50,23 @@ man3d({ clean: true,                                   // no dirt, cuts or blood
 | Part | Options |
 |---|---|
 | `face3d` | `skin iris hair` colours, `age burn dirt stubble` 0-1, sizes round 1: `nose noseW jaw chin cheek eye browW`, `lips`, `mouth: 'open' / 'closed'`, `cut` |
-| `hair3d(rig, style, o)` | `long short swept bun ring none`; `color: black brown red blond grey white` or `[lit, shade, stroke]`, `tips` (second colour at the ends), `part`, `loose` (strands over the forehead) |
+| `hair3d(rig, style, o)` | `long short swept bun ring none`, `quiff` (high, parted), `sidepart` (flat, neat); `hairline` (metres higher), `corner` (square hairline), `nape: true` (round neck line); `color: black brown red blond grey white` or `[lit, shade, stroke]`, `tips` (second colour at the ends), `part`, `loose` (strands over the forehead) |
 | `beard3d(rig, style, o)` | `full short moustache none`; `color`, `len` |
 | `handBones` + `hand3d` | palm, two-joint fingers, thumb, nails, knuckle folds, palm creases; size through `man3d({ hand: 1.1 })` |
 | `rig.strands(mesh, shape, id, paint, { n, len, w, th, flow, free, pick })` | combed strands on any shape: mane, tail, thatch roof. `th: 0` = thin drawn strokes, `th > 0` = pointed locks |
 | `skinLine(shape, points, width)` | one drawn ink line that lies on a shape |
 
-Six examples in `examples/heads-3d/`. All parts share one standard head (chin 1.62, eyes 1.76, crown 1.89), so a new body only needs `headBones(def)` and `handBones(...)`. The body is still one muscular man with bare chest: women, children, heavy people and other clothes need their own body.
+Six examples in `examples/heads-3d/`. All parts share one standard head (chin 1.62, eyes 1.76, crown 1.89), so a new body only needs `headBones(def)` and `handBones(...)`. The body is still one muscular man with bare chest: women, children and other clothes need their own body. Men in suits: next section.
+
+### Men in suits (`gent3d`, `engine/people3d.js`)
+```js
+const p = gent3d('pria-jas-peci'); World3.add(p);          // also 'pria-jas-muda', 'pria-jas-kurus'
+// in `pre`, after Motion.play(p, ...):
+p.talk(t); p.mouth('smile'); p.brows(.5, -.3);             // talk = lips move by themselves; mouths: rest smile half open round grin sad; brows(up, angry + / worried -)
+// own person: copy an entry of PEOPLE and change it
+gent3d({ ...PEOPLE['pria-jas-kurus'], suit: ['#5A4A3C', '#33291F'], girth: 1.1, belly: .05, hairStyle: 'short' });
+```
+Same bones as `man3d`: all movements, seats and light moods work, and `Motion` keeps the hands outside a big belly. `girth` = width of the body (.9 thin, 1.27 heavy), `belly` = metres of belly, `lapel: 'notch' / 'peak'`, `cap: 'peci'`, `medal`, `watch`. `warp` = shape of the head: `scale`, `long` (chin to eyes), `fore` (forehead), `drop` (shorter neck), `wide: [[height, factor], ...]`; hair, brows and drawn lines follow it. Extra `face` options: `squint low` (lids), `brow` (curve), `noseY ear earY earIn lidShade frown philtrum`, `blobs` (extra volume), `shade` (flat shadow shapes).
 
 Hair rules: give thin hairs on skin the skin's number (id 2), else every hair gets an outline and looks like a worm; keep one clean dark mass, put pointed locks only at the edge, and thin light strokes for the shine.
 
