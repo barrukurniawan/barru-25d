@@ -25,12 +25,12 @@ Bisa dipakai lewat **Claude Code** sebagai skill, lewat **model AI lain** yang b
 
 | Bahan | Isi | Daftar lengkap |
 |---|---|---|
-| Tempat dan benda 3D | 48 aset: alam, bangunan, ruangan, perabot, benda cerita, gerobak, perahu, kapal, mobil | [`SKILL.md`](SKILL.md), `registry.json` |
+| Tempat dan benda 3D | 55 aset: alam, bangunan, ruangan, perabot, benda cerita, kendaraan, efek (api, hujan, petir, balon kata) | [`SKILL.md`](SKILL.md), `registry.json` |
 | Karakter 3D | 10 orang (pria, wanita, anak) dan seekor beruang | [`references/3d-engine.md`](references/3d-engine.md) |
 | Kerumunan 3D | warga desa, massa marah, pasukan, jamaah; semuanya bergerak | [Kerumunan dan kendaraan](#kerumunan-dan-kendaraan) |
 | Gerakan | 132 gerakan siap panggil: jalan, duduk, berdoa, berkelahi, menari, menyetir | [`references/motions.md`](references/motions.md) |
 | Gambar 2D | 74 aset: tubuh, kepala, hewan, properti | [`references/body-templates.md`](references/body-templates.md) |
-| Cahaya | 8 suasana sinematik: api, emas, jendela, hutan, lampu, senja, bulan, ledakan | [Cahaya](#cahaya) |
+| Cahaya | 9 suasana sinematik: api, emas, jendela, hutan, lampu, senja, bulan, badai, ledakan | [Cahaya](#cahaya) |
 | Waktu | `day`, `sunset`, `night`, `dramaticDark`, diganti dengan satu kata | [`SKILL.md`](SKILL.md) |
 | Suara | musik dan efek suara dibuat dari kode | [Bagian 6](#6-teks-suara-dan-musik) |
 
@@ -233,6 +233,7 @@ World3.mood('fire-behind', { at: [0, 0, 0] });               // at = posisi kaki
 | `lamp-above` | lampu gantung | interogasi, rapat rahasia, kesepian |
 | `sunset-back` | senja dari belakang | perpisahan, kemenangan, cinta |
 | `moon-mist` | malam bulan berkabut | misteri, perburuan, jalan sendirian |
+| `storm` | hujan badai | bahaya datang, pelarian, kabar buruk |
 | `blast` | ledakan | perang, kecelakaan, puncak cerita |
 
 | Ingin | Caranya |
@@ -289,6 +290,23 @@ Motion.follow(boy, 'wave', tt, ship, 'bow');                 // melambai dari ha
 
 Contoh lengkap: [`examples/crowd-vehicles/film.js`](examples/crowd-vehicles/film.js).
 
+### Efek
+Efek dipasang seperti benda lain dan bergerak sendiri. `start` = detik ke berapa di dalam film.
+
+```js
+World3.add(Pack3.createVfxWeatherParticles({ kind: 'rain', wind: 2.4 }));                       // rain, snow, embers
+World3.add(Pack3.createVfxLightningBolt({ start: 3.7 }), { x: -4, z: -9 });                     // petir + kilat di seluruh gambar
+World3.add(Pack3.createVfxFireLoop({ width: 2.3, height: 2.7 }), { z: -5 });                    // api
+World3.add(Pack3.createVfxSmokeDust({ size: 'large' }), { y: 2, z: -5 });                       // asap, atau kind: 'dust'
+World3.add(Pack3.createVfxImpactComic({ start: 5, word: 'BRAK!' }), { y: 1.3 });                // bintang benturan
+World3.add(Pack3.createVfxLightRays({ kind: 'cone' }));                                         // slant, cone, halo
+World3.add(Pack3.createUiStoryCallout({ text: 'Terima kasih!', to: [.1, .8] }), { y: 1.6 });    // speech, thought, shout, arrow
+```
+
+![Efek](assets/gallery-vfx.jpg)
+
+Cara menempelkan balon ke mulut tokoh ada di [`examples/vfx/film.js`](examples/vfx/film.js).
+
 ## 6. Teks, suara, dan musik
 
 **Teks di layar** ada di `build/captions.json` dalam folder filmmu. `s` = detik mulai, `e` = detik selesai. Tulis 1 sampai 3 kata per potong.
@@ -310,7 +328,7 @@ Contoh lengkap: [`examples/crowd-vehicles/film.js`](examples/crowd-vehicles/film
 |---|---|
 | `chords` | nada panjang di latar: `t` mulai, `n` nada MIDI, `l` lama |
 | `pattern` | nada berulang: `pluck`, `tick`, `shaker` |
-| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine` |
+| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine, rain, thunder, fire, wind` |
 | `cut` | bagian yang musiknya dimatikan, misalnya sebelum kejutan |
 
 **Suara narator** boleh ada, boleh tidak:
@@ -356,12 +374,13 @@ Contoh lengkap: [`examples/crowd-vehicles/film.js`](examples/crowd-vehicles/film
 - Ukuran keluaran 1080x1920. Layar lebar belum jadi pilihan resmi.
 - Gayanya mirip Zelva Studio, tetapi tidak sama persis.
 
-Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 4 dari 5 dan paket cahaya sudah selesai. Asap, hujan, dan petir belum ada.
+Kelima batch aset di [`BATCH_PLAN.md`](BATCH_PLAN.md) sudah selesai. File itu juga menjelaskan cara menambah aset baru.
 
 ## 9. Contoh video
 
 | Video | Isi | Lama |
 |---|---|---|
+| [vfx](examples/vfx/proof.mp4) | hujan, petir menyambar rumah, kebakaran, pintu didobrak, sinar pagi, salju | 16,8 dtk |
 | [crowd-vehicles](examples/crowd-vehicles/proof.mp4) | gerobak di jalan ramai, perahu, kapal layar, pasukan, massa marah, mobil malam | 17,4 dtk |
 | [toons-3d](examples/toons-3d/proof.mp4) | enam karakter unik: pandai besi, petani, koki, bocah, nona, ibu berkerudung | 21 dtk |
 | [gents-3d](examples/gents-3d/proof.mp4) | tiga pria berjas: menyapa, bicara, berjalan, tertawa | 16 dtk |
@@ -419,7 +438,7 @@ Kode tiap video ada di `film.js` dalam folder yang sama. Salin yang paling mirip
 ```text
 AGENTS.md             petunjuk untuk semua model AI
 SKILL.md              aturan lengkap dan tabel aset
-cinematic/SKILL.md    aturan kamera dan adegan
+cinematic/SKILL.md    aturan kamera dan adegan (hanya panduan, tanpa kode)
 registry.json         daftar semua aset dan gerakan
 style-rules.json      aturan garis, bayangan, dan warna
 BATCH_PLAN.md         rencana dan cara menambah aset
@@ -427,9 +446,9 @@ references/           panduan rinci: gerakan, karakter 3D, tubuh 2D, gaya
 examples/             contoh film; mulai dari examples/starter
 films/                tempat videomu (kamu buat sendiri, tidak ikut ter-push)
 engine/               mesin gambar, render, suara, penggabungan
-src/                  aset 3D (TypeScript, tidak perlu di-build)
-assets/               gambar 2D (SVG) dan galeri
-tools/                pembuat dan pemeriksa aset
+src/                  aset 3D (TypeScript, tidak perlu di-build); dipakai semua film 3D, jangan dihapus
+assets/               gambar 2D (SVG) dan galeri; bukan salinan src/assets
+tools/                pembuat, pemeriksa, dan pembanding aset
 ```
 
 Kalau menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` empat kali.
@@ -440,3 +459,11 @@ npm run assets
 npm run motions
 npm run check
 ```
+
+Supaya perubahan tidak merusak film yang sudah bagus, bandingkan dengan versi bertag terakhir:
+
+```bash
+npm run compare
+```
+
+Perintah itu menggambar detik yang sama dengan versi lama dan versi sekarang, lalu membandingkan setiap piksel. Kalau ada yang berubah, gambar lama, sekarang, dan selisihnya disimpan berdampingan. Tag adalah versi yang hasilnya sudah disetujui; daftarnya muncul dengan `git tag -n`.

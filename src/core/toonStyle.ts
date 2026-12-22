@@ -57,6 +57,10 @@ export interface MeshStyle {
   inkGroup?: string;
   /** jump in depth, in metres, that already gets a line inside one mesh; default 0.06 */
   inkDepth?: number;
+  /** instances: all copies are one body, only the outer edge gets a line (dust, foam). Default: a thin line round every copy */
+  oneBody?: boolean;
+  /** angle between light and surface where the dark side begins, default 0.1; -0.5 = almost everything is lit. Only engine/world3d.js */
+  shadeFrom?: number;
   /** true = ink on every hard corner. Default: when edgeInk is set */
   hardEdges?: boolean;
   /** width of the ink hull in metres; 0 or undefined = no hull */
@@ -75,6 +79,8 @@ export interface MeshStyle {
   side?: 'front' | 'double';
   /** pulls coplanar details in front of the surface they lie on; 1, 2, 3 ... */
   decal?: number;
+  /** drawn over everything that stands in front of it, a higher number later: balloons, speed lines */
+  onTop?: number;
 }
 
 /** Outline width for an object of this size: 0.4 % of its largest side, never thinner than 5 mm. */
@@ -96,7 +102,7 @@ export class ToonKit {
   }
 
   material(slot: ColorSlot, style: MeshStyle = {}): THREE.MeshToonMaterial {
-    const key = [slot, style.fog === false ? 'clear' : 'fog', style.side ?? 'front', style.decal ?? 0].join('|');
+    const key = [slot, style.fog === false ? 'clear' : 'fog', style.side ?? 'front', style.decal ?? 0, style.onTop ? 'top' : ''].join('|');
     const cached = this.materials.get(key);
     if (cached) return cached as THREE.MeshToonMaterial;
     const material = new THREE.MeshToonMaterial({
@@ -112,18 +118,20 @@ export class ToonKit {
       material.polygonOffsetFactor = -style.decal;
       material.polygonOffsetUnits = -style.decal * 2;
     }
+    if (style.onTop) material.depthTest = false;
     if (this.colors[slot]) material.userData.ownColor = this.colors[slot];
     this.materials.set(key, material);
     return material;
   }
 
-  private inkMaterial(side: THREE.Side, fog: boolean): THREE.MeshBasicMaterial {
-    const key = `ink|${side}|${fog}`;
+  private inkMaterial(side: THREE.Side, fog: boolean, onTop = false): THREE.MeshBasicMaterial {
+    const key = `ink|${side}|${fog}|${onTop}`;
     const cached = this.materials.get(key);
     if (cached) return cached as THREE.MeshBasicMaterial;
     const material = new THREE.MeshBasicMaterial({ color: INK, side, fog });
     material.toneMapped = false;
     material.name = 'ink';
+    material.depthTest = !onTop;
     this.materials.set(key, material);
     return material;
   }
@@ -135,7 +143,12 @@ export class ToonKit {
     dress(mesh, slot, style);
     mesh.castShadow = style.castShadow ?? true;
     mesh.receiveShadow = style.receiveShadow ?? true;
-    if (this.ink && ToonKit.hulls && style.outline) mesh.add(this.hull(geometry, style.outline, `${name}Outline`, style.fog ?? true));
+    if (style.onTop) mesh.renderOrder = style.onTop;
+    if (this.ink && ToonKit.hulls && style.outline) {
+      const hull = this.hull(geometry, style.outline, `${name}Outline`, style.fog ?? true, Boolean(style.onTop));
+      if (style.onTop) hull.renderOrder = style.onTop - 0.5;
+      mesh.add(hull);
+    }
     if (this.ink && ToonKit.hulls && style.edgeInk) {
       const lines = edgeInkGeometry(geometry, style.edgeInk, style.edgeAngle ?? 28);
       if (lines) mesh.add(this.line(lines, `${name}Edges`, style.fog ?? true));
@@ -172,19 +185,63 @@ export class ToonKit {
   }
 
   /** Ink drawn as geometry: bark lines, cracks, leaf marks. Fades with the haze like the hull does. */
-  line(geometry: THREE.BufferGeometry, name: string, fog = true): THREE.Mesh {
-    const mesh = new THREE.Mesh(geometry, this.inkMaterial(THREE.FrontSide, fog));
+  line(geometry: THREE.BufferGeometry, name: string, fog = true, onTop = 0): THREE.Mesh {
+    const mesh = new THREE.Mesh(geometry, this.inkMaterial(THREE.FrontSide, fog, Boolean(onTop)));
     mesh.name = name;
     mesh.visible = this.ink;
+    if (onTop) mesh.renderOrder = onTop;
     markInk(mesh);
     return mesh;
   }
 
   /** Inverted hull: the same shape, a little bigger, only its back faces are drawn. */
-  private hull(geometry: THREE.BufferGeometry, width: number, name: string, fog: boolean): THREE.Mesh {
-    const mesh = new THREE.Mesh(hullGeometry(geometry, width), this.inkMaterial(THREE.BackSide, fog));
+  private hull(geometry: THREE.BufferGeometry, width: number, name: string, fog: boolean, onTop = false): THREE.Mesh {
+    const mesh = new THREE.Mesh(hullGeometry(geometry, width), this.inkMaterial(THREE.BackSide, fog, onTop));
     mesh.name = name;
     markInk(mesh);
+    return mesh;
+  }
+
+  /** Ink border of a flat sheet that changes its shape: `geometry` is the sheet a little wider, with its triangles turned round. */
+  backing(geometry: THREE.BufferGeometry, name: string, fog = true, onTop = 0): THREE.Mesh {
+    const mesh = new THREE.Mesh(geometry, this.inkMaterial(THREE.BackSide, fog, Boolean(onTop)));
+    mesh.name = name;
+    if (onTop) mesh.renderOrder = onTop;
+    mesh.frustumCulled = false;
+    markInk(mesh);
+    return mesh;
+  }
+
+  /**
+   * Light in the air: adds its colour to whatever is behind it (AdditiveBlending), throws no shadow and gets no ink.
+   * The vertex colours of the geometry, 0 to 1, say how strong it is at every point. soft = metres in front of a surface over
+   * which it fades out (engine/world3d.js), 0 for light that lies on the ground.
+   */
+  light(geometry: THREE.BufferGeometry, slot: ColorSlot, name: string, soft = 0.3): THREE.Mesh {
+    const key = `light|${slot}`;
+    let material = this.materials.get(key) as THREE.MeshBasicMaterial | undefined;
+    if (!material) {
+      material = new THREE.MeshBasicMaterial({
+        color: this.colors[slot] ?? DAY_PALETTE[slot],
+        vertexColors: true,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        fog: false,
+      });
+      material.toneMapped = false;
+      material.name = slot;
+      if (this.colors[slot]) material.userData.ownColor = this.colors[slot];
+      this.materials.set(key, material);
+    }
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.userData.colorSlot = slot;
+    mesh.userData.isLight = true;
+    mesh.userData.soft = soft;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
     return mesh;
   }
 }
@@ -200,6 +257,8 @@ function dress(mesh: THREE.Mesh, slot: ColorSlot, style: MeshStyle): void {
   if (style.inkDepth) mesh.userData.edge = style.inkDepth;
   if (style.hardEdges ?? Boolean(style.edgeInk)) mesh.userData.hardEdges = true;
   if (style.rim === false) mesh.userData.rimW = 2;
+  if (style.oneBody) mesh.userData.oneBody = true;
+  if (style.shadeFrom !== undefined) mesh.userData.thr = style.shadeFrom;
 }
 
 function markInk(mesh: THREE.Mesh): void {
@@ -260,14 +319,14 @@ export type MetaDraft = Omit<AssetMeta, 'boundingSize' | 'relativeScale' | 'colo
 
 const round = (value: number, digits = 2): number => Number(value.toFixed(digits));
 
-/** Box round the coloured parts of an object; ink is left out, because its hull may reach a hair below the ground. */
+/** Box round the coloured parts of an object; ink is left out, because its hull may reach a hair below the ground, and so is everything that fills the picture (isScreen). */
 export function measure(object: THREE.Object3D): THREE.Box3 {
   object.updateWorldMatrix(true, true);
   const box = new THREE.Box3();
   const part = new THREE.Box3();
   const matrix = new THREE.Matrix4();
   object.traverse((child) => {
-    if (!(child instanceof THREE.Mesh) || child.userData.isInk) return;
+    if (!(child instanceof THREE.Mesh) || child.userData.isInk || child.userData.isScreen) return;
     if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
     const local = child.geometry.boundingBox as THREE.Box3;
     if (child instanceof THREE.InstancedMesh) {

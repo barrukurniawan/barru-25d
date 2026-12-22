@@ -20,11 +20,18 @@ const isInside = (part, group) => {
   for (let node = part; node; node = node.parent) if (node === group) return true;
   return false;
 };
-const pose = (group) => {
+/** Everything that can move: places of the parts, places of the copies, corners of sheets that change their shape. */
+const numbers = (group) => {
   const out = [];
-  group.traverse((child) => out.push(...child.position.toArray(), ...child.quaternion.toArray(), ...child.scale.toArray()));
-  return out.map((value) => value.toFixed(7)).join();
+  group.traverse((child) => {
+    out.push(...child.position.toArray(), ...child.quaternion.toArray(), ...child.scale.toArray(), child.visible ? 1 : 0);
+    if (!child.isMesh || child.userData.isInk) return;
+    if (child.isInstancedMesh) out.push(...child.instanceMatrix.array);
+    out.push(...child.geometry.getAttribute('position').array.filter((_, i) => i % 5 === 0));
+  });
+  return out;
 };
+const pose = (group) => numbers(group).map((value) => value.toFixed(5)).join();
 
 /** World positions of all vertices of the coloured, non-instanced meshes. */
 function* vertices(group) {
@@ -83,15 +90,20 @@ for (const entry of pack.catalog) {
       if (`#${mesh.material.color.getHexString(THREE.LinearSRGBColorSpace)}`.toUpperCase() !== '#141414' && `#${mesh.material.color.getHexString()}`.toUpperCase() !== '#141414') fail(`ink of "${mesh.name}" is not #141414`);
     } else {
       const map = mesh.material.gradientMap;
-      if (!mesh.material.isMeshToonMaterial) fail(`mesh "${mesh.name}" is not MeshToonMaterial`);
+      if (mesh.userData.isLight) {
+        // light in the air has no surface: it only adds itself to the picture
+        if (mesh.material.blending !== THREE.AdditiveBlending || mesh.material.depthWrite || !mesh.geometry.getAttribute('color')) fail(`light "${mesh.name}" must use AdditiveBlending, no depthWrite and vertex colours`);
+      } else if (!mesh.material.isMeshToonMaterial) fail(`mesh "${mesh.name}" is not MeshToonMaterial`);
       else if (!map?.isDataTexture || map.minFilter !== THREE.NearestFilter || map.magFilter !== THREE.NearestFilter) fail(`mesh "${mesh.name}": gradient map must be a DataTexture with NearestFilter`);
       else if (new Set(map.image.data).size !== 2) fail(`mesh "${mesh.name}": gradient map must have exactly two bands`);
     }
     if (mesh.geometry.getAttribute('position').array.some((value) => !Number.isFinite(value))) fail(`mesh "${mesh.name}" has broken numbers`);
   }
   const hulls = meshes.filter((mesh) => mesh.userData.isInk && mesh.material.side === THREE.BackSide);
-  if (!meshes.some((mesh) => mesh.userData.isInk)) fail('no ink at all');
-  if (meta.groundContact !== 'surface' && !hulls.length) fail('no ink hull (BackSide)');
+  // light, drops and lightning are drawn without a line on purpose (inkGroup 'none'); whatever has a body needs one
+  const bodies = meshes.some((mesh) => !mesh.userData.isInk && !mesh.userData.isLight && mesh.userData.inkGroup !== 'none');
+  if (bodies && !meshes.some((mesh) => mesh.userData.isInk)) fail('no ink at all');
+  if (bodies && meta.groundContact !== 'surface' && !hulls.length) fail('no ink hull (BackSide)');
 
   // rig
   const keys = Object.keys(rig);
@@ -135,6 +147,17 @@ for (const entry of pack.catalog) {
     asset.update(0.5, 3.37);
     if (pose(group) !== first) fail('update() does not give the same picture for the same elapsed time');
     if (first === rest) fail('update() moves nothing');
+    // effects run in a loop: after meta.loop seconds the picture is the same again
+    if (meta.category === 'vfx') {
+      if (!(meta.loop > 0)) fail('meta.loop is missing');
+      for (const time of [0.13, 1.7]) {
+        asset.update(1 / 24, time);
+        const before = numbers(group);
+        asset.update(1 / 24, time + meta.loop);
+        const off = numbers(group).reduce((most, value, i) => Math.max(most, Math.abs(value - before[i])), 0);
+        if (off > 0.002) fail(`the loop does not close: ${off.toFixed(3)} difference after ${meta.loop} s`);
+      }
+    }
   }
 
   // same seed = same drawing, other seed = other drawing

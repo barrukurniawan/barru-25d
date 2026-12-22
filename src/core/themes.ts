@@ -42,6 +42,13 @@ const PALETTES: Record<ThemeName, Palette> = {
     glass: '#9A8FA6',
     fire: '#F4822E',
     fireCore: '#FFD75E',
+    fireEdge: '#C93A3E',
+    bolt: '#B79BFF',
+    boltCore: '#FFFFFF',
+    drops: '#FFE9DA',
+    lightRay: '#FFC98A',
+    bubble: '#FFF8EC',
+    dust: '#E9BF96',
     wood: '#A06A4C',
     woodAlt: '#734A3E',
     roof: '#B8553F',
@@ -90,6 +97,13 @@ const PALETTES: Record<ThemeName, Palette> = {
     glass: '#2C3E78',
     fire: '#F4822E',
     fireCore: '#FFD75E',
+    fireEdge: '#B3304E',
+    bolt: '#6E9BFF',
+    boltCore: '#F4F8FF',
+    drops: '#A9C6F2',
+    lightRay: '#FFD48C',
+    bubble: '#F7F8FF',
+    dust: '#7E86B8',
     wood: '#545080',
     woodAlt: '#3E3C68',
     roof: '#594C80',
@@ -138,6 +152,13 @@ const PALETTES: Record<ThemeName, Palette> = {
     glass: '#4A3F48',
     fire: '#F4822E',
     fireCore: '#FFD75E',
+    fireEdge: '#A82A2C',
+    bolt: '#A78BFF',
+    boltCore: '#FFF6F0',
+    drops: '#CDBFC6',
+    lightRay: '#FFB86A',
+    bubble: '#FFF6E8',
+    dust: '#A58E80',
     wood: '#5F4A46',
     woodAlt: '#463638',
     roof: '#6E3B3A',
@@ -294,11 +315,11 @@ export function applyPalette(root: THREE.Object3D, theme: ThemeName | SceneTheme
     const slot = child.userData.colorSlot as ColorSlot | undefined;
     if (!slot || slot === 'ink' || !(child instanceof THREE.Mesh)) return;
     for (const material of [child.material].flat()) {
-      if (!(material instanceof THREE.MeshToonMaterial)) continue;
+      if (!(material instanceof THREE.MeshToonMaterial) && !child.userData.isLight) continue;
       const own = material.userData.ownColor as string | undefined;
       if (own) material.color.set(own).multiply(tint);
       else material.color.set(look.palette[slot]);
-      if (slot === 'windowGlow') {
+      if (slot === 'windowGlow' && material instanceof THREE.MeshToonMaterial) {
         material.emissive.copy(material.color);
         material.emissiveIntensity = look.glow;
       }

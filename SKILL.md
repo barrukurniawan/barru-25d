@@ -1,6 +1,6 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, crowds, animal heroes, lens blur / rack focus, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, props, cart, boats, cars) for day, sunset, night and storm, 8 light moods, 3D crowds, and real-3D characters (men, women, child, grizzly) with 132 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, crowds, animal heroes, lens blur / rack focus, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, props, boats, cars, fire, rain, lightning, balloons), 9 light moods, 3D crowds, and real-3D characters (men, women, child, grizzly) with 132 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
@@ -56,7 +56,7 @@ Never draw a new body for a video. Take one from `registry.json`, then change on
 **Limits:** back view only for `rugged-muscular-bare-back`, no 3/4 views, frontier bodies have no walking side view yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
 
 ## Scene Composition, Z-Depth & Camera Rules (Three.js 2.5D)
-Places come from the 3D pack, not from new drawings: filter `assets3d` in `registry.json` by `zDepthZone` and `tags`, build the set with `World3`, put 3D characters (`man3d`, `bear3d`) or drawn body cards into it. One engine (`ink3d.js`) draws everything: ink lines, uneven two-tone shade, painted surfaces, sun shadows, one real lens. Start from `examples/buildings/film.js`. `BATCH_PLAN.md` says what exists and what comes next (effects such as smoke, rain and lightning are NOT there yet: use the drawn props or say so).
+Places come from the 3D pack, not from new drawings: filter `assets3d` in `registry.json` by `zDepthZone` and `tags`, build the set with `World3`, put 3D characters (`man3d`, `bear3d`) or drawn body cards into it. One engine (`ink3d.js`) draws everything: ink lines, uneven two-tone shade, painted surfaces, sun shadows, one real lens. Start from `examples/buildings/film.js`. Fire, smoke, rain, lightning, impact stars and balloons: section "Effects". `BATCH_PLAN.md` says what exists.
 
 **1. Depth zones.** 1 unit = 1 m, the camera stands at z = 7 to 13 and looks towards -Z.
 
@@ -111,6 +111,9 @@ Fill at least four zones in every wide shot: the parallax between them is the 2.
 | boat | `createVehicleRowboat` | `stripe`, `oarsIn`, `net`; seats `rower`, `passenger`, `guest` |
 | ship | `createVehicleSailingShip` | `kind: 'galleon' / 'pinisi'`, `sailsSet`, `ports`; people on `deck`, `helm`, `bow`, `stern`, `lookout` |
 | car | `createVehicleModernCar` | `kind: 'mpv' / 'sedan' / 'pickup'`, `roof: 'taxi' / 'rack' / 'siren'`, `tinted`, `colors: { envAccent }` = paint; `rig.doorLeft` opens |
+| fire, smoke, dust | `createVfxFireLoop`, `createVfxSmokeDust` | `width`, `height`; `kind: 'smoke' / 'dust'`, `size: 'small' / 'medium' / 'large'`, `path` = trail behind a wheel |
+| weather | `createVfxWeatherParticles`, `createVfxLightningBolt` | `kind: 'rain' / 'snow' / 'embers'`, `strength`, `wind`; bolt: `start`, `height`, `slant`, `pool: false` on a roof |
+| hit, light, words | `createVfxImpactComic`, `createVfxLightRays`, `createUiStoryCallout` | `word: 'BRAK!'`; `kind: 'slant' / 'cone' / 'halo'`; `kind: 'speech' / 'thought' / 'shout' / 'arrow'`, `text` |
 
 ```js
 const INK = '#141414', DURATION = 5; let man, run;
@@ -175,6 +178,25 @@ Motion.follow(boy, 'wave', t, ship, 'bow');  Motion.follow(man, 'push', t, cart,
 - `rideWaves` and the water strip take the same `swell`. A ship is 19 m high: camera 25-30 m away, `shadowReach: 22`.
 - A car at night: `moon-mist` plus two `lampAt`. People inside are seen best from the front at 5-6 m, eye height 1.3 m.
 
+## Effects
+Start from `examples/vfx/film.js`: rain, lightning strikes a house, fire, a door kicked in, morning rays, snow. Everything moves by itself and repeats without a seam (`meta.loop` seconds).
+```js
+World3.add(Pack3.createVfxWeatherParticles({ kind: 'rain', wind: 2.4, strength: 1.2 }), { set });                    // once per set, stays round the camera; mood 'storm'
+World3.add(Pack3.createVfxLightningBolt({ start: 3.7, height: 14, slant: 3 }), { set, x: -4, z: -9 });               // origin = the point it hits; the flash lights the whole picture by itself
+World3.add(Pack3.createVfxFireLoop({ width: 2.3, height: 2.7 }), { set, y: 5.9, z: -1 });                            // fire on a roof; World3.lamp near it makes it light the wall
+World3.add(Pack3.createVfxSmokeDust({ size: 'large', wind: .7 }), { set, y: 6.4, z: -5 });                           // kind 'dust' with start = one burst at that second
+World3.add(Pack3.createVfxImpactComic({ start: 9.35, word: 'BRAK!', lines: 'light' }), { set, y: 1.35 });            // lines: 'ink' on a bright picture, 'light' on a dark one
+say = Pack3.createUiStoryCallout({ kind: 'speech', text: 'Terima kasih!', to: [-.1, .85], start: 11.4, hold: 2.4 }); tip = World3.add(say, { set });
+// in pre, after the pose: the tip follows the mouth (thought: the temple, arrow: above the head)
+const p = boy.carry('head', [.06, 1.2, .1]); tip.position.set(p.x, p.y, p.z);
+```
+- `start`, `every` and `hold` count in seconds of the whole film, not of the shot.
+- `to: [right, up]` = where the balloon stands, in metres from the tip. In 9:16 a balloon needs about 1 m of free picture: keep `to` small at the edge, and look at the still.
+- One big effect per shot. `World3.fireWall` = a wall of flames far behind him, `createVfxFireLoop` = fire on a thing; floating dust and sparks already come with the moods.
+- Rain in a wide shot: `fg: 3` to `5` in `World3.frame`, otherwise the drops at the lens become thick and soft.
+- A flash is two or three frames of light: at most one or two strikes in a shot, never a row of flashes (people with light-sensitive epilepsy).
+- Balloon text is real text (Futura), 2 to 5 words. Captions stay the main text.
+
 ## Light
 
 **Rule: every scene chooses one main light before anything is built.** Ask "where does the light come from, and why is it there?" (burning house, gold, lamp, moon), then take the mood for it. Never two moods in one shot; a new mood comes with a cut or with an event inside the story (lamp goes on, bang). Two scenes in a row should differ in colour or direction.
@@ -190,6 +212,7 @@ World3.mood('fire-behind', { at: [0, 0, 0] });      // first line of drawFrame, 
 | `lamp-above` | cone of light on one person, dark corners | interrogation, secret, loneliness | lamp prop over the head, `source: [x, y, z]` = its flame |
 | `sunset-back` | low sun behind him, long shadows towards the camera | farewell, victory, love | open land: a house or big tree between him and the sun puts him in shade and the edge light is gone |
 | `moon-mist` | cold edge, big moon, low mist | hunt, ghost story, lonely walk | one warm spot: lit window or lantern with `World3.lampAt` |
+| `storm` | dark blue rain sky, cold light, no moon | storm, flight, bad news | `createVfxWeatherParticles`, one warm window or lantern |
 | `blast` | flash, ball of fire, flying sparks | war, accident, climax | `World3.add(World3.fireball(2.3, t0), { y: .9, z: -5 })`, the same `t0` in the mood |
 
 Options: `at` feet of the main figure, `ry` when the camera does not look along -z (turns the whole light), `s` size of the figure / 1.75 m (bear 1.9), `power` 0.5-1.5, `source` world place of the light, `t0` second of the bang, `shadowReach`, `focus`. `World3.heroAt(lantern.sockets.light)` in `pre`: the hero light travels with a thing (only moods with a `hero`). `World3.theme(name)` = plain light again. Own mood: copy an entry of `engine/moods.js` into the film and pass the object instead of a name; keep one warm and one cold colour.
@@ -203,9 +226,9 @@ Options: `at` feet of the main figure, `ry` when the camera does not look along 
 
 **Outside this engine** (own three.js app, Remotion) the pack still works, with a simpler look (no painted surfaces, no line round every single stone): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
 
-**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people, eight simple people for crowds, one grizzly; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars and no dust behind the wheels; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
+**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people, eight simple people for crowds, one grizzly; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars; dust behind the wheels only with `path` of `createVfxSmokeDust`; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
 
-**New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times).
+**New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times). Then `npm run compare`: shows every old film that looks different from the newest tag.
 
 ## Film
 
@@ -221,9 +244,10 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/toons-3d/` (proof.mp4) - six unique people (`toon3d`): giant blacksmith, tall farmer, ball-shaped cook, big-headed boy, lady in a bell dress, mother with head scarf
 - `examples/crowd-vehicles/` (proof.mp4) - crowds and vehicles: hay cart in a full street, rowing boat, sailing ships, marching soldiers, angry crowd with torches, car at night
+- `examples/vfx/` (proof.mp4) - effects in one little story: rain and thought bubble, lightning on a house, fire and smoke, door kicked in with BRAK!, morning rays with speech balloon and arrow, snow under a lamp
 - `examples/gents-3d/` (proof.mp4) - three men in suits (`gent3d`): greeting, talking lips, walk, belly laugh
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
-- `examples/light/` (proof.mp4) - the eight light moods, each scene first in plain light, then with the mood
+- `examples/light/` (proof.mp4) - eight light moods, each scene first in plain light, then with the mood
 - `examples/interior/` (proof.mp4) - inside: letter by candle light, map on a table, throne with torches, treasure chest, a bear beside the bed
 - `examples/motions/` (proof.mp4) - ready movements in five scenes: walk and wave, chase by a galloping bear, jump, hero landing, dance; `examples/motions/catalog/` draws every movement on five pages
 - `examples/environment/` (proof.mp4) - the nature part of the pack: village road, palm coast, winter forest, battlefield; from t = 100 every asset of the catalog alone
@@ -269,7 +293,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 ## Engine
 | File | Gives |
 |---|---|
-| `engine/moods.js`, `engine/light3d.js` | the eight light moods as numbers; hero light with own shadows, edge light, shafts, mist, glow, floating bits, `fireWall`, `fireball` |
+| `engine/moods.js`, `engine/light3d.js` | the nine light moods as numbers; hero light with own shadows, edge light, shafts, mist, glow, floating bits, `fireWall`, `fireball` |
 | `engine/ink.js` | `shape` (flat fill + hard shadow `shade/sh` + sun `rim` + brush outline), `brush`, `hatch`, `stipple`, `dry`, `flecks`, `clipIn`. Seeded, so lines never flicker |
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
 | `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
@@ -283,7 +307,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/crowd3d.js` | `crowd3d(options)`: many moving people in one call; all options at the top of the file |
 | `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`, on vehicles `follow/driveCar/rowBoat/grab`: 132 movements by name, see `references/motions.md` |
 | `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
-| `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `rollWheels`, `rideWaves`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |
+| `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `rollWheels`, `rideWaves`, `faceCamera`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 

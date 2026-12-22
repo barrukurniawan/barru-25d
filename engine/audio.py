@@ -1,5 +1,5 @@
 # <python with numpy> audio.py <film dir>   synthesises score + sfx from script.json "sfx"/"dur", mixes build/voice.wav -> build/mix.wav
-# sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
+# sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine, rain, thunder, fire, wind ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
 # "chords": sustained pads. "pattern": [{k:pluck|tick|shaker, from, to, step, n:[midi or null], g}] = a driving groove. "cut": [[from, to, gain]] silences the MUSIC, e.g. right before the turn.
 import sys, os, json, wave, numpy as np
 d = sys.argv[1]; sc = json.load(open(f"{d}/script.json")); SR = 48000; dur = sc["dur"]; N = int(dur * SR); rs = np.random.default_rng(4); mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
@@ -47,7 +47,17 @@ def engine(l=3.0): n = int(l * SR); t = np.arange(n) / SR; f = 46 + 16 * t / l; 
 for p in sc.get("pattern", []): [add(mus, x, {"pluck": pluck, "tick": tick, "shaker": shaker}[p["k"]](m), p.get("g", .1), p.get("pan", 0)) for i, x in enumerate(np.arange(p["from"], p["to"], p["step"])) for m in [p["n"][i % len(p["n"])]] if m is not None]
 t_ = np.arange(N) / SR; gate = np.ones(N)
 for a, b, g in sc.get("cut", []): gate *= 1 - (1 - g) * np.clip(np.minimum((t_ - a) / .05, (b - t_) / .3), 0, 1)
-mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom, roar=roar, waves=waves, wheels=wheels, march=march, engine=engine)
+def grains(o, every, size, lo, hi, a=.2, b=1.0):                                            # many tiny sounds at uneven times: drops, sparks
+    x = rs.uniform(0, every)
+    while x < len(o) / SR - .06: k, m = int(x * SR), int(size * rs.uniform(.6, 1.5) * SR); o[k:k + m] += (band(m, lo, hi) * np.exp(-np.linspace(0, 7, m)) * rs.uniform(a, b) ** 2)[:len(o) - k]; x += rs.exponential(every)
+    return o
+def rain(l=3.0): n = int(l * SR); t = np.arange(n) / SR; return grains(.5 * band(n, 1400, 9500) * (1 + .12 * np.sin(2 * np.pi * .7 * t)) + .3 * band(n, 250, 1300), .02, .012, 900, 5200, .1, .6) * swell(l)
+def thunder(l=2.6):                                                                       # sharp crack, then a rolling rumble that comes back a few times
+    n = int(l * SR); t = np.arange(n) / SR; o = band(n, 900, 7000) * np.exp(-t * 26) * .9; o += sum(np.roll(band(n, 300, 3500) * np.exp(-t * 30), int(x * SR)) * (t > x) * g for x, g in ((.05, .7), (.11, .5), (.2, .4)))
+    r = .25 + sum(g * np.exp(-((t - x) / w) ** 2) for x, w, g in ((.25, .2, 1), (.75, .25, .7), (1.35, .35, .55), (2.0, .4, .3))); return o + 1.5 * band(n, 28, 170) * r * np.clip((l - t) / (l * .55), 0, 1)
+def fire(l=3.0): n = int(l * SR); t = np.arange(n) / SR; return grains(.42 * band(n, 50, 420) * (.7 + .3 * np.sin(2 * np.pi * 3.1 * t) * np.sin(2 * np.pi * .9 * t)) + .1 * band(n, 700, 3500), .055, .009, 1500, 7500, .2, 1.0) * swell(l)
+def wind(l=3.0): n = int(l * SR); t = np.arange(n) / SR; k = .5 + .5 * np.sin(2 * np.pi * .33 * t - 1); return (band(n, 150, 520) * (1 - .4 * k) + .8 * band(n, 480, 1150) * k ** 2) * swell(l)
+mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom, roar=roar, waves=waves, wheels=wheels, march=march, engine=engine, rain=rain, thunder=thunder, fire=fire, wind=wind)
 for s in sc.get("sfx", []): x = KIND[s["k"]](**{k: s[k] for k in ("l", "up") if k in s}); add(fx, s["t"], x / np.abs(x).max(), s.get("g", .3), s.get("pan", 0))
 add(fx, 0, band(N, 120, 900), .012)                                                      # room tone
 v = np.zeros(SR)                                                                         # no build/voice.wav: music and effects only

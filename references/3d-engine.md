@@ -107,7 +107,7 @@ Camera fields: `pos, at, up, fov, focus` (distance), `bg` (blur in px at infinit
 - Eyes sit on the side of the skull, brow tube lower than you think, or the animal looks surprised instead of angry.
 - Fur blades near the eye cover it: `skip` them.
 - Strong glow turns dark animals in front of the sun brown; only the sky may glow.
-- Film-scope names already used by the engine: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson`.
+- Film-scope names already used by the engine: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS`.
 
 ## Limits, say them early
 Close to the look of the studied Short, not identical: it was most likely made with an image and a video model, so faces, hands and hair there have finer drawing and the cloth moves by itself. Here cloth and hair are stiff, fingers are simple, and each new character costs a modelling session (man and bear exist; others start from them). Injury stays graphic: red shapes and lines, no bones, no tissue. Platforms may still age-limit bloody scenes.

@@ -8,12 +8,12 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 | 2 | `src/assets/buildings/` | rumah, kabin, kastel, gedung, kota, tenda, jembatan, pagar, papan jalan | **selesai**, 11 aset |
 | 2b | `engine/motions-*.js` | 111 gerakan pria dan 21 gerakan beruang (`references/motions.md`) | **selesai**, 132 gerakan |
 | 3 | `src/assets/interior-props/` | ruangan, meja, kursi, kasur, rak, lampu, benda cerita | **selesai**, 14 aset |
-| 3b | `engine/moods.js`, `engine/light3d.js` | Paket Cahaya: cahaya utama dengan bayangan, cahaya tepi, berkas sinar, kabut, percikan, api besar, bola api | **selesai**, 8 suasana |
+| 3b | `engine/moods.js`, `engine/light3d.js` | Paket Cahaya: cahaya utama dengan bayangan, cahaya tepi, berkas sinar, kabut, percikan, api besar, bola api | **selesai**, 9 suasana |
 | 3c | `engine/people3d.js` | Orang berjas: kepala dengan bentuk sendiri, mulut dan alis bergerak, jas, dasi, pin, peci | **selesai**, 3 orang |
 | 3d | `engine/toons3d.js` | Karakter unik dengan bentuk badan sendiri: pandai besi raksasa, petani jangkung, koki bulat, bocah, nona bergaun, ibu berkerudung | **selesai**, 6 orang |
 | 4 | `src/assets/crowd-vehicles/` | siluet kerumunan, gerobak, perahu, kapal layar, mobil | **selesai**, 5 aset |
 | 4b | `engine/crowd3d.js`, `engine/motion.js` | Kerumunan 3D yang bergerak (warga, massa, pasukan, jamaah), menyetir, mendayung, mendorong | **selesai**, 8 orang, 4 campuran |
-| 5 | `src/assets/vfx/` | api, asap, cuaca, petir, benturan, cahaya, balon kata | belum |
+| 5 | `src/assets/vfx/` | api, asap, cuaca, petir, benturan, cahaya, balon kata | **selesai**, 7 aset |
 
 ## Aturan untuk semua batch
 1. Kode lengkap. Tidak ada placeholder, tidak ada bagian yang disingkat.
@@ -33,6 +33,9 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 3. Render tiap aset sendirian dan di dalam adegan, lihat, perbaiki (contoh: `examples/environment/film.js` dengan t = 100 + nomor katalog, dan `examples/buildings/film.js`).
 4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak empat kali `ok`.
 5. Perbarui tabel aset di `SKILL.md`, status di file ini, dan gambar galeri.
+6. `npm run compare`: film lama harus tetap sama dengan versi bertag terakhir. Kalau ada yang berubah, lihat gambarnya dan jelaskan alasannya. Film contoh baru didaftarkan di `tools/compare-films.mjs`.
+7. `proof.mp4` di-commit **sekali**, setelah filmnya disetujui, paling besar sekitar 12 MB. Setiap versi yang pernah di-commit tersimpan selamanya di riwayat git dan membuat repo makin berat untuk diunduh.
+8. Setelah disetujui dan di-push, beri tag, misalnya `v0.3-effects`. Tag adalah titik aman untuk kembali dan pembanding di langkah 6.
 
 ## Batch 1: `src/assets/environment/` (selesai)
 | File | Aset |
@@ -82,13 +85,17 @@ Pemakaian dengan karakter: `Motion.seat(kursi)`, `Motion.lie(ranjang)`, `Motion.
 
 Alat bersama di `src/core/vehicle.ts`: `rollWheels(aset, meter, belok)`, `rideWaves(aset, detik, { swell, speed })`, `woodenWheel`, `carWheel`, `hullPoint`, `hullWidth`, `plankHull`. Titik nol perahu dan kapal = garis air (`groundContact: 'waterline'`). Kerumunan yang dekat kamera memakai `crowd3d` dari `engine/crowd3d.js`.
 
-## Batch 5: `src/assets/vfx/` (semua dengan `update` yang berulang mulus)
-- `vfxFireLoop`: 3 lapis datar
-- `vfxSmokeDust`: 3 ukuran
-- `vfxWeatherParticles`: `rain`, `snow`, `embers`
-- `vfxLightningBolt`: 2 warna dan kilat
-- `vfxImpactComic`: bintang benturan dan garis kecepatan
-- `vfxLightRays`: `AdditiveBlending`
+## Batch 5: `src/assets/vfx/` (selesai, semua dengan `update` yang berulang mulus)
+| File | Aset |
+|---|---|
+| `vfxFireLoop.ts` | `vfx-fire-loop`: 3 lapis datar, ulang 4 detik; `width`, `height`, `tongues`, `licks`; `sockets.light`, `tip` |
+| `vfxSmokeDust.ts` | `vfx-smoke-dust`: ulang 8 detik; `kind` (`smoke`, `dust`), `size` (`small`, `medium`, `large`), `wind`, `start`, `path` |
+| `vfxWeatherParticles.ts` | `vfx-weather-particles`: ulang 6 detik, ikut kamera; `kind` (`rain`, `snow`, `embers`), `size`, `strength`, `wind`, `splash` |
+| `vfxLightningBolt.ts` | `vfx-lightning-bolt`: 2 warna, `asset.flash` menerangi gambar; `height`, `slant`, `branches`, `pool`, `start`, `every`; `sockets.hit`, `sky` |
+| `vfxImpactComic.ts` | `vfx-impact-comic`: bintang benturan dan garis kecepatan; `word`, `lines` (`ink`, `light`, `none`), `start`, `hold` |
+| `vfxLightRays.ts` | `vfx-light-rays`: `AdditiveBlending`, ulang 8 detik; `kind` (`slant`, `cone`, `halo`), `length`, `width`, `rays`, `strength` |
+| `uiStoryCallout.ts` | `ui-story-callout`: selalu menghadap kamera; `kind` (`speech`, `thought`, `shout`, `arrow`), `text`, `to`, `start`, `hold` |
 
-Sudah ada di Paket Cahaya, jangan dibuat dua kali: percikan api, debu, kilau emas, pijar ledakan (`air.bits` di `engine/moods.js`), berkas sinar matahari, kabut rendah, `World3.fireWall`, `World3.fireball`. Yang masih kurang untuk film: hujan, salju, petir, asap tebal, bintang benturan.
-- `uiStoryCallout`: balon bicara dan balon pikiran, panah lengkung, selalu menghadap kamera
+Alat bersama: `src/core/vfx.ts` (gerakan berulang, `faces`, `Ribbons`) dan `src/core/text.ts` (tulisan di balon). Bagian yang menghadap kamera memakai `userData.faces`, digerakkan oleh `faceCamera`. Slot warna baru: `fireEdge, bolt, boltCore, drops, lightRay, bubble, dust`.
+
+Sudah ada di Paket Cahaya, jangan dibuat dua kali: percikan api, debu, kilau emas, pijar ledakan (`air.bits` di `engine/moods.js`), berkas sinar matahari, kabut rendah, `World3.fireWall`, `World3.fireball`.

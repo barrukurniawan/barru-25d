@@ -12,7 +12,7 @@ vT=instanceColor;
 #endif
 vR=p.xyz; vec4 w=modelMatrix*p; vW=w.xyz; vN=normalize(mat3(modelMatrix)*n); vec4 e=viewMatrix*w; vD=-e.z; gl_Position=projectionMatrix*e; }`;
 const WFS = `precision highp float; precision highp sampler2D; in vec3 vN,vW,vR,vT; in vec2 vU; in float vD; flat in float vC; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
-uniform vec3 key,sun,rim,rimD,tint,fogC,shadeT,lit,alt; uniform vec2 fogR; uniform float shK,mode,id,edge,rough,rimW,thr,glow,hard,kind,ps,noFog,flatInk; uniform sampler2D shT; uniform mat4 shM;
+uniform vec3 key,sun,rim,rimD,tint,fogC,shadeT,lit,alt; uniform vec2 fogR; uniform float shK,mode,id,edge,rough,rimW,thr,glow,hard,kind,ps,noFog,flatInk,one; uniform sampler2D shT; uniform mat4 shM;
 #ifdef CARD
 uniform sampler2D map;
 #endif
@@ -40,7 +40,7 @@ vec4 k=texture(map,vU); if(k.a<.5) discard;
 if(mode>.5){ o0=vec4(mode>1.5?length(vW-heP.xyz)*.01:gl_FragCoord.z,0.,0.,1.); o1=vec4(0.); return; }
 vec3 n=normalize(vN), v=normalize(cameraPosition-vW), c, own=lit; if(!gl_FrontFacing) n=-n; float w=1.;
 #ifdef CARD
-c=k.rgb/k.a*tint; own=c; c*=dim;
+c=k.rgb/k.a; if(flatInk<.5){ c*=tint; own=c; c*=dim; } else own=c;
 #else
 if(flatInk>.5) c=lit; else { float nz=(fbm(vR.xy*rough+vR.zx*rough*.7)-.5)*.34*(1.-hard); vec3 B=lit*vT; float tn=fract(sin(vC*12.9898)*437.585); if(vC>.5) B=min(B*(tn<.26?vec3(.86,.85,.89):tn>.74?vec3(1.09,1.07,1.04):vec3(1.)),1.); B=paint(B,vU*ps+vC*vec2(3.7,1.3)); own=B; bool on=dot(n,key)+nz>thr&&keyK>.5;
  if(on&&dot(n,sun)>.02&&shadow(vW+n*.03,.0045)+(fbm(vW.xz*7.+vW.y*5.)-.5)*.3>.5) on=false; c=on?B*litC:B*shadeT; c=mix(c*dim,B,glow);
@@ -52,7 +52,11 @@ if(flatInk<.5){ c=lamps(c,vW,normalize(vN)); if(glow<.5) c=hero(c,own,vW,n,v,n.y
  // drawn figures get the edge light too: where the drawing ends on the side of the light
  if(heP.w>0.){ vec3 dx=dFdx(vW),dy=dFdy(vW); vec2 ux=dFdx(vU),uy=dFdy(vU); float D=ux.x*uy.y-ux.y*uy.x; vec3 Tu=(dx*uy.y-dy*ux.y)/D,Tv=(dy*ux.x-dx*uy.x)/D,d=heP.xyz-vW; float L=length(d); d/=L; vec3 q=d-n*dot(d,n); float a=length(q); q=normalize(q+vec3(0.,.25,0.)); vec2 o=vec2(dot(q,Tu)/dot(Tu,Tu),dot(q,Tv)/dot(Tv,Tv)); float e=0.; for(int i=1;i<=4;i++) e+=1.-step(.5,texture(map,vU+o*(.012+.011*float(i))).a); if(e>.5&&dot(d,-v)>-.1&&dot(own,vec3(.34))>.14&&L<heP.w*2.) c=mix(c,heE,.94); }
 #endif
- } c=mix(c,fogC,(1.-noFog)*clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(id>99.5?id*128.+vC:id,vD,edge+7.*fwidth(vD),w); }`;
+ } c=mix(c,fogC,(1.-noFog)*clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(id>99.5?id*128.+vC*(1.-one):id,vD,edge+7.*fwidth(vD),w); }`;
+// light that adds itself to the picture: strength = vertex colour; it ends softly where it meets a surface (soft = metres), nothing is drawn over what stands in front
+const LVS = `out float vD,k; out vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; k=color.r; vec4 e=viewMatrix*w; vD=-e.z; gl_Position=projectionMatrix*e; }`;
+const LFS = `precision highp float; precision highp sampler2D; in float vD,k; in vec3 vW; out vec4 o; uniform sampler2D b; uniform vec3 lit; uniform float soft; ${NOISE}
+void main(){ vec2 px=1./vec2(textureSize(b,0)), u=gl_FragCoord.xy/vec2(${W}.,${H}.); float f=0.; for(int i=0;i<4;i++){ vec4 m=texture(b,u+(vec2(float(i%2),float(i/2))-.5)*px); float d=m.x<.5?999.:m.y; f+=soft>0.?smoothstep(0.,soft,d-vD):step(vD,d+.04); } o=vec4(lit*k*f*.25*smoothstep(.15,.8,vD)*(.8+.4*vn(vW.xy*1.3+vW.z)),0.); }`;
 const World3 = {
   live: [], sets: {}, skins: [], nextId: 100,
   // o.theme: 'day' | 'sunset' | 'night' | 'dramaticDark'; o.focus, o.shadowReach: middle and half size in metres of the area with cast shadows; o.light: 'side' (default) or 'back'
@@ -70,7 +74,7 @@ const World3 = {
     if (this.stars) this.scene.remove(this.stars); const st = look.sky.stars && Pack3.createSky(look).getObjectByName('skyStars'); this.stars = st || null; if (st) { this.dress(st); this.scene.add(st); }
     for (const s of this.skins) this.recolour(s); return this;
   },
-  recolour(s) { const L = this.look, pick = (slot, own) => { const c = new THREE.Color(own || L.palette[slot]); return own ? c.multiply(new THREE.Color(L.ownColorTint)) : c; }; if (s.fixed) s.u.lit.value.set(s.fixed); else { s.u.lit.value.copy(pick(s.slot, s.own)); s.u.alt.value.copy(s.alt ? pick(s.alt) : s.u.lit.value.clone().multiplyScalar(1.12)); } s.u.glow.value = s.slot === 'windowGlow' ? L.glow : /^fire/.test(s.slot) ? 1 : 0; },
+  recolour(s) { const L = this.look, pick = (slot, own) => { const c = new THREE.Color(own || L.palette[slot]); return own ? c.multiply(new THREE.Color(L.ownColorTint)) : c; }; if (s.fixed) s.u.lit.value.set(s.fixed); else { s.u.lit.value.copy(pick(s.slot, s.own)); if (s.u.alt) s.u.alt.value.copy(s.alt ? pick(s.alt) : s.u.lit.value.clone().multiplyScalar(1.12)); } if (s.slot === 'boltCore' && !s.light) s.u.lit.value.multiplyScalar(1.6); if (s.light) return; s.u.glow.value = s.slot === 'windowGlow' ? L.glow : /^fire/.test(s.slot) ? 1 : 0; },
   // up to four warm lights (fire, lantern, open door): lamp(0, [x, y, z], radius in metres, colour); radius 0 = off. Call it in drawFrame; a small sine on the radius makes a fire flicker
   lamp(i, pos, radius, color = '#FFB255') { const c = new THREE.Color(color); Ink3.G.lampP.value[i].set(...(pos || [0, 0, 0]), radius || 0); Ink3.G.lampC.value[i].set(c.r, c.g, c.b); return this; },
   // lamp that sits on a socket of an asset and flickers: World3.lampAt(0, candle.sockets.light, 2.4, t). Call it in `pre` of frame after everything is posed
@@ -79,20 +83,25 @@ const World3 = {
   dress(root, zone = 'stage') {
     const U = v => ({ value: v }), groups = new Map(), far = { sky: .05, 'far-bg': .07, 'mid-bg': .2 }[zone] || 1, id = k => { if (!groups.has(k)) { groups.set(k, this.nextId); if (++this.nextId > 2000) this.nextId = 100; } return groups.get(k); }, done = new Map(), drop = [];
     root.traverse(m => {
-      if (!m.isMesh || m.material.isShaderMaterial) return; const M = m.material, D = m.userData; if (D.isInk && M.side === THREE.BackSide) return drop.push(m); if (M.isMeshBasicMaterial && M.transparent && !M.map) return drop.push(m);
-      const card = M.isMeshBasicMaterial && M.map, flat = M.isMeshBasicMaterial && !M.map, k = m.geometry.uuid + M.uuid; if (!card && D.castShadow !== false && m.castShadow || card) m.layers.enable(1); if (done.has(k)) { m.material = done.get(k); return; }
-      const u = { lit: U(new THREE.Color()), alt: U(new THREE.Color()), id: U(card ? 23 : flat ? 22 : D.inkGroup === 'none' ? 21 : id(D.inkGroup || m.uuid)), edge: U(D.edge ?? (zone === 'stage' || zone === 'foreground' ? .06 : 1.2)), rough: U((D.rough ?? 3) * (D.edge ? 1 : far)), rimW: U(D.rimW ?? .8), thr: U(D.thr ?? .1), glow: U(0), hard: U(D.hardEdges ? 1 : 0), kind: U(Math.max(0, PAINTS.indexOf(D.paint))), ps: U((D.paintScale ?? 1) * (D.edge ? 1 : far)), noFog: U(M.fog === false ? 1 : 0), flatInk: U(flat ? 1 : 0) };
+      if (!m.isMesh || m.material.isShaderMaterial) return; const M = m.material, D = m.userData; if (D.isLight) return this.dressLight(m, M, D); if (D.isInk && M.side === THREE.BackSide) return drop.push(m); if (M.isMeshBasicMaterial && M.transparent && !M.map) return drop.push(m);
+      const card = M.isMeshBasicMaterial && M.map, flat = M.isMeshBasicMaterial && !M.map, self = /^(bolt|boltCore|bubble|drops)$/.test(D.colorSlot), k = m.geometry.uuid + M.uuid; if (!card && D.castShadow !== false && m.castShadow || card) m.layers.enable(1); if (done.has(k)) { m.material = done.get(k); return; }
+      const u = { lit: U(new THREE.Color()), alt: U(new THREE.Color()), id: U(card ? 23 : flat ? 22 : D.inkGroup === 'none' ? 21 : id(D.inkGroup || m.uuid)), edge: U(D.edge ?? (zone === 'stage' || zone === 'foreground' ? .06 : 1.2)), rough: U((D.rough ?? 3) * (D.edge ? 1 : far)), rimW: U(D.rimW ?? .8), thr: U(D.thr ?? .1), glow: U(0), hard: U(D.hardEdges ? 1 : 0), kind: U(Math.max(0, PAINTS.indexOf(D.paint))), ps: U((D.paintScale ?? 1) * (D.edge ? 1 : far)), noFog: U(M.fog === false ? 1 : 0), one: U(D.oneBody ? 1 : 0), flatInk: U(flat || self || card && D.unlit ? 1 : 0) };
       if (card) { u.map = U(M.map); u.kind.value = 0; } for (const g in Ink3.G) u[g] = Ink3.G[g];
-      const n = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: WVS, fragmentShader: WFS, side: card ? THREE.DoubleSide : M.side, defines: card ? { CARD: 1 } : {}, uniforms: u }); n.polygonOffset = M.polygonOffset; n.polygonOffsetFactor = M.polygonOffsetFactor; n.polygonOffsetUnits = M.polygonOffsetUnits; m.material = n; done.set(k, n);
+      const n = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: WVS, fragmentShader: WFS, side: card ? THREE.DoubleSide : M.side, defines: card ? { CARD: 1 } : {}, uniforms: u }); n.depthTest = M.depthTest; n.polygonOffset = M.polygonOffset; n.polygonOffsetFactor = M.polygonOffsetFactor; n.polygonOffsetUnits = M.polygonOffsetUnits; m.material = n; done.set(k, n);
       const skin = { u, slot: D.colorSlot, own: M.userData.ownColor, alt: D.paintAlt, fixed: flat ? '#' + M.color.getHexString(THREE.LinearSRGBColorSpace) : card ? '#ffffff' : null }; this.skins.push(skin); this.recolour(skin);
     });
     for (const m of drop) m.parent.remove(m); return root;
+  },
+  dressLight(m, M, D) {
+    const U = v => ({ value: v }), u = { b: U(Ink3.rt.textures[1]), lit: U(new THREE.Color()), soft: U(D.soft ?? .3) }; Ink3.lights = true; m.layers.set(2);
+    m.material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: LVS, fragmentShader: LFS, uniforms: u, vertexColors: true, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true });
+    const skin = { u, slot: D.colorSlot, own: M.userData.ownColor, light: true }; this.skins.push(skin); this.recolour(skin);
   },
   // asset = result of a factory or of Pack3.tileAlongX, a 3D character (man3d, bear3d, any Rig), or a THREE.Object3D (a bodyCard).
   // Without z it goes to the usual place of its zone. o: x y z ry s zone set
   add(asset, o = {}) {
     let h; const rig = asset instanceof Rig; if (rig) { h = asset.root; asset.place = o.set || null; }
-    else { const g = asset.group || asset, zone = o.zone || g.userData.zDepthZone; h = new THREE.Group(); h.add(g); this.dress(g, zone); this.root.add(h); if (zone && o.z === undefined) o = { ...o, z: Pack3.DEPTH_ZONES[zone].at }; if (asset.update) this.live.push({ asset, h }); }
+    else { const g = asset.group || asset, zone = o.zone || g.userData.zDepthZone; h = new THREE.Group(); h.add(g); this.dress(g, zone); this.root.add(h); if (zone && o.z === undefined) o = { ...o, z: Pack3.DEPTH_ZONES[zone].at }; if (asset.update) { let flat = false; g.traverse(m => { if (m.userData.faces) flat = true; }); this.live.push({ asset, h, flat }); } }
     h.position.set(o.x || 0, o.y || 0, o.z || 0); h.rotation.set(0, o.ry || 0, 0); h.scale.setScalar(o.s || 1); if (o.set) (this.sets[o.set] ||= []).push(rig ? { set visible(v) { asset.on = v; } } : h); return h;
   },
   // endless ground from the lens to the horizon, a little lower than the strips, so that no empty band shows behind them. slot = 'grass', 'soil', 'snow', 'mortar', 'waterBase' ...
@@ -103,12 +112,17 @@ const World3 = {
   // o.samples 8-14 in fast moves; o.pre(t, c) poses and moves things for this sub-frame; o.bg, o.fg, o.lw = defaults for the shot
   frame(t, cam, o = {}) {
     const n = o.samples || 1; for (let k = 0; k < n; k++) {
-      const tt = t + (n > 1 ? ((k + .5) / n - .5) * (o.shutter ?? .5) / FPS : 0), c = cam(tt); if (o.pre) o.pre(tt, c); for (const { asset, h } of this.live) if (h.visible) asset.update(1 / FPS, tt); Ink3.G.time.value = tt; if (Ink3.fx) Ink3.fx.tick(tt);
-      Ink3.one({ up: [Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0], focus: Math.hypot(...c.pos.map((v, i) => v - c.at[i])), bg: o.bg ?? 6, fg: o.fg ?? 16, lw: o.lw ?? 2, fov: Pack3.COMIC_FOV.default, look: this.area.look, lookR: this.area.reach, lookD: 60, key: this.key, sun: this.sun, sunV: this.disc, glow: this.glow, ...c });
+      const tt = t + (n > 1 ? ((k + .5) / n - .5) * (o.shutter ?? .5) / FPS : 0), c = cam(tt); if (o.pre) o.pre(tt, c); const shot = { up: [Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0], focus: Math.hypot(...c.pos.map((v, i) => v - c.at[i])), bg: o.bg ?? 6, fg: o.fg ?? 16, lw: o.lw ?? 2, fov: Pack3.COMIC_FOV.default, look: this.area.look, lookR: this.area.reach, lookD: 60, key: this.key, sun: this.sun, sunV: this.disc, glow: this.glow, ...c }, C = Ink3.aim(shot); let flash = 0;
+      for (const { asset, h, flat } of this.live) if (h.visible) { if (asset.center) this.surround(asset, h, C); asset.update(1 / FPS, tt); if (flat) Pack3.faceCamera(h, C, shot.focus); if (asset.flash > flash) flash = asset.flash; } Ink3.G.time.value = tt; if (Ink3.fx) Ink3.fx.tick(tt);
+      this.lightning(flash, () => Ink3.one(shot));
       Stage.a.globalAlpha = 1 / (k + 1); Stage.a.drawImage(Stage.gl.domElement, 0, 0, W, H);
     }
     Stage.a.globalAlpha = 1; Stage.finish(t);
   },
+  // rain, snow, embers: the filled box stays in front of the lens, and no drop comes closer than the asset allows
+  surround(asset, h, C) { h.updateWorldMatrix(true, false); const p = h.worldToLocal(C.position.clone()), d = C.getWorldDirection(new V3()).transformDirection(h.matrixWorld.clone().invert()), l = Math.hypot(d.x, d.z) || 1, r = Math.max(0, asset.meta.boundingSize.depth / 2 - 1.5); asset.eye = [p.x, p.y, p.z]; asset.center = [p.x + d.x / l * r, p.z + d.z / l * r]; },
+  // asset.flash 0-1 = a lightning strikes: for this one picture the dark side of everything gets bright and cold
+  lightning(k, draw) { const u = Ink3.p2.u, dim = Ink3.G.dim.value, was = dim.clone(); u.flashK.value = k; if (k > 0) { const c = new THREE.Color(this.look.palette.bolt); u.flashC.value.set(c.r, c.g, c.b).lerp(new V3(1, 1, 1), .45); if (Ink3.fx) dim.lerp(new V3(1, 1.05, 1.2), k * .6); } draw(); u.flashK.value = 0; dim.copy(was); },
 };
 // flat dark ellipse under a drawn figure, for shots without sun shadows (World3 draws real ones and leaves this out)
 function contactShadow(rx, rz = rx * .32, color = '#2A2147', op = .42) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale(rx, 1, rz), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); m.position.y = .012; return m; }

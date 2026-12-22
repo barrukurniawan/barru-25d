@@ -24,6 +24,15 @@ export type ColorSlot =
   | 'glass'
   | 'fire'
   | 'fireCore'
+  // effects, they always shine by themselves: fireEdge = red border of a fire, bolt = coloured border of a lightning, drops = rain and snow in the air,
+  // lightRay = light in the air, bubble = paper of a speech balloon; dust = whirled up earth, lit like everything else
+  | 'fireEdge'
+  | 'bolt'
+  | 'boltCore'
+  | 'drops'
+  | 'lightRay'
+  | 'bubble'
+  | 'dust'
   | 'wood'
   | 'woodAlt'
   | 'roof'
@@ -92,6 +101,8 @@ export interface AssetMeta {
   isTileable: boolean;
   /** metres along X after which the asset repeats without a seam; only when isTileable */
   tileWidth?: number;
+  /** effects: seconds after which the picture repeats exactly */
+  loop?: number;
   colorSlots: ColorSlot[];
   rigParts: string[];
   use: string;
@@ -110,6 +121,13 @@ export interface AssetInstance<Rig extends AssetRig = AssetRig> {
    * `delta` is part of the contract for assets that need it in a live loop.
    */
   update?: (delta: number, elapsed: number) => void;
+  /** effects: second of the film at which it happens once; null = it repeats for ever. May be changed at any time */
+  start?: number | null;
+  /** effects: how strongly it lights up the whole picture right now, 0 to 1 (lightning). Written by update() */
+  flash?: number;
+  /** effects that fill the air: middle [x, z] of the filled place and place of the lens, in metres from the origin of the asset. engine/world3d.js sets both, so that the rain is always round the camera */
+  center?: [number, number];
+  eye?: [number, number, number];
   meta: AssetMeta;
 }
 
