@@ -16,7 +16,7 @@ const PEOPLE = {
     face: { iris: ['#3A2822', '#221714'], hair: ['#6A5650', '#43342F'], age: .5, burn: .32, dirt: 0, stubble: 0, cut: false, browW: .78, rimW: .9, rough: 15, frown: .45, nose: .6, noseW: 1.26, eye: 1.0, squint: -.03, low: .14, noseY: .004, earIn: .005, cheek: 1.05, chin: 1.1, jaw: 1.08, ear: 1.18, earY: .008, lidShade: .22, hatch: false, philtrum: .5, brow: [[.0165, 1.785, .12], [.032, 1.7915, .12], [.053, 1.792, .11], [.075, 1.7805, .08]], blobs: [[[.05, 1.688, .048], [.028, .036, .034]], [[0, 1.63, .035], [.05, .026, .044]], [[0, 1.69, .082], [.032, .024, .019]]], shade: [[0, 1.6632, .15, .004, .5]] },
     lips: { w: .0285, up: .003, lo: .0042, smile: .0052, color: ['#CC7C6E', '#96554E'] } },
 };
-const { gent3d, mouth3d, clothM, headWarp } = (() => {
+const { gent3d, mouth3d, clothM, headWarp, Cloth } = (() => {
 // ---------- tools ----------
 // signed distance of a polygon in the front view
 const poly2 = p => (x, y) => { let d = 9, s = 1; for (let i = 0, j = p.length - 1; i < p.length; j = i, i++) { const ex = p[j][0] - p[i][0], ey = p[j][1] - p[i][1], wx = x - p[i][0], wy = y - p[i][1], h = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey))); d = Math.min(d, (wx - ex * h) ** 2 + (wy - ey * h) ** 2); const a = y >= p[i][1], b = y < p[j][1], c = ex * wy > ey * wx; if (a && b && c || !a && !b && !c) s = -s; } return s * Math.sqrt(d); };
@@ -35,6 +35,8 @@ function clothM(f, p, h, th, step = .009) {
 }
 // smooth line through [y, value] keys
 const keyed = K => y => { if (y <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (y <= K[i][0]) return lerp(K[i - 1][1], K[i][1], smooth((y - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
+// body from ovals: K = [[height, half width, half depth, shift forward], ...]. f.size(y) gives the numbers at one height
+const oval = (K, cz = 0) => { const a = keyed(K.map(k => [k[0], k[1]])), b = keyed(K.map(k => [k[0], k[2]])), c = keyed(K.map(k => [k[0], k[3] || 0])); const f = (x, y, z) => { const p = a(y), q = b(y), u = x / p, v = (z - cz - c(y)) / q, l = Math.sqrt(u * u + v * v); return l < .2 ? -Math.min(p, q) * .8 : (l - 1) * l / Math.sqrt(u * u / (p * p) + v * v / (q * q)); }; f.size = y => [a(y), b(y), cz + c(y)]; return f; };
 // head shape: standard head -> this person's head. All parts of the head go through it, so hair, brows and drawn lines stay in place
 function headWarp({ scale = 1, long = 1, fore = 1, drop = 0, wide = [[1.6, 1]] }) {
   const w = keyed(wide), st = (d, k) => d + (k - 1) * d * d / (d + .02);
@@ -66,9 +68,8 @@ function mouth3d(R, o = {}) {
 }
 // ---------- suit: shirt, tie, jacket with lapels, trousers, shoes ----------
 function suit3d(R, G, o) {
-  const g = o.girth || 1, belly = o.belly || 0, gz = 1 + (g - 1) * 1.25, C = o.suit, ink = ['#0E0F16', '#0E0F16'], arms = ['upL', 'loL', 'upR', 'loR'], B = { bones: ['hips', 'spine', 'chest', 'neck', ...arms, 'legL', 'legR'], sharp: 6 }, T = B;
+  const g = o.girth || 1, belly = o.belly || 0, gz = 1 + (g - 1) * 1.25, C = o.suit, ink = ['#0E0F16', '#0E0F16'], arms = ['clavL', 'upL', 'loL', 'clavR', 'upR', 'loR'], B = { bones: ['hips', 'spine', 'chest', 'neck', ...arms, 'legL', 'legR'], sharp: 6 }, T = B;
   // body under the clothes
-  const oval = (K, cz = 0) => { const a = keyed(K.map(k => [k[0], k[1]])), b = keyed(K.map(k => [k[0], k[2]])), c = keyed(K.map(k => [k[0], k[3] || 0])); const f = (x, y, z) => { const p = a(y), q = b(y), u = x / p, v = (z - cz - c(y)) / q, l = Math.sqrt(u * u + v * v); return l < .2 ? -Math.min(p, q) * .8 : (l - 1) * l / Math.sqrt(u * u / (p * p) + v * v / (q * q)); }; f.size = y => [a(y), b(y), cz + c(y)]; return f; };
   const b = belly, gn = 1 + (g - 1) * .6, trunk = oval([[.84, (.176 + .1 * b) * g, .128 * gz + .15 * b, b * .2], [.97, (.17 + .3 * b) * g, .124 * gz + .4 * b, b * .5], [1.09, (.156 + .5 * b) * g, .116 * gz + .55 * b, .004 + b * .62], [1.2, (.164 + .4 * b) * g, .12 * gz + .42 * b, .004 + b * .5], [1.36, .182 * g, .124 * gz + .08 * b, .004 + b * .1], [1.46, .17 * g, .108 * gz, -.004], [1.56, .1, .078, -.01]]);
   // keeps the wrists outside the jacket, also in front of a big belly (used by Motion): the point moves out along the line from the middle of the body
   R.clear = ([x, y, z, w = 0]) => { const [p, q, c] = trunk.size(y), P = p + .062, Q = q + .066, l = Math.max(.25, Math.hypot(x / P, (z - c) / Q)), k = 1 + (1 / Math.min(1, l) - 1) * smooth((1.5 - y) / .1) * smooth((y - .78) / .08) * (1 - w); return [x * k, y, c + (z - c) * k, w]; };
@@ -119,19 +120,22 @@ function suitInk(o) {
   L(B, [[0, 1.55], [0, 1.3], [0, 1.0], [.004, .83]], 6); both(B, [[.185 * G, 1.54], [.172 * G, 1.45], [.164 * G, 1.37]], 7); both(B, [[.1, 1.44], [.12, 1.38], [.15, 1.35]], 5); both(B, [[.05, 1.13], [.09, 1.12], [.13, 1.135]], 5); return c;
 }
 // ---------- the person ----------
-function gent3d(o = 'pria-jas-muda') {
-  if (typeof o === 'string') { if (!PEOPLE[o]) throw Error(`gent3d: "${o}" is not in PEOPLE (${Object.keys(PEOPLE).join(', ')})`); o = PEOPLE[o]; }
-  const { def, G } = manBones(o.hand || 1); for (const [n, s] of [['L', 1], ['R', -1]]) def['brow' + n] = ['head', [.044 * s, 1.788, .1], [.044 * s, 1.788, .12], 0];
-  const R = new Rig(def), W = R.warp = headWarp(o.warp || {}), part = Rig.prototype.part; suit3d(R, G, o);
-  for (const n of ['L', 'R']) hand3d(R, n, G[n], o.skin, { fat: .96 + ((o.girth || 1) - 1) * .5, ...o.handLook });
-  // everything built from here to the end of the block belongs to the head and is pushed through the head shape
-  R.part = (M, ...a) => part.call(R, warpM(M, W), ...a);
-  face3d(R, { skin: o.skin, ...o.face, mouth: 'none' }); mouth3d(R, o.lips); hair3d(R, o.hairStyle, o.hair); if (o.beardStyle) beard3d(R, o.beardStyle, o.beard); delete R.part;
-  for (const n of ['lids', 'eyeL', 'eyeR', 'browL', 'browR']) { const d = def[n], a = W(d[1]), h = def.head[1]; d[1] = a; R.b[n].position.set(a[0] - h[0], a[1] - h[1], a[2] - h[2]); R.b[n].home.copy(R.b[n].position); }
+// everything that fn builds belongs to the head and is pushed through the head shape R.warp; eyes, lids and brows move along
+function onHead(R, fn) { const W = R.warp, def = R.def, part = Rig.prototype.part; R.part = (M, ...a) => part.call(R, warpM(M, W), ...a); fn(); delete R.part; for (const n of ['lids', 'eyeL', 'eyeR', 'browL', 'browR']) if (def[n]) { const d = def[n], a = W(d[1]), h = def.head[1]; d[1] = a; R.b[n].position.set(a[0] - h[0], a[1] - h[1], a[2] - h[2]); R.b[n].home.copy(R.b[n].position); } }
+// face, mouth, hair, beard, cap and moving brows on a rig that has head bones, browL, browR and R.warp
+function head3d(R, o) {
+  onHead(R, () => { face3d(R, { skin: o.skin, ...o.face, mouth: 'none' }); mouth3d(R, o.lips); hair3d(R, o.hairStyle, o.hair); if (o.beardStyle) beard3d(R, o.beardStyle, o.beard); });
   if (o.cap === 'peci') peci3d(R, o);
   // brows: up (+) or down (-), tilt + = angry, - = worried
   for (const [n, s, k] of [['L', 1, 0], ['R', -1, 1]]) { const e = (o.browRest || [0, 0])[k]; R.b['brow' + n].home.y += e * .007; }
   R.brows = (up = 0, tilt = 0) => { for (const [n, s] of [['L', 1], ['R', -1]]) { R.turn('brow' + n, 0, 0, tilt * .35 * s); R.b['brow' + n].position.copy(R.b['brow' + n].home).add(new V3(0, up * .007 - Math.abs(tilt) * .0015, 0)); } return R; };
+}
+function gent3d(o = 'pria-jas-muda') {
+  if (typeof o === 'string') { if (!PEOPLE[o]) throw Error(`gent3d: "${o}" is not in PEOPLE (${Object.keys(PEOPLE).join(', ')})`); o = PEOPLE[o]; }
+  const { def, G } = manBones(o.hand || 1); for (const [n, s] of [['L', 1], ['R', -1]]) def['brow' + n] = ['head', [.044 * s, 1.788, .1], [.044 * s, 1.788, .12], 0];
+  const R = new Rig(def); R.warp = headWarp(o.warp || {}); R.headSize = (o.warp || {}).scale || 1; suit3d(R, G, o);
+  for (const n of ['L', 'R']) hand3d(R, n, G[n], o.skin, { fat: .96 + ((o.girth || 1) - 1) * .5, ...o.handLook });
+  head3d(R, o);
   manHands(R, G); R.blink(0); return R;
 }
 // black velvet cap: straight sides, flat top with a fold, a little lower at the back
@@ -141,5 +145,7 @@ function peci3d(R, o) {
   R.part(nets(f, lo, hi, .005), 19, col, { ...R1, edge: .02, rough: 16, rimW: .84 });
   const ring = Array.from({ length: 41 }, (_, i) => { const a = i / 40 * TAU, p = [Math.sin(a) * rx, 0, cz + Math.cos(a) * rz]; p[1] = y0 - .012 * (cz - p[2]) / rz + .008; return onto(f, p, .0006); }); R.part(lockM(ring, ring.map(q => nrm([q[0], 0, q[2] - cz])), () => .0009), 19.2, ['#4E4B58', '#2A2831'], { ...R1, edge: 1, rimW: 2, shadow: false });
 }
-return { gent3d, mouth3d, clothM, headWarp };
+// tools for other builders of dressed people (toons3d.js)
+const Cloth = { poly2, flip2, frontOf, clothM, keyed, oval, warpM, onHead, head: head3d, peci: peci3d };
+return { gent3d, mouth3d, clothM, headWarp, Cloth };
 })();

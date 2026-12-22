@@ -1,6 +1,6 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, furniture, story props) for day, sunset, night and storm, 8 cinematic light moods, and real-3D characters (man, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn 3D set, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator, no paid API. Comes with headless body templates (20+ human bodies, grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video, a 3D world pack (nature, houses, castle, city, rooms, furniture, story props) for day, sunset, night and storm, 8 cinematic light moods, and real-3D characters (men, women, child, grizzly) with 130 ready movements in the same ink engine, so the camera can go round them. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
@@ -179,6 +179,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
 - `examples/grizzly-attack-3d/` (proof.mp4) - the same attack with real 3D characters: one unbroken camera, orbit in slow motion, over the head, top view, dive to the face
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
+- `examples/toons-3d/` (proof.mp4) - six unique people (`toon3d`): giant blacksmith, tall farmer, ball-shaped cook, big-headed boy, lady in a bell dress, mother with head scarf
 - `examples/gents-3d/` (proof.mp4) - three men in suits (`gent3d`): greeting, talking lips, walk, belly laugh
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
 - `examples/light/` (proof.mp4) - the eight light moods, each scene first in plain light, then with the mood
@@ -236,6 +237,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/parts3d.js` | ready-made `face3d`, `hair3d` (8 styles), `beard3d` (4 styles), `hand3d`: a new person by options only |
 | `engine/cast3d.js` | `man3d`, `manWalk`, `hat3d`, `bear3d`, `farBear3d` |
 | `engine/people3d.js` | `gent3d(id)`: men in suits with their own head shape, moving mouth and brows (`talk`, `mouth`, `brows`); ids in `registry.json` under `people` |
+| `engine/toons3d.js` | `toon3d(id)`: unique people, each with an own body plan and clothes, same movements and same face controls as `gent3d`; ids in `registry.json` under `people` |
 | `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`: 130 movements by name, see `references/motions.md` |
 | `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
 | `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |

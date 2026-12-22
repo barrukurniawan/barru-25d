@@ -19,7 +19,7 @@ function drawFrame(t) { World3.frame(t, cam, { samples: 3, pre: tt => { run.pose
 | Call | Does |
 |---|---|
 | `Motion.play(rig, id, t, at)` | one movement, `t` = seconds since its start, `at` = `{ x, z, ry, y }` of the start; looping movements walk on by themselves (`move`) |
-| `Motion.track(rig, list, at)` | chain; per part `to: [x, z]`, `for: seconds`, `face: angle`, `rate`, `mix` (blend, default 0.3 s), `over`, `mirror`; `.pose(t)` in `pre`, `.place(t)` = `{ x, z, ry, id }` for a camera that follows |
+| `Motion.track(rig, list, at)` | chain; per part `to: [x, z]`, `for: seconds`, `face: angle`, `rate`, `mix` (blend, default 0.42 s), `over`, `mirror`; `.pose(t)` in `pre`, `.place(t)` = `{ x, z, ry, id }` for a camera that follows |
 | `over: id`, `overAt: seconds`, `overOpt` | arms, chest and head from a second movement: `walk` + `carry`, `sit-chair` + `drink`, `sit-floor` + `pray-hands` |
 | `rate`, `mirror`, `k`, `breath: 0` | speed, left and right swapped, size of the steps, no breathing |
 | `at.y` | height of the ground, number or `(x, z) => height` (bridge: `(x) => Pack3.bridgeDeckHeight(x)`) |
@@ -29,6 +29,8 @@ function drawFrame(t) { World3.frame(t, cam, { samples: 3, pre: tt => { run.pose
 | `Motion.pose(kind, id, t, o)` + `Motion.solve(rig, pose, at)` | numbers first, change what you like, then bones: `const P = Motion.pose('man', 'idle', t); P.head = [.2, .4, 0]; Motion.solve(man, P, { x: 1 })` |
 | `Motion.list('man')` | all ids with title, length, speed; the same list is `motions3d` in `registry.json` |
 
+Two movements one after the other belong in one `Motion.track`: it blends them. Two `Motion.play` calls in a row jump, because `idle` stands with the weight on one leg.
+
 Feet stay where they step when the way matches the speed: use `to:` or the speed of the table, never slide a looping walk by hand. `bear3d({ coat: 'brown' })` is the plain brown bear for day scenes; without it he has the moonlit silver back of the night attack.
 
 ## A new movement
@@ -37,10 +39,17 @@ One entry in `engine/motions-man.js` or `engine/motions-bear.js`, numbers only (
 M('knock', 'umum', 'mengetuk pintu', { loop: true, len: .5, make: t => ({ hR: [-.12, 1.45, .4 + .06 * S(t * TAU * 2)], eR: [-.6, -1, 0], grip: [.25, 1] }) });        // looping: a function of t
 M('salute', 'umum', 'hormat', { keys: [[0, null], [.3, { hR: [-.27, 1.65, .1], eR: [-1, 0, .1], dR: [.75, .5, .15, .2, -.6, .7], grip: [.25, .02] }], [1.1, { hR: [-.27, 1.65, .1] }], [1.4, null]] });   // key poses: null = back to standing
 ```
+An arm by its joints instead of by the hand, in degrees (this is how `wave` is made):
+```js
+const a = Motion.arm('R', { up: 115, fwd: 20, bend: 80 + 18 * S(w), roll: 82 });   // up = upper arm away from the body, fwd = turned forward, bend = elbow, roll 0 = forearm forward, 90 = forearm up
+return { hR: a.h, eR: a.e, dR: [...a.u, 0, 0, 1, 1], grip: [.36, .13], thumb: [0, .06] };        // a.u = direction of the forearm
+```
+`Motion.stand(pose, yaw)` turns the whole stance and keeps the feet under the body. The collar bones rise by themselves when an arm goes up; `shoulder: [left, right]` adds more. `grip` = curl of the four fingers per joint (.36 relaxed, 1.1 fist), `thumb` + = open.
+
 Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs within reach), look at it with `node engine/render.mjs examples/motions/catalog stills 0,1,2,3,4`, and rebuild tables and registry with `npm run motions`.
 
 ## Limits
-- The mouth and the brows of the man do not move, only eyes and lids: laughing and crying are told by body and hands. Show such shots from half distance, or cover the mouth.
+- The mouth and the brows of `man3d` do not move, only eyes and lids: laughing and crying are told by body and hands. Show such shots from half distance, or cover the mouth. `gent3d` and `toon3d` have moving mouth and brows.
 - `man3d` options may change colours, hair and face; a much bigger or smaller body needs a look at hands that touch something (`phone`, `drink`, `cry`).
 - Objects are not part of a movement: the column "notes" says what is needed and where it must stand.
 - Drawn body cards (`bodyCard`) keep their own three: `idle`, `walkFront` / `walkSide`, `runSide`.
@@ -50,7 +59,7 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | id | Indonesian | seconds | speed m/s | notes |
 |---|---|---|---|---|
 | `idle` | berdiri santai | 4 loop |  | default while others act |
-| `walk` | jalan | 1.06 loop | 1.25 |  |
+| `walk` | jalan | 0.94 loop | 1.25 |  |
 | `walk-slow` | jalan pelan | 1.36 loop | 0.75 |  |
 | `walk-fast` | jalan cepat | 0.85 loop | 1.9 |  |
 | `walk-back` | jalan mundur | 1.19 loop | -0.8 |  |

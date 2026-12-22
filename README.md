@@ -197,7 +197,8 @@ Ukuran memakai meter. `x` = kiri dan kanan, `y` = tinggi, `z` = maju dan mundur;
 | Ganti gerakan | nama di `Motion.track`, misalnya `['run', { to: [1, .6] }]` atau `['dance-groove']` |
 | Ganti penampilan pria | `man3d({ clean: true, hairStyle: 'bun', beardStyle: 'full' })` |
 | Pakai pria berjas | `gent3d('pria-jas-muda')`, `gent3d('pria-jas-kurus')`, atau `gent3d('pria-jas-peci')` |
-| Buat dia bicara | `man.talk(t)`, atau satu bentuk mulut: `man.mouth('smile')` |
+| Pakai karakter unik | `toon3d('pandai-besi')`, `'petani-jangkung'`, `'koki-bulat'`, `'bocah'`, `'nona-gaun'`, atau `'ibu-kerudung'` |
+| Buat dia bicara | `man.talk(t)`, atau satu bentuk mulut: `man.mouth('smile')` (pria berjas dan karakter unik) |
 | Kamera mendekat | perkecil angka ketiga di `pos` |
 | Kamera mengikuti karakter | samakan angka pertama `pos` dan `at` dengan `x` karakter pada detik itu |
 | Pindah tempat | beri `set: 'desa'` dan `set: 'hutan'`, lalu `World3.show('hutan')` di `drawFrame` |
@@ -318,7 +319,8 @@ Contoh lengkap di dalam ruangan ada di [`examples/interior/film.js`](examples/in
 | Render terlalu berat | pakai `video 1` |
 
 ## 8. Batas kemampuan
-- Karakter 3D: satu pria telanjang dada, tiga pria berjas, dan satu beruang. Perempuan, anak, dan baju selain jas belum ada dalam 3D; gambar 2D punya lebih banyak tubuh.
+- Karakter 3D: satu pria telanjang dada, tiga pria berjas, enam karakter unik (dua di antaranya perempuan, satu anak), dan satu beruang. Gambar 2D punya lebih banyak tubuh.
+- Semua 109 gerakan pria jalan di karakter unik, tetapi badan yang sangat pendek atau sangat bulat perlu dicek dulu dengan `stills`, terutama saat memegang benda atau duduk di lantai.
 - Mulut dan alis hanya bergerak pada pria berjas. Gerak bibirnya mengikuti waktu, belum mengikuti kata di suara.
 - Cahaya hanya punya satu sumber utama per adegan, ditambah 4 lampu kecil tanpa bayangan.
 - Kain dan rambut kaku. Tulisan di surat dan buku hanya coretan.
@@ -331,6 +333,7 @@ Rencana aset berikutnya ada di [`BATCH_PLAN.md`](BATCH_PLAN.md): batch 3 dari 5 
 
 | Video | Isi | Lama |
 |---|---|---|
+| [toons-3d](examples/toons-3d/proof.mp4) | enam karakter unik: pandai besi, petani, koki, bocah, nona, ibu berkerudung | 21 dtk |
 | [gents-3d](examples/gents-3d/proof.mp4) | tiga pria berjas: menyapa, bicara, berjalan, tertawa | 16 dtk |
 | [light](examples/light/proof.mp4) | delapan cahaya, adegan yang sama sebelum dan sesudah | 15,2 dtk |
 | [interior](examples/interior/proof.mp4) | lima ruangan: surat, peta, singgasana, peti harta, ranjang | 13,5 dtk |

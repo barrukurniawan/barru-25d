@@ -15,8 +15,8 @@ const SHOT = [
   { set: 'field', mood: 'sunset-back', cam: [[0, { pos: [-1.6, 1.2, 6.4], at: [0, 1.1, 0], fov: 33 }], [3.2, { pos: [.8, 1.4, 6.0], at: [.04, 1.18, 0], fov: 33 }]] },
   { set: 'room', mood: 'window-rays', cam: [[0, { pos: [1.25, 1.66, 1.75], at: [0, 1.56, 0], fov: 30 }], [3.4, { pos: [-.35, 1.68, 1.75], at: [0, 1.6, 0], fov: 27 }]] },
   { set: 'wood', mood: 'forest-rays', cam: [[0, { pos: [1.0, 1.5, 4.6], at: [0, 1.25, -.4], fov: 31 }], [3.2, { pos: [.42, 1.66, 4.25], at: [0, 1.6, 2.15], fov: 28 }]] },
-  { set: 'field', mood: 'sunset-back', cam: [[0, { pos: [2.9, 1.3, .9], at: [0, 1.2, 0], fov: 36 }], [1.7, { pos: [1.7, 1.45, 2.0], at: [0, 1.4, 0], fov: 32 }], [3.4, { pos: [.35, 1.68, 1.95], at: [0, 1.6, 0], fov: 27 }]] },
-  { set: 'field', mood: 'sunset-back', cam: [[0, { pos: [.7, 1.4, 6.0], at: [.04, 1.2, 0], fov: 33 }], [2.8, { pos: [-.5, 1.2, 6.3], at: [0, 1.12, 0], fov: 33 }]] },
+  { set: 'field', mood: 'sunset-back', cam: [[0, { pos: [2.9, 1.3, .9], at: [0, 1.2, 0], fov: 36 }], [1.7, { pos: [1.75, 1.45, 2.1], at: [0, 1.4, .08], fov: 32 }], [2.4, { pos: [1.15, 1.55, 2.25], at: [0, 1.46, .2], fov: 32 }], [3.4, { pos: [.35, 1.68, 1.95], at: [0, 1.6, 0], fov: 27 }]] },
+  { set: 'field', mood: 'sunset-back', cam: [[0, { pos: [.7, 1.4, 7.2], at: [-.1, 1.26, 0], fov: 33 }], [2.8, { pos: [-.5, 1.2, 7.5], at: [-.12, 1.2, 0], fov: 33 }]] },
 ];
 const laughs = (m, u) => m.mouth(['grin', 'open'][Math.floor(u * 9) % 2]);
 function act(i, u) {
@@ -24,7 +24,7 @@ function act(i, u) {
   if (i === 0) { Motion.play(A, 'greet-palms', u, at(-.66, .0, .1)); A.mouth(u > .5 && u < 2.4 ? 'grin' : 'smile'); Motion.play(B, 'nod', u + .2, at(0, -.3, 0)); Motion.play(C, 'idle', u, at(.72, .0, -.1)); C.mouth('smile'); }
   if (i === 1) { Motion.play(A, 'greet-palms', u + .35, at(0, 0, 0)); A.talk(u); A.brows(.5 + .4 * Math.sin(u * 3)); A.look(clamp(.25 - u * .15, -.2, .25), 0); }
   if (i === 2) { Motion.play(B, 'walk', u, at(0, -1.7, 0)); u > 1.2 ? B.talk(u, 6) : B.mouth('rest'); B.look(.12, 0); }
-  if (i === 3) { u < 1.7 ? Motion.play(C, 'idle', u, at(0, 0, 0)) : Motion.play(C, 'laugh', u - 1.7, at(0, 0, 0)); u < 1.7 ? C.talk(u) : laughs(C, u); C.brows(u < 1.7 ? .2 : .8); }
+  if (i === 3) { (S.laugh ||= Motion.track(C, [['idle', { for: 1.7 }], ['laugh', { for: 3 }]], at(0, 0, 0))).pose(u); u < 1.7 ? C.talk(u) : laughs(C, u); C.brows(u < 1.7 ? .2 : .8); }
   if (i === 4) { Motion.play(A, 'wave', u + .3, at(-.66, .0, .1)); A.mouth('grin'); Motion.play(B, 'wave', u + .1, at(0, -.3, 0)); B.mouth('smile'); Motion.play(C, 'wave', u, at(.72, .0, -.1)); C.mouth('grin'); }
   if (i !== 3 || u < 1.7) ALL.forEach((m, k) => m.on && blink(m, k * .7 + .9));
 }

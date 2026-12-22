@@ -38,8 +38,8 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `async function build()` | creates everything, runs once |
 | `function drawFrame(t)` | draws the frame at second `t` |
 
-These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, gent3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng`.
+These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng`.
 
 ## Hard rules
 - Frames are rendered in parallel and out of order. Everything must follow from `t`. No `Date`, no `Math.random`, no counters that carry over.

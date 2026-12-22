@@ -127,7 +127,7 @@
 ],
 "motions3d": [
 { "id": "idle", "character": "man3d", "group": "umum", "title": "berdiri santai", "loop": true, "seconds": 4, "use": "default while others act" },
-{ "id": "walk", "character": "man3d", "group": "umum", "title": "jalan", "loop": true, "seconds": 1.06, "speed": 1.25 },
+{ "id": "walk", "character": "man3d", "group": "umum", "title": "jalan", "loop": true, "seconds": 0.94, "speed": 1.25 },
 { "id": "walk-slow", "character": "man3d", "group": "umum", "title": "jalan pelan", "loop": true, "seconds": 1.36, "speed": 0.75 },
 { "id": "walk-fast", "character": "man3d", "group": "umum", "title": "jalan cepat", "loop": true, "seconds": 0.85, "speed": 1.9 },
 { "id": "walk-back", "character": "man3d", "group": "umum", "title": "jalan mundur", "loop": true, "seconds": 1.19, "speed": -0.8 },
@@ -270,6 +270,12 @@
 "people": [
 { "id": "pria-jas-muda", "title": "Pria muda berjas, rambut naik", "use": "gent3d('pria-jas-muda')" },
 { "id": "pria-jas-kurus", "title": "Pria kurus berjas, belah samping", "use": "gent3d('pria-jas-kurus')" },
-{ "id": "pria-jas-peci", "title": "Pria gemuk berjas dan peci", "use": "gent3d('pria-jas-peci')" }
+{ "id": "pria-jas-peci", "title": "Pria gemuk berjas dan peci", "use": "gent3d('pria-jas-peci')" },
+{ "id": "pandai-besi", "title": "Pandai besi raksasa: bahu selebar pintu, kaki pendek, tangan besar", "use": "toon3d('pandai-besi')" },
+{ "id": "petani-jangkung", "title": "Petani jangkung: kaki panjang, leher panjang, badan tipis", "use": "toon3d('petani-jangkung')" },
+{ "id": "koki-bulat", "title": "Koki bulat: badan seperti bola, kaki dan lengan pendek", "use": "toon3d('koki-bulat')" },
+{ "id": "bocah", "title": "Bocah berkepala besar: badan kecil, mata lebar", "use": "toon3d('bocah')" },
+{ "id": "nona-gaun", "title": "Nona bergaun lebar: pinggang kecil, rok seperti lonceng", "use": "toon3d('nona-gaun')" },
+{ "id": "ibu-kerudung", "title": "Ibu berkerudung: gamis panjang, bentuk seperti tetes air", "use": "toon3d('ibu-kerudung')" }
 ]
 }

@@ -52,11 +52,11 @@ man3d({ clean: true,                                   // no dirt, cuts or blood
 | `face3d` | `skin iris hair` colours, `age burn dirt stubble` 0-1, sizes round 1: `nose noseW jaw chin cheek eye browW`, `lips`, `mouth: 'open' / 'closed'`, `cut` |
 | `hair3d(rig, style, o)` | `long short swept bun ring none`, `quiff` (high, parted), `sidepart` (flat, neat); `hairline` (metres higher), `corner` (square hairline), `nape: true` (round neck line); `color: black brown red blond grey white` or `[lit, shade, stroke]`, `tips` (second colour at the ends), `part`, `loose` (strands over the forehead) |
 | `beard3d(rig, style, o)` | `full short moustache none`; `color`, `len` |
-| `handBones` + `hand3d` | palm, two-joint fingers, thumb, nails, knuckle folds, palm creases; size through `man3d({ hand: 1.1 })` |
+| `handBones` + `hand3d` | solid palm, four fingers close together that move as one group (`rig.fist(side, curl, spread)`), separate thumb (`rig.thumb(side, open, fold)`), nails, knuckle folds, palm creases; size through `man3d({ hand: 1.1 })` |
 | `rig.strands(mesh, shape, id, paint, { n, len, w, th, flow, free, pick })` | combed strands on any shape: mane, tail, thatch roof. `th: 0` = thin drawn strokes, `th > 0` = pointed locks |
 | `skinLine(shape, points, width)` | one drawn ink line that lies on a shape |
 
-Six examples in `examples/heads-3d/`. All parts share one standard head (chin 1.62, eyes 1.76, crown 1.89), so a new body only needs `headBones(def)` and `handBones(...)`. The body is still one muscular man with bare chest: women, children and other clothes need their own body. Men in suits: next section.
+Six examples in `examples/heads-3d/`. All parts share one standard head (chin 1.62, eyes 1.76, crown 1.89), so a new body only needs `headBones(def)` and `handBones(...)`. The body of `man3d` is one muscular man with bare chest. Men in suits and unique people: next two sections.
 
 ### Men in suits (`gent3d`, `engine/people3d.js`)
 ```js
@@ -67,6 +67,17 @@ p.talk(t); p.mouth('smile'); p.brows(.5, -.3);             // talk = lips move b
 gent3d({ ...PEOPLE['pria-jas-kurus'], suit: ['#5A4A3C', '#33291F'], girth: 1.1, belly: .05, hairStyle: 'short' });
 ```
 Same bones as `man3d`: all movements, seats and light moods work, and `Motion` keeps the hands outside a big belly. `girth` = width of the body (.9 thin, 1.27 heavy), `belly` = metres of belly, `lapel: 'notch' / 'peak'`, `cap: 'peci'`, `medal`, `watch`. `warp` = shape of the head: `scale`, `long` (chin to eyes), `fore` (forehead), `drop` (shorter neck), `wide: [[height, factor], ...]`; hair, brows and drawn lines follow it. Extra `face` options: `squint low` (lids), `brow` (curve), `noseY ear earY earIn lidShade frown philtrum`, `blobs` (extra volume), `shade` (flat shadow shapes).
+
+### Unique people (`toon3d`, `engine/toons3d.js`)
+```js
+const g = toon3d('pandai-besi'); World3.add(g);            // also petani-jangkung, koki-bulat, bocah, nona-gaun, ibu-kerudung
+Motion.play(g, 'walk', t, { x: 0, z: 0 }); g.talk(t); g.mouth('grin'); g.brows(.4);      // same calls as gent3d
+// own person: copy an entry of TOONS, change body, clothes or head
+toon3d({ ...TOONS['bocah'], hairStyle: 'short', wear: [['shorts', { color: ['#7A5C43', '#4A3628'], hem: .2, waist: 0, grow: .022 }], ['sandals', { color: ['#35313A', '#17151B'] }], ['shirt', { color: ['#6FA06A', '#3F6B57'], sleeve: .34, hem: .335, neck: .008, grow: .017, flare: .016 }]] });
+```
+`body` = the body plan in metres (heights of hip, neck and head, `trunk` as a list `[height, half width, half depth, forward]`, shoulders, arm and leg lengths, radii, size of hands and feet), all fields at the top of the file. `wear` = clothes from the skin outwards: `shirt dress trousers shorts shoes boots sandals apron wristband scarf sash collar`; `cap`: `caping koki kerudung peci`; patterns `lurik belang kotak kembang`. `R.fit` translates every movement of the man to the own body, so chairs, props and `Motion.track` work; a short person makes short steps, so give him more time for the same way.
+Skirts and long shirts lie on the legs: `rig.drapeOver(legs)` + part option `drape: [top, fade]`. The bone `skirt` hangs down when the hips bend.
+Two unique people in one shot should differ in height and in outline; put the short ones in front.
 
 Hair rules: give thin hairs on skin the skin's number (id 2), else every hair gets an outline and looks like a worm; keep one clean dark mass, put pointed locks only at the edge, and thin light strokes for the shine.
 
