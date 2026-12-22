@@ -16,6 +16,21 @@ node -e "const r=require('./registry.json');console.log(r.moods.map(m=>m.id+'  '
 node -e "const r=require('./registry.json');console.log(r.motions3d.map(m=>m.character+'  '+m.id+'  '+m.title).join('\n'))"
 ```
 
+## Which folder is what
+One engine, several kinds of material. **Nothing here is an old copy of something else: do not delete, merge or rename a folder because its name or its last commit looks old.**
+
+| Folder | Contains | Used by |
+|---|---|---|
+| `engine/` | everything that draws, poses, renders and makes sound; the only place with shaders and with character rigs | every film |
+| `src/` | shapes of the **3D** things (`src/assets/`: nature, buildings, rooms, vehicles, effects) and their tools, in TypeScript. `engine/render.mjs` bundles it on every run as `Pack3`, there is no build step | every film with `World3` |
+| `assets/` | **2D** drawings (SVG + JSON) and the gallery pictures of the guides. Not the same as `src/assets/` | films with an `ASSETS` list |
+| `cinematic/` | one guide for camera and shot lists, no code; `setup.sh` links it as a second skill | you |
+| `references/` | guides in text form only. No videos, no pictures, no material of other studios | you |
+| `examples/` | finished films, each with `film.js`, `script.json` and usually `proof.mp4` | copy one to start |
+| `tools/` | makes and checks assets; `compare-films.mjs` shows whether a change damaged old films | when the library changes |
+
+Never import from `src/` or `assets/` in a `film.js`: `Pack3`, `World3` and the `ASSETS` list bring everything.
+
 ## Workflow
 Run everything from the root of the repository.
 1. `./setup.sh` once. It ends with `ready`.
@@ -39,7 +54,7 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `function drawFrame(t)` | draws the frame at second `t` |
 
 These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson`.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS`.
 
 ## Hard rules
 - Frames are rendered in parallel and out of order. Everything must follow from `t`. No `Date`, no `Math.random`, no counters that carry over.
@@ -63,7 +78,15 @@ Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat,
 | object missing | it is outside the picture, or belongs to another `set` |
 | main figure completely black | `at` of `World3.mood` is not where the figure stands, or `s` is wrong for a big animal |
 | no light shafts in a room | `World3.solid(room)` is missing, or the sun side has no window (sun = `key` in `engine/moods.js`) |
+| lightning, impact star or balloon never shows | `start` counts seconds of the whole film, not of the shot; or it stands outside the picture |
 | no captions | `build/captions.json` is missing, or `caption(...)` is not called |
 
 ## If you change the library itself
 Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times).
+
+A change to `engine/`, `src/` or `assets/` can damage films that already look good. Before you report it as done:
+```bash
+npm run compare                          # all example films against the newest tag, every pixel
+npm run compare -- light interior        # only some films while you work
+```
+It prints `ok` or names the pictures that changed and shows old, present and difference side by side. Look at them and tell the user which changes are wanted. Never say "nothing changed" without this run. Tags mark the versions the user has approved; set one only when the user agrees.
