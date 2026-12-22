@@ -13,12 +13,15 @@
  "svg": "warhorse.svg",
  "viewBox": [0, 0, 2120, 1900],
  "unitsPerMeter": 700,
+ "relativeHeight": 1.27,
+ "measuredHeight": 1.27,
  "ground": {
   "y": 1820
  },
- "neckAnchor": { "x": 1610, "y": 400 },
+ "neckAnchor": { "x": 1610, "y": 400, "headScale": 1.14, "neckAngle": 0 },
  "headScale": 1.14,
  "zIndex": 40,
+ "supportedPoses": [],
  "layers": [
   {
    "id": "tail",
@@ -79,5 +82,22 @@
   "accent": { "base": "#E6B845", "shadow": "#A8752F" },
   "leather": { "base": "#6B4436", "shadow": "#43292C" },
   "metal": { "base": "#C9CEDF", "shadow": "#8488AE" }
+ },
+ "colorTokens": {
+  "--fur-base": "#A5673F",
+  "--fur-shadow": "#6B3A36",
+  "--fur-mark": "#2B2230",
+  "--fur-mark-shadow": "#17121C",
+  "--claw-base": "#6A5A58",
+  "--claw-shadow": "#43363E",
+  "--outfit-primary": "#C7473E",
+  "--outfit-primary-shadow": "#822B3C",
+  "--outfit-accent": "#E6B845",
+  "--outfit-accent-shadow": "#A8752F",
+  "--outfit-leather": "#6B4436",
+  "--outfit-leather-shadow": "#43292C",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--rim-light": "none"
  }
 }

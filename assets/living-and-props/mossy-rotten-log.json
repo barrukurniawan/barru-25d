@@ -1,0 +1,49 @@
+{
+ "id": "mossy-rotten-log",
+ "category": "living-and-props",
+ "title": "Mossy rotten log",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["scenery"],
+ "shape": "long low cylinder",
+ "use": "forest floor, hiding place, insects, resting place",
+ "tags": ["forest", "log", "moss", "rot", "foreground"],
+ "poses": {},
+ "svg": "mossy-rotten-log.svg",
+ "viewBox": [0, 0, 1700, 560],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.38,
+ "measuredHeight": 0.38,
+ "ground": {
+  "y": 540
+ },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "log",
+   "z": 1
+  },
+  {
+   "id": "moss",
+   "z": 5
+  }
+ ],
+ "joints": {
+  "log": { "x": 850, "y": 400 },
+  "moss": { "x": 850, "y": 260 }
+ },
+ "palette": {
+  "bark": { "base": "#5E4A4A", "shadow": "#372B35" },
+  "cut": { "base": "#D9B98C", "shadow": "#A98468" },
+  "moss": { "base": "#4F7D54", "shadow": "#2C4F4C" }
+ },
+ "colorTokens": {
+  "--bark-base": "#5E4A4A",
+  "--bark-shadow": "#372B35",
+  "--cut-base": "#D9B98C",
+  "--cut-shadow": "#A98468",
+  "--moss-base": "#4F7D54",
+  "--moss-shadow": "#2C4F4C",
+  "--rim-light": "none"
+ }
+}

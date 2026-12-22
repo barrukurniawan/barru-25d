@@ -1,0 +1,32 @@
+[
+ {
+  "text": "Induk grizli ini",
+  "s": 0.12,
+  "e": 1.28
+ },
+ {
+  "text": "mencabik tubuhnya.",
+  "s": 1.28,
+  "e": 2.62
+ },
+ {
+  "text": "Kakinya patah,",
+  "s": 3.24,
+  "e": 4.2
+ },
+ {
+  "text": "punggungnya robek.",
+  "s": 4.44,
+  "e": 5.34
+ },
+ {
+  "text": "Tapi dia",
+  "s": 5.92,
+  "e": 6.7
+ },
+ {
+  "text": "masih hidup.",
+  "s": 6.7,
+  "e": 7.62
+ }
+]

@@ -1,0 +1,59 @@
+{
+ "id": "head-trapper-back",
+ "category": "heads",
+ "title": "Trapper head, from behind",
+ "pack": "frontier",
+ "shape": "long block with a beard",
+ "use": "trapper, survivor, sailor, prophet",
+ "tags": ["beard", "rough", "man", "frontier"],
+ "view": "back",
+ "frontView": "head-trapper",
+ "fitBodies": ["rugged-muscular-bare-back"],
+ "svg": "head-trapper-back.svg",
+ "viewBox": [-40, -40, 480, 560],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.4,
+ "measuredHeight": 0.4,
+ "ground": {
+  "y": 480
+ },
+ "socket": { "x": 200, "y": 400 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "skull",
+   "z": 5
+  },
+  {
+   "id": "headFront",
+   "z": 10
+  },
+  {
+   "id": "hat_optional",
+   "z": 34,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "skull": { "x": 200, "y": 370 },
+  "headFront": { "x": 200, "y": 200 },
+  "hat_optional": { "x": 200, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "hair": { "base": "#231D24", "shadow": "#100D12" },
+  "grey": { "base": "#A7ABC4", "shadow": "#6C708F" },
+  "hat": { "base": "#2B2630", "shadow": "#151218" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--hair-base": "#231D24",
+  "--hair-shadow": "#100D12",
+  "--grey-base": "#A7ABC4",
+  "--grey-shadow": "#6C708F",
+  "--hat-base": "#2B2630",
+  "--hat-shadow": "#151218",
+  "--rim-light": "none"
+ }
+}

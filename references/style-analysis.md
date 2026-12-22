@@ -1,6 +1,6 @@
 # Style analysis: Zelva Studio 2.5D Shorts
 
-Studied 2026-12-22 in the browser, by seeking through each video and tiling frames (nothing downloaded, no Zelva frames are stored in this repo):
+Studied 2026-12-22 in the browser, by seeking through each video and tiling frames (no Zelva frames are stored in this repo; for the bear scene, video F was downloaded once, studied frame by frame and deleted):
 - A `L9qhJ-tpdeQ` He Built The Monster That Killed Him (76 s) - every 1.0 s, plus 0.1-0.2 s steps through several transitions, frame-difference curve at 0.2 s
 - B `4dQZZ1sYVwY` How He Won the Impossible Medal Twice (85 s) - every 1.5 s, first 12.6 s at 0.2-0.4 s steps, caption timing measured at 0.1 s for the first 30 s
 - C `nS2rfO9gUKY` She Ate Toothpaste for 39 Days (91 s) - every 1.6 s

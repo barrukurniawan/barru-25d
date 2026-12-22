@@ -1,0 +1,112 @@
+{
+ "id": "grizzly-colossal-front",
+ "category": "animals",
+ "title": "Colossal grizzly, front",
+ "pack": "frontier",
+ "contract": "animal-anatomy",
+ "role": ["threat", "boss"],
+ "use": "colossal predator, nature as the enemy, monster",
+ "tags": ["bear", "giant", "predator", "roar", "attack", "fur"],
+ "view": "front",
+ "frontView": "grizzly-colossal",
+ "variantOf": "grizzly-colossal",
+ "shape": "mountain with a hump",
+ "scaleReference": {
+  "relativeHeight": 2.2,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "poses": {
+  "roar": {},
+  "arms-wide": {
+   "frontLeft": 34,
+   "frontRight": -34
+  },
+  "jaw-closed": {
+   "jaw": {
+    "y": -120,
+    "sy": 0.5
+   }
+  }
+ },
+ "svg": "grizzly-colossal-front.svg",
+ "viewBox": [0, 0, 2400, 3000],
+ "unitsPerMeter": 700,
+ "relativeHeight": 2.2,
+ "measuredHeight": 2.19,
+ "ground": {
+  "y": 2900
+ },
+ "supportedPoses": ["roar", "arms-wide", "jaw-closed"],
+ "layers": [
+  {
+   "id": "tail",
+   "z": 2
+  },
+  {
+   "id": "backLegs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "head",
+   "z": 25
+  },
+  {
+   "id": "frontLegs",
+   "z": 30
+  }
+ ],
+ "joints": {
+  "furRuff": { "x": 1200, "y": 700 },
+  "jaw": { "x": 1200, "y": 800 },
+  "eye": { "x": 1200, "y": 490 },
+  "tail": { "x": 1200, "y": 2300 },
+  "backLeft": { "x": 860, "y": 2300 },
+  "backRight": { "x": 1540, "y": 2300 },
+  "backLegs": { "x": 1200, "y": 2300 },
+  "torso": { "x": 1200, "y": 2200 },
+  "head": { "x": 1200, "y": 760 },
+  "frontLeftClaws": { "x": 890, "y": 1800 },
+  "frontLeftLower": { "x": 570, "y": 1640 },
+  "frontLeft": { "x": 700, "y": 1060 },
+  "frontRightClaws": { "x": 1510, "y": 1800 },
+  "frontRightLower": { "x": 1830, "y": 1640 },
+  "frontRight": { "x": 1700, "y": 1060 },
+  "frontLegs": { "x": 1200, "y": 1100 }
+ },
+ "palette": {
+  "coat": { "base": "#3D322E", "shadow": "#1D1717" },
+  "ruff": { "base": "#A9B8E2", "shadow": "#7482B8" },
+  "mark": { "base": "#8E97BC", "shadow": "#656D97" },
+  "horn": { "base": "#F0E4BE", "shadow": "#BBA57A" },
+  "teeth": { "base": "#EDBE3E", "shadow": "#B07F2C" },
+  "mouth": { "base": "#E0705A", "shadow": "#8C2F3C" },
+  "gum": { "base": "#5871B4", "shadow": "#3A4A82" },
+  "iris": { "base": "#F08A2C", "shadow": "#B5541F" },
+  "nose": { "base": "#4A5178", "shadow": "#2A2F4C" }
+ },
+ "colorTokens": {
+  "--fur-base": "#3D322E",
+  "--fur-shadow": "#1D1717",
+  "--ruff-base": "#A9B8E2",
+  "--ruff-shadow": "#7482B8",
+  "--fur-mark": "#8E97BC",
+  "--fur-mark-shadow": "#656D97",
+  "--claw-base": "#F0E4BE",
+  "--claw-shadow": "#BBA57A",
+  "--teeth-base": "#EDBE3E",
+  "--teeth-shadow": "#B07F2C",
+  "--mouth-base": "#E0705A",
+  "--mouth-shadow": "#8C2F3C",
+  "--gum-base": "#5871B4",
+  "--gum-shadow": "#3A4A82",
+  "--iris-base": "#F08A2C",
+  "--iris-shadow": "#B5541F",
+  "--nose-base": "#4A5178",
+  "--nose-shadow": "#2A2F4C",
+  "--rim-light": "none"
+ }
+}

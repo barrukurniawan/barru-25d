@@ -12,9 +12,12 @@
  "svg": "organic-tree.svg",
  "viewBox": [0, 0, 1400, 1700],
  "unitsPerMeter": 700,
+ "relativeHeight": 1.22,
+ "measuredHeight": 1.22,
  "ground": {
   "y": 1640
  },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "legs",
@@ -37,5 +40,12 @@
  "palette": {
   "leaf": { "base": "#5E8F5A", "shadow": "#355C50" },
   "leather": { "base": "#7A5146", "shadow": "#4B2F38" }
+ },
+ "colorTokens": {
+  "--leaf-base": "#5E8F5A",
+  "--leaf-shadow": "#355C50",
+  "--outfit-leather": "#7A5146",
+  "--outfit-leather-shadow": "#4B2F38",
+  "--rim-light": "none"
  }
 }

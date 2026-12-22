@@ -1,0 +1,7 @@
+{ "delay": 0.12, "dur": 8.2, "duck_fx": 0.55,
+ "say": "Induk grizli ini [[slnc 60]] mencabik tubuhnya. [[slnc 330]] Kakinya patah, [[slnc 160]] punggungnya robek. [[slnc 420]] Tapi dia [[slnc 120]] masih hidup.",
+ "chunks": ["Induk grizli ini", "mencabik tubuhnya.", "Kakinya patah,", "punggungnya robek.", "Tapi dia", "masih hidup."],
+ "pattern": [ { "k": "pluck", "from": 0.3, "to": 5.0, "step": 0.1875, "g": 0.15, "n": [38, null, 38, 45, null, 38, 44, null] }, { "k": "tick", "from": 0.3, "to": 5.0, "step": 0.375, "g": 0.03, "n": [1] } ],
+ "chords": [ { "t": 0.0, "n": [38, 45, 50, 51], "l": 2.4 }, { "t": 2.5, "n": [38, 44, 50, 53], "l": 2.6 }, { "t": 5.7, "n": [46, 53, 58, 62], "l": 2.1, "arp": 0.25 } ],
+ "cut": [[5.05, 5.65, 0]],
+ "sfx": [ { "t": 0.12, "k": "whoosh", "l": 0.4, "g": 0.4 }, { "t": 0.33, "k": "slap", "g": 0.5 }, { "t": 0.33, "k": "boom", "g": 0.45 }, { "t": 0.36, "k": "roar", "l": 1.75, "g": 0.36 }, { "t": 1.62, "k": "whoosh", "l": 0.5, "g": 0.3, "pan": 0.3 }, { "t": 1.85, "k": "roar", "l": 0.75, "g": 0.34 }, { "t": 2.2, "k": "whoosh", "l": 0.6, "g": 0.42 }, { "t": 2.6, "k": "thump", "g": 0.6 }, { "t": 4.1, "k": "whoosh", "l": 0.6, "g": 0.2 }, { "t": 5.0, "k": "whoosh", "l": 0.45, "g": 0.32 }, { "t": 5.5, "k": "thump", "g": 0.14 }, { "t": 6.2, "k": "thump", "g": 0.12 }, { "t": 6.9, "k": "thump", "g": 0.09 } ] }

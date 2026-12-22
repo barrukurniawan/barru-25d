@@ -16,9 +16,12 @@
  "svg": "stylized-fire-smoke.svg",
  "viewBox": [0, 0, 900, 1500],
  "unitsPerMeter": 700,
+ "relativeHeight": 1.13,
+ "measuredHeight": 1.13,
  "ground": {
   "y": 1440
  },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "smoke",
@@ -60,5 +63,18 @@
   "accent": { "base": "#F8DC6A", "shadow": "#F0B944" },
   "cloak": { "base": "#9AA0C8", "shadow": "#6B70A4" },
   "leather": { "base": "#5B4038", "shadow": "#38282E" }
+ },
+ "colorTokens": {
+  "--flame-base": "#E4603C",
+  "--flame-shadow": "#B03A34",
+  "--fur-mark": "#F0A03C",
+  "--fur-mark-shadow": "#D9702F",
+  "--outfit-accent": "#F8DC6A",
+  "--outfit-accent-shadow": "#F0B944",
+  "--outfit-cloak": "#9AA0C8",
+  "--outfit-cloak-shadow": "#6B70A4",
+  "--outfit-leather": "#5B4038",
+  "--outfit-leather-shadow": "#38282E",
+  "--rim-light": "none"
  }
 }

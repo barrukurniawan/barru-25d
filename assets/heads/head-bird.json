@@ -8,10 +8,13 @@
  "svg": "head-bird.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.27,
+ "measuredHeight": 0.27,
  "ground": {
   "y": 400
  },
  "socket": { "x": 190, "y": 400 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "beakLower",
@@ -53,5 +56,14 @@
   "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
   "coat": { "base": "#4C5A8C", "shadow": "#2C3560" },
   "horn": { "base": "#E6A23C", "shadow": "#A8692F" }
+ },
+ "colorTokens": {
+  "--eye-base": "#FFF8EC",
+  "--eye-shadow": "#C9BFD6",
+  "--fur-base": "#4C5A8C",
+  "--fur-shadow": "#2C3560",
+  "--claw-base": "#E6A23C",
+  "--claw-shadow": "#A8692F",
+  "--rim-light": "none"
  }
 }

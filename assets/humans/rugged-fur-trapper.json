@@ -1,0 +1,132 @@
+{
+ "id": "rugged-fur-trapper",
+ "category": "humans",
+ "title": "Trapper in a fur mantle",
+ "pack": "frontier",
+ "view": "front",
+ "shape": "wide fur trapezoid",
+ "role": ["protagonist", "antihero"],
+ "use": "trapper, hunter, mountain man, viking, avenger",
+ "tags": ["fur", "strong", "hunter", "winter", "frontier", "lead"],
+ "fitHeads": ["trapper", "square"],
+ "poses": {
+  "standing": {},
+  "aim-rifle": {
+   "rightArm": -18,
+   "rightForearm": 112,
+   "leftArm": -14,
+   "leftForearm": -86
+  }
+ },
+ "poseVariants": {
+  "crawling-wrapped": "rugged-fur-trapper-crawling"
+ },
+ "scaleReference": {
+  "relativeHeight": 1.05,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "rugged-fur-trapper.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1.05,
+ "measuredHeight": 1.05,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 344, "headScale": 0.68, "neckAngle": 0 },
+ "headScale": 0.68,
+ "zIndex": 40,
+ "supportedPoses": ["standing", "aim-rifle", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "frontAccessories",
+   "z": 35
+  },
+  {
+   "id": "headSocket",
+   "z": 40
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 400 },
+  "leftShin": { "x": 494, "y": 1150 },
+  "leftLeg": { "x": 526, "y": 930 },
+  "rightShin": { "x": 706, "y": 1150 },
+  "rightLeg": { "x": 674, "y": 930 },
+  "legs": { "x": 600, "y": 930 },
+  "torso": { "x": 600, "y": 870 },
+  "leftHand": { "x": 328, "y": 884 },
+  "leftForearm": { "x": 300, "y": 690 },
+  "leftUpperArm": { "x": 358, "y": 480 },
+  "leftArm": { "x": 358, "y": 480 },
+  "rightHand": { "x": 872, "y": 884 },
+  "rightForearm": { "x": 900, "y": 690 },
+  "rightUpperArm": { "x": 842, "y": 480 },
+  "rightArm": { "x": 842, "y": 480 },
+  "frontAccessories": { "x": 600, "y": 400 },
+  "headSocket": { "x": 600, "y": 344 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 344, "y": 992 },
+   "angle": -8,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 856, "y": 992 },
+   "angle": 8,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#B98544", "shadow": "#7C5236" },
+  "secondary": { "base": "#5B4636", "shadow": "#33272A" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "fur": { "base": "#3B312F", "shadow": "#1E1819" },
+  "cloak": { "base": "#6A5548", "shadow": "#3E3031" },
+  "sash": { "base": "#C4483C", "shadow": "#7F2A37" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#B98544",
+  "--outfit-primary-shadow": "#7C5236",
+  "--outfit-secondary": "#5B4636",
+  "--outfit-secondary-shadow": "#33272A",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--outfit-fur": "#3B312F",
+  "--outfit-fur-shadow": "#1E1819",
+  "--outfit-cloak": "#6A5548",
+  "--outfit-cloak-shadow": "#3E3031",
+  "--sash-base": "#C4483C",
+  "--sash-shadow": "#7F2A37",
+  "--rim-light": "none"
+ }
+}

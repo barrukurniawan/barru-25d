@@ -29,10 +29,13 @@ def crowd(l=3.0):                                                               
 def paws(l=2.0): o = np.zeros(int((l + .1) * SR)); [o.__setitem__(slice(int(x * SR), int(x * SR) + 2400), band(2400, 180, 1500) * np.exp(-np.linspace(0, 7, 2400)) * rs.uniform(.6, 1)) for c in np.arange(0, l - .12, 1 / 2.9) for x in (c, c + .07, c + .17, c + .23) if x < l - .06]; return o
 def meow(l=.42, up=1.0): n = int(l * SR); u = np.linspace(0, 1, n); f = up * (560 + 330 * np.sin(np.pi * np.minimum(1, u * 1.25)) - 90 * u); return voice(f, [(850 + 900 * np.sin(np.pi * u), 420, 1), (2700 + 0 * u, 600, .45)], np.sin(np.pi * u ** .7) ** 1.2)
 def purr(l=1.2): n = int(l * SR); t = np.arange(n) / SR; return band(n, 60, 420) * (.25 + .75 * np.clip(np.sin(2 * np.pi * 25 * t), 0, 1) ** 2) * np.clip(np.minimum(t / .3, (l - t) / .4), 0, 1)
+def roar(l=1.4):                                                                          # big animal: rough low pitch + throat noise, opens and closes
+    n = int(l * SR); u = np.linspace(0, 1, n); e = np.minimum(1, u / .09) * np.clip((1 - u) / .45, 0, 1) ** .8; j = np.interp(np.arange(n), np.arange(0, n, 900), rs.uniform(.86, 1.14, len(np.arange(0, n, 900)))); f = (74 + 46 * np.sin(np.pi * u ** .7)) * j
+    return np.tanh((voice(f, [(330 + 260 * np.sin(np.pi * u), 190, 1), (1050, 330, .55), (2300, 600, .2)], e) / 6 + band(n, 160, 1500) * e * (.55 + .45 * np.sin(2 * np.pi * 31 * u * l) ** 2)) * 2.2)
 for p in sc.get("pattern", []): [add(mus, x, {"pluck": pluck, "tick": tick, "shaker": shaker}[p["k"]](m), p.get("g", .1), p.get("pan", 0)) for i, x in enumerate(np.arange(p["from"], p["to"], p["step"])) for m in [p["n"][i % len(p["n"])]] if m is not None]
 t_ = np.arange(N) / SR; gate = np.ones(N)
 for a, b, g in sc.get("cut", []): gate *= 1 - (1 - g) * np.clip(np.minimum((t_ - a) / .05, (b - t_) / .3), 0, 1)
-mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom)
+mus *= gate[:, None]; KIND = dict(whoosh=whoosh, thump=thump, paper=paper, chime=chime, slap=slap, crowd=crowd, paws=paws, meow=meow, purr=purr, boom=boom, roar=roar)
 for s in sc.get("sfx", []): x = KIND[s["k"]](**{k: s[k] for k in ("l", "up") if k in s}); add(fx, s["t"], x / np.abs(x).max(), s.get("g", .3), s.get("pan", 0))
 add(fx, 0, band(N, 120, 900), .012)                                                      # room tone
 w = wave.open(f"{d}/build/voice.wav"); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; assert w.getframerate() == SR

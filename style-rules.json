@@ -1,41 +1,189 @@
 {
-  "$comment": "Global visual rules. Every asset and every head, costume and prop added to it must obey this file. tools/validate-assets.mjs enforces the machine-checkable part.",
-  "version": "1.0.0",
-  "style": "satirical European comic, 2D: clean dark ink outline, flat cel shading, extreme geometric silhouettes",
-  "linework": {
-    "color": "#1A1A1A",
-    "widthUnits": { "outline": 7, "inner": 4.5, "detail": 3 },
-    "widthNote": "units of the asset viewBox at 700 units per metre; outline is about 0.5% of the body height",
-    "variation": 0.18,
-    "taperOpenLines": true,
-    "hatching": { "allowed": ["short ticks for body hair or fur", "short ticks for cloth wear", "a few fold lines at joints and belts"], "maxTickLengthUnits": 26, "forbidden": ["cross-hatching", "hatching used as shading", "sketchy double outlines"] }
+ "$comment": "Global visual rules. Every asset and every head, costume and prop added to it must obey this file. tools/validate-assets.mjs enforces the machine-checkable part.",
+ "version": "2.0.0",
+ "style": "satirical European comic, 2D: clean dark ink outline, flat cel shading, extreme geometric silhouettes",
+ "linework": {
+  "color": "#141414",
+  "widthUnits": {
+   "outline": 6.5,
+   "inner": 4.5,
+   "detail": 3
   },
-  "shading": {
-    "model": "flat 2-tone cel",
-    "tonesPerColor": 2,
-    "shadowEdge": "hard",
-    "lightFrom": "upper left of the picture",
-    "shadowOffsetUnits": { "min": 10, "max": 60 },
-    "deriveShadow": { "method": "multiply", "color": "#9C7FA8", "note": "used when only a base colour is given; gives a cool violet shadow instead of grey" },
-    "forbidden": ["gradients", "blur or glow inside an asset", "soft airbrush shadow", "specular highlights that look 3D", "textures or photos", "third shadow tone"]
+  "widthNote": "units of the asset viewBox at 700 units per metre; giants (lineScale in the metadata) may use wider lines and longer fur ticks",
+  "variation": 0.1,
+  "taperOpenLines": true,
+  "hatching": {
+   "allowed": [
+    "short ticks for body hair or fur",
+    "short ticks for cloth wear",
+    "a few fold lines at joints and belts"
+   ],
+   "maxTickLengthUnits": 26,
+   "forbidden": [
+    "cross-hatching",
+    "hatching used as shading",
+    "sketchy double outlines"
+   ]
   },
-  "silhouette": {
-    "principle": "one strong geometric shape per body, readable as a black cut-out at 80 px height",
-    "vocabulary": ["trapezoid", "pear", "oval", "bell", "thin cylinder", "barrel"],
-    "exaggeration": "push the one feature that defines the character by 30-60%, keep the rest simple"
+  "corners": "sharp points on fur, torn cloth and folds; no blurred or sketchy lines",
+  "fixed": "ink has no CSS variable on purpose: nothing may recolour it"
+ },
+ "shading": {
+  "model": "flat 2-tone cel",
+  "tonesPerColor": 2,
+  "shadowEdge": "hard",
+  "lightFrom": "upper left of the picture",
+  "shadowOffsetUnits": {
+   "min": 10,
+   "max": 60
   },
-  "headSocket": {
-    "required": ["neckAnchor", "headScale", "zIndex"],
-    "headViewBox": [0, 0, 400, 480],
-    "headSocketPoint": { "x": 200, "y": 400 },
-    "nominalHead": { "crownY": 70, "chinY": 370, "width": 240, "centerX": 200 },
-    "placement": "translate(neckAnchor.x, neckAnchor.y) scale(headScale) translate(-200, -400)",
-    "rule": "bodies never contain a head or a face; the neck belongs to the body, the jaw to the head"
+  "deriveShadow": {
+   "method": "multiply",
+   "color": "#9C7FA8",
+   "note": "used when only a base colour is given; gives a cool violet shadow instead of grey"
   },
-  "color": {
-    "slots": { "skin": "bare skin", "primary": "main garment", "secondary": "trousers, second garment", "accent": "trim, sash, shirt", "leather": "belts, boots, straps", "metal": "armour, buckles", "cloak": "optional cloak or coat", "coat": "animal body", "mark": "animal markings, mane, tail", "horn": "hooves, claws, beak, bone" },
-    "rule": "recolour through slots only; one character = one dominant colour + one contrast colour; never recolour the ink",
-    "accentLimit": "at most 5 slots per character"
+  "forbidden": [
+   "gradients",
+   "blur or glow inside an asset",
+   "soft airbrush shadow",
+   "specular highlights that look 3D",
+   "textures or photos",
+   "third shadow tone"
+  ],
+  "rimLight": {
+   "optional": true,
+   "variable": "--rim-light",
+   "default": "none (invisible)",
+   "edge": "hard",
+   "widthUnits": [
+    7,
+    16
+   ],
+   "side": "upper left, same side as the light",
+   "examples": {
+    "dusk": "#FFB066",
+    "moon": "#BFD4FF",
+    "fire": "#FF8A4A"
+   },
+   "rule": "one rim colour per scene, the same for every character in the shot"
+  }
+ },
+ "silhouette": {
+  "principle": "one strong geometric shape per body, readable as a black cut-out at 80 px height",
+  "vocabulary": [
+   "trapezoid",
+   "pear",
+   "oval",
+   "bell",
+   "thin cylinder",
+   "barrel"
+  ],
+  "exaggeration": "push the one feature that defines the character by 30-60%, keep the rest simple"
+ },
+ "headSocket": {
+  "required": [
+   "neckAnchor",
+   "headScale",
+   "zIndex"
+  ],
+  "neckAnchor": [
+   "x",
+   "y",
+   "headScale",
+   "neckAngle"
+  ],
+  "headViewBox": [
+   0,
+   0,
+   400,
+   480
+  ],
+  "headSocketPoint": {
+   "x": 200,
+   "y": 400
   },
-  "coordinates": { "unitsPerMeter": 700, "origin": "top left", "leftRight": "left and right are as seen in the picture, not the character's own left and right", "ground": "feet stand on meta.ground.y" }
+  "nominalHead": {
+   "crownY": 70,
+   "chinY": 370,
+   "width": 240,
+   "centerX": 200
+  },
+  "placement": "translate(x, y) rotate(neckAngle) scale(headScale) translate(-200, -400)",
+  "inSvg": "<g id=\"headSocket\"><g id=\"neckAnchor\" transform=\"...placement...\"></g></g>: put the head's children inside #neckAnchor, nothing else to compute",
+  "rule": "human bodies never contain a head or a face; the neck belongs to the body, the jaw to the head"
+ },
+ "color": {
+  "slots": {
+   "skin": "bare skin",
+   "primary": "main garment",
+   "secondary": "trousers, second garment",
+   "accent": "trim, sash, shirt",
+   "leather": "belts, boots, straps",
+   "metal": "armour, buckles",
+   "cloak": "optional cloak or coat",
+   "coat": "animal body",
+   "mark": "animal markings, mane, tail",
+   "horn": "hooves, claws, beak, bone"
+  },
+  "rule": "recolour through slots only; one character = one dominant colour + one contrast colour; never recolour the ink",
+  "accentLimit": "at most 5 slots per character",
+  "cssVariables": {
+   "skin": "--skin-base / --skin-shadow",
+   "primary": "--outfit-primary / --outfit-primary-shadow",
+   "secondary": "--outfit-secondary",
+   "accent": "--outfit-accent",
+   "leather": "--outfit-leather",
+   "metal": "--outfit-metal",
+   "cloak": "--outfit-cloak",
+   "fur": "--outfit-fur (collar, trim)",
+   "sash": "--sash-base",
+   "coat": "--fur-base / --fur-shadow (animals)",
+   "mark": "--fur-mark",
+   "horn": "--claw-base",
+   "hair": "--hair-base",
+   "other slots": "--<slot>-base / --<slot>-shadow"
+  },
+  "variableRule": "always override base AND shadow together; shadow = base multiplied by #9C7FA8"
+ },
+ "coordinates": {
+  "unitsPerMeter": 700,
+  "origin": "top left",
+  "leftRight": "left and right are as seen in the picture, not the character's own left and right",
+  "ground": "feet stand on meta.ground.y"
+ },
+ "proportions": {
+  "hands": "large and blocky, knuckle lines, about 0.8 of the head height on rugged bodies",
+  "clothing": "few details; folds and fur edges are short firm strokes",
+  "silhouette": "readable as a black cut-out at 80 px"
+ },
+ "rigging": {
+  "group": "every moving part is a <g id> with data-pivot=\"x,y\" and style=\"transform-origin:Xpx Ypx\"",
+  "animate": "set only transform: rotate(..deg) on the group (CSS, Remotion style prop, GSAP)",
+  "humanLayers": [
+   "backCloak",
+   "legs > leftLeg/rightLeg > leftShin/rightShin",
+   "torso",
+   "leftArm > leftUpperArm, leftForearm > leftHand",
+   "rightArm > ...",
+   "headSocket > neckAnchor",
+   "frontAccessories"
+  ],
+  "animalLayers": [
+   "tail",
+   "backLegs",
+   "torso (furRuff)",
+   "head > jaw",
+   "frontLegs",
+   "rimLight"
+  ]
+ },
+ "scale": {
+  "standardHuman": {
+   "relativeHeight": 1.0,
+   "units": 1260,
+   "meters": 1.8
+  },
+  "rule": "draw every asset in a shot at the same pixels per unit; then relativeHeight is right by itself. Depth is made by the camera, never by resizing one character",
+  "tolerance": 0.04
+ }
 }

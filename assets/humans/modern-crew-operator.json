@@ -1,0 +1,128 @@
+{
+ "id": "modern-crew-operator",
+ "category": "humans",
+ "title": "Modern crew operator",
+ "pack": "frontier",
+ "view": "front",
+ "shape": "slim rectangle",
+ "role": ["crew"],
+ "use": "camera operator, stage hand, mechanic, modern worker",
+ "tags": ["modern", "crew", "worker", "film", "overall"],
+ "fitHeads": ["square", "youth", "long"],
+ "poses": {
+  "standing": {},
+  "tool-on-shoulder": {
+   "rightArm": -24,
+   "rightForearm": -138,
+   "leftArm": -30,
+   "leftForearm": -112
+  },
+  "pointing": {
+   "rightArm": -84,
+   "rightForearm": -4
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 1,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "modern-crew-operator.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1,
+ "measuredHeight": 1,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 392, "headScale": 0.64, "neckAngle": 0 },
+ "headScale": 0.64,
+ "zIndex": 27,
+ "supportedPoses": ["standing", "tool-on-shoulder", "pointing", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "headSocket",
+   "z": 27
+  },
+  {
+   "id": "frontAccessories",
+   "z": 28
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 430 },
+  "leftShin": { "x": 536, "y": 1140 },
+  "leftLeg": { "x": 546, "y": 900 },
+  "rightShin": { "x": 664, "y": 1140 },
+  "rightLeg": { "x": 654, "y": 900 },
+  "legs": { "x": 600, "y": 900 },
+  "torso": { "x": 600, "y": 840 },
+  "leftHand": { "x": 436, "y": 872 },
+  "leftForearm": { "x": 424, "y": 680 },
+  "leftUpperArm": { "x": 466, "y": 480 },
+  "leftArm": { "x": 466, "y": 480 },
+  "rightHand": { "x": 764, "y": 872 },
+  "rightForearm": { "x": 776, "y": 680 },
+  "rightUpperArm": { "x": 734, "y": 480 },
+  "rightArm": { "x": 734, "y": 480 },
+  "frontAccessories": { "x": 600, "y": 430 },
+  "headSocket": { "x": 600, "y": 392 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 441, "y": 955 },
+   "angle": -4,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 759, "y": 955 },
+   "angle": 4,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#D9713A", "shadow": "#94442F" },
+  "secondary": { "base": "#3F557E", "shadow": "#273556" },
+  "accent": { "base": "#EDE4D2", "shadow": "#ADA2AC" },
+  "leather": { "base": "#3B3640", "shadow": "#1F1C25" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#D9713A",
+  "--outfit-primary-shadow": "#94442F",
+  "--outfit-secondary": "#3F557E",
+  "--outfit-secondary-shadow": "#273556",
+  "--outfit-accent": "#EDE4D2",
+  "--outfit-accent-shadow": "#ADA2AC",
+  "--outfit-leather": "#3B3640",
+  "--outfit-leather-shadow": "#1F1C25",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--rim-light": "none"
+ }
+}

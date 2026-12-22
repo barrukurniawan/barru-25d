@@ -1,0 +1,69 @@
+{
+ "id": "organic-carcass-ribcage",
+ "category": "animals",
+ "title": "Carcass: ribs and spine",
+ "pack": "frontier",
+ "contract": "object",
+ "view": "side",
+ "shape": "arched cage",
+ "role": ["scenery"],
+ "use": "dead bison, hunger, aftermath of a hunt",
+ "tags": ["bones", "ribs", "carcass", "hunger", "foreground"],
+ "scaleReference": {
+  "relativeHeight": 0.59,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "poses": {},
+ "svg": "organic-carcass-ribcage.svg",
+ "viewBox": [0, 0, 1500, 800],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.59,
+ "measuredHeight": 0.59,
+ "ground": {
+  "y": 760
+ },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "hide",
+   "z": 1
+  },
+  {
+   "id": "ribsFar",
+   "z": 5
+  },
+  {
+   "id": "meat",
+   "z": 8
+  },
+  {
+   "id": "ribsNear",
+   "z": 10
+  },
+  {
+   "id": "spine",
+   "z": 12
+  }
+ ],
+ "joints": {
+  "hide": { "x": 200, "y": 600 },
+  "ribsFar": { "x": 760, "y": 160 },
+  "meat": { "x": 760, "y": 420 },
+  "ribsNear": { "x": 760, "y": 160 },
+  "spine": { "x": 760, "y": 130 }
+ },
+ "palette": {
+  "horn": { "base": "#EFE3C6", "shadow": "#B79F92" },
+  "meat": { "base": "#C8433F", "shadow": "#7F2636" },
+  "coat": { "base": "#6A5548", "shadow": "#3E3031" }
+ },
+ "colorTokens": {
+  "--claw-base": "#EFE3C6",
+  "--claw-shadow": "#B79F92",
+  "--meat-base": "#C8433F",
+  "--meat-shadow": "#7F2636",
+  "--fur-base": "#6A5548",
+  "--fur-shadow": "#3E3031",
+  "--rim-light": "none"
+ }
+}

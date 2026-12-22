@@ -8,10 +8,13 @@
  "svg": "head-dog.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.3,
+ "measuredHeight": 0.3,
  "ground": {
   "y": 400
  },
  "socket": { "x": 120, "y": 260 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "headBack",
@@ -55,5 +58,20 @@
   "coat": { "base": "#C98A52", "shadow": "#8A5148" },
   "mark": { "base": "#F1E3C4", "shadow": "#BBA49C" },
   "horn": { "base": "#3A3038", "shadow": "#221B24" }
+ },
+ "colorTokens": {
+  "--eye-base": "#FFF8EC",
+  "--eye-shadow": "#C9BFD6",
+  "--mouth-base": "#7A2434",
+  "--mouth-shadow": "#551826",
+  "--hat-base": "#E98A8E",
+  "--hat-shadow": "#B2566A",
+  "--fur-base": "#C98A52",
+  "--fur-shadow": "#8A5148",
+  "--fur-mark": "#F1E3C4",
+  "--fur-mark-shadow": "#BBA49C",
+  "--claw-base": "#3A3038",
+  "--claw-shadow": "#221B24",
+  "--rim-light": "none"
  }
 }

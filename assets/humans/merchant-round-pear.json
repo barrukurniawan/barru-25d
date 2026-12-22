@@ -1,0 +1,134 @@
+{
+ "id": "merchant-round-pear",
+ "category": "humans",
+ "title": "Round merchant in a fur collar",
+ "pack": "frontier",
+ "view": "front",
+ "shape": "pear",
+ "role": ["merchant"],
+ "use": "shop owner, trader, innkeeper, greedy official",
+ "tags": ["fat", "short", "trader", "merchant", "comic"],
+ "fitHeads": ["round", "square"],
+ "poses": {
+  "standing": {},
+  "hands-on-belly": {
+   "rightArm": 6,
+   "rightForearm": 62,
+   "leftArm": -6,
+   "leftForearm": -62
+  },
+  "offering": {
+   "rightArm": -10,
+   "rightForearm": -84
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 0.88,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "merchant-round-pear.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.88,
+ "measuredHeight": 0.88,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 560, "headScale": 0.7, "neckAngle": 0 },
+ "headScale": 0.7,
+ "zIndex": 40,
+ "supportedPoses": ["standing", "hands-on-belly", "offering", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "frontAccessories",
+   "z": 35
+  },
+  {
+   "id": "headSocket",
+   "z": 40
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 640 },
+  "leftShin": { "x": 516, "y": 1280 },
+  "leftLeg": { "x": 524, "y": 1180 },
+  "rightShin": { "x": 684, "y": 1280 },
+  "rightLeg": { "x": 676, "y": 1180 },
+  "legs": { "x": 600, "y": 1180 },
+  "torso": { "x": 600, "y": 1120 },
+  "leftHand": { "x": 354, "y": 1040 },
+  "leftForearm": { "x": 310, "y": 900 },
+  "leftUpperArm": { "x": 388, "y": 760 },
+  "leftArm": { "x": 388, "y": 760 },
+  "rightHand": { "x": 846, "y": 1040 },
+  "rightForearm": { "x": 890, "y": 900 },
+  "rightUpperArm": { "x": 812, "y": 760 },
+  "rightArm": { "x": 812, "y": 760 },
+  "frontAccessories": { "x": 600, "y": 640 },
+  "headSocket": { "x": 600, "y": 560 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 380, "y": 1123 },
+   "angle": -17,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 820, "y": 1123 },
+   "angle": 17,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#4F7F5E", "shadow": "#2F4F48" },
+  "secondary": { "base": "#5B4636", "shadow": "#33272A" },
+  "accent": { "base": "#E9C36A", "shadow": "#A97F43" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "fur": { "base": "#D9A04A", "shadow": "#97683A" },
+  "cloak": { "base": "#7B4A3C", "shadow": "#4A2C30" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#4F7F5E",
+  "--outfit-primary-shadow": "#2F4F48",
+  "--outfit-secondary": "#5B4636",
+  "--outfit-secondary-shadow": "#33272A",
+  "--outfit-accent": "#E9C36A",
+  "--outfit-accent-shadow": "#A97F43",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--outfit-fur": "#D9A04A",
+  "--outfit-fur-shadow": "#97683A",
+  "--outfit-cloak": "#7B4A3C",
+  "--outfit-cloak-shadow": "#4A2C30",
+  "--rim-light": "none"
+ }
+}

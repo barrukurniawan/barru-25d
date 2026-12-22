@@ -1,0 +1,47 @@
+{
+ "id": "coin-pouch",
+ "category": "living-and-props",
+ "title": "Coin pouch",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["prop"],
+ "family": "props-frontier-pack",
+ "handGripAnchor": { "x": 170, "y": 100 },
+ "poses": {},
+ "shape": "object",
+ "use": "payment, bribe, betrayal",
+ "tags": ["money", "gold", "pay", "bribe"],
+ "svg": "coin-pouch.svg",
+ "viewBox": [0, 0, 340, 380],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.26,
+ "measuredHeight": 0.26,
+ "ground": {
+  "y": 360
+ },
+ "socket": { "x": 170, "y": 100 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 170, "y": 100 }
+ },
+ "palette": {
+  "rope": { "base": "#D8C29A", "shadow": "#9C8372" },
+  "brass": { "base": "#E6B845", "shadow": "#A8752F" },
+  "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" }
+ },
+ "colorTokens": {
+  "--rope-base": "#D8C29A",
+  "--rope-shadow": "#9C8372",
+  "--brass-base": "#E6B845",
+  "--brass-shadow": "#A8752F",
+  "--outfit-leather": "#7A4A35",
+  "--outfit-leather-shadow": "#4C2B2B",
+  "--rim-light": "none"
+ }
+}

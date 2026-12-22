@@ -7,10 +7,13 @@
  "svg": "prop-goblet.svg",
  "viewBox": [0, 0, 200, 260],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.19,
+ "measuredHeight": 0.19,
  "ground": {
   "y": 260
  },
  "socket": { "x": 100, "y": 176 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "body",
@@ -23,5 +26,12 @@
  "palette": {
   "metal": { "base": "#F4D978", "shadow": "#C08F3A" },
   "mark": { "base": "#7A2434", "shadow": "#551826" }
+ },
+ "colorTokens": {
+  "--outfit-metal": "#F4D978",
+  "--outfit-metal-shadow": "#C08F3A",
+  "--fur-mark": "#7A2434",
+  "--fur-mark-shadow": "#551826",
+  "--rim-light": "none"
  }
 }

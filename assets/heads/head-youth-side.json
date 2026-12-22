@@ -9,10 +9,13 @@
  "svg": "head-youth-side.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.31,
+ "measuredHeight": 0.31,
  "ground": {
   "y": 400
  },
  "socket": { "x": 185, "y": 400 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "headBack",
@@ -60,5 +63,16 @@
   "hair": { "base": "#5A3428", "shadow": "#35202A" },
   "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
   "mouth": { "base": "#7A2434", "shadow": "#551826" }
+ },
+ "colorTokens": {
+  "--skin-base": "#EFA48C",
+  "--skin-shadow": "#B8646C",
+  "--hair-base": "#5A3428",
+  "--hair-shadow": "#35202A",
+  "--eye-base": "#FFF8EC",
+  "--eye-shadow": "#C9BFD6",
+  "--mouth-base": "#7A2434",
+  "--mouth-shadow": "#551826",
+  "--rim-light": "none"
  }
 }

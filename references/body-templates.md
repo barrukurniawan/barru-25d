@@ -6,6 +6,9 @@
 | Metadata | Meaning |
 |---|---|
 | `neckAnchor`, `headScale`, `zIndex` | the head socket. Chin lands about 20 units above the anchor |
+| `relativeHeight`, `measuredHeight` | 1.0 = 1260 units = 1.8 m; the validator compares both |
+| `poses` | named poses (`supportedPoses` in the registry): `pose: 'arms-up'` |
+| `handGripAnchor` | props of the frontier pack: point that sits in the fist |
 | `layers` | top-level groups with paint order; `optional: true` = hidden by default |
 | `joints` | pivot of every group that may turn: `leftArm > leftForearm > leftHand`, `legs > leftLeg > leftShin`, horse `frontNearLeg > frontNearLegLower`, ... |
 | `hands` | `relaxed`, `grip`, `open` for each hand, and the grip point |
@@ -24,6 +27,14 @@ drawBody(g, 'noble-pear', {                                          // g alread
 const king = bodyCard('noble-pear', { head: 'head-round' }, 900); layer.add(king.mesh); // each frame: king.redraw({ pose })
 ```
 Static picture without a film: `node tools/compose.mjs spec.json out.svg` (same keys, plus `body`; a list gives a line-up).
+
+## Contract v2 (CSS variables, rim, partial drawing)
+- Every colour is `var(--name, default)`; names are in `colorTokens`. Ink is a fixed `#141414`.
+- Every joint group has `data-pivot` and the same `transform-origin`, so CSS `transform: rotate()` works without extra numbers.
+- `rim: '#FFB066'` lights the hard rim paths (off by default). `only: ['frontLegs']` draws just those groups, for paws in front of a victim.
+- Head built in for `contract: 'animal-anatomy'`: `head`, `jaw` (negative/positive few degrees = roar), `frontNear`, `frontFar`.
+- `campfire-stylized`: `frame: t * 12` drives the loop.
+- Standalone SVG with a head: `node tools/mount-head.mjs rugged-fur-trapper head-trapper out.svg --outfit-primary=#3E6FC4 --outfit-primary-shadow=#2A4685`.
 
 ## Pose signs (degrees, clockwise is positive)
 - picture-right arm: negative lifts it outwards, `rightForearm` negative bends it up. Picture-left arm: the same with positive numbers.
@@ -44,7 +55,7 @@ drawBody(g, 'gaunt-elder-side', { head: 'head-elder-side', pose: gait.walkSide(u
 ```
 Running: `gait.runSide(u)` at about 2 cycles per second. Full code: `examples/body-side/film.js`.
 
-## Proportions of the seven bodies
+## Proportions of the seven original bodies
 Heads tall = body height / head height. The reference column was read by eye off contact sheets; the template column is measured. The templates are new drawings, not tracings.
 
 | Archetype | What the reference videos do with this type | Template: heads tall / full width in heads |

@@ -30,12 +30,15 @@
  "svg": "quadruped-generic.svg",
  "viewBox": [0, 0, 1300, 1000],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.6,
+ "measuredHeight": 0.6,
  "ground": {
   "y": 940
  },
- "neckAnchor": { "x": 1000, "y": 300 },
+ "neckAnchor": { "x": 1000, "y": 300, "headScale": 0.72, "neckAngle": 0 },
  "headScale": 0.72,
  "zIndex": 40,
+ "supportedPoses": [],
  "layers": [
   {
    "id": "tail",
@@ -87,5 +90,16 @@
   "mark": { "base": "#F1E3C4", "shadow": "#BBA49C" },
   "leather": { "base": "#A23B3B", "shadow": "#6C2433" },
   "metal": { "base": "#F4D978", "shadow": "#C08F3A" }
+ },
+ "colorTokens": {
+  "--fur-base": "#C98A52",
+  "--fur-shadow": "#8A5148",
+  "--fur-mark": "#F1E3C4",
+  "--fur-mark-shadow": "#BBA49C",
+  "--outfit-leather": "#A23B3B",
+  "--outfit-leather-shadow": "#6C2433",
+  "--outfit-metal": "#F4D978",
+  "--outfit-metal-shadow": "#C08F3A",
+  "--rim-light": "none"
  }
 }

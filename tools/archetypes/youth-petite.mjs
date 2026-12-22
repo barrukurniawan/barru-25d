@@ -16,6 +16,6 @@ export default {
       + A.shape([[338, 356, 1], [352, 344, 1], [400, 376], [448, 344, 1], [462, 356, 1], [400, 402]], 'accent', { sh: [14, 0], w: 5 });
     const cloak = A.shape([[330, 360], [470, 360], [550, 440], [590, 600], [612, 800, 1], [500, 822], [400, 808], [300, 822], [188, 800, 1], [210, 600], [250, 440]], 'cloak', { sh: [40, 0], lines: [[[[250, 520], [236, 640], [226, 780]], 4.5], [[[550, 520], [564, 640], [574, 780]], 4.5]] });
     const front = A.shape([[322, 384], [344, 342], [400, 392], [456, 342], [478, 384], [440, 424], [400, 440], [360, 424]], 'cloak', { sh: [18, 10], w: 6 }) + A.shape([[388, 424], [404, 426], [410, 500], [420, 540], [400, 544], [394, 500]], 'cloak', { sh: [6, 0], w: 5 }) + disc(A, 400, 426, 16, 15, 'cloak');
-    return [A.g('cloak_optional', [400, 360], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [400, 640], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [400, 640], torso, { z: 20 }), one(-1), one(1), A.g('cloakFront_optional', [400, 360], front, { z: 35, optional: true, hide: true })];
+    return [A.g('backCloak', [400, 360], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [400, 640], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [400, 640], torso, { z: 20 }), one(-1), one(1), A.g('frontAccessories', [400, 360], front, { z: 35, optional: true, hide: true })];
   }
 };

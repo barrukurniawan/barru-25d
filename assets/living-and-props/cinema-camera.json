@@ -1,0 +1,53 @@
+{
+ "id": "cinema-camera",
+ "category": "living-and-props",
+ "title": "Cinema camera",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["prop"],
+ "family": "props-frontier-pack",
+ "handGripAnchor": { "x": 330, "y": 400 },
+ "poses": {},
+ "shape": "object",
+ "use": "film set, reporter, behind the scenes",
+ "tags": ["camera", "film", "modern", "crew"],
+ "svg": "cinema-camera.svg",
+ "viewBox": [0, 0, 760, 560],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.4,
+ "measuredHeight": 0.4,
+ "ground": {
+  "y": 540
+ },
+ "socket": { "x": 330, "y": 400 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 330, "y": 400 }
+ },
+ "palette": {
+  "metal": { "base": "#4A4C60", "shadow": "#2A2B3C" },
+  "brass": { "base": "#E6B845", "shadow": "#A8752F" },
+  "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" },
+  "glass": { "base": "#8FB4E8", "shadow": "#4C6FB0" },
+  "flag": { "base": "#E0483B", "shadow": "#8E2A34" }
+ },
+ "colorTokens": {
+  "--outfit-metal": "#4A4C60",
+  "--outfit-metal-shadow": "#2A2B3C",
+  "--brass-base": "#E6B845",
+  "--brass-shadow": "#A8752F",
+  "--outfit-leather": "#7A4A35",
+  "--outfit-leather-shadow": "#4C2B2B",
+  "--glass-base": "#8FB4E8",
+  "--glass-shadow": "#4C6FB0",
+  "--flag-base": "#E0483B",
+  "--flag-shadow": "#8E2A34",
+  "--rim-light": "none"
+ }
+}

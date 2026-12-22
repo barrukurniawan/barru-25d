@@ -8,10 +8,13 @@
  "svg": "template-head.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.26,
+ "measuredHeight": 0.26,
  "ground": {
   "y": 400
  },
  "socket": { "x": 200, "y": 400 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "headBack",
@@ -48,5 +51,10 @@
  },
  "palette": {
   "skin": { "base": "#E8957F", "shadow": "#B05C62" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E8957F",
+  "--skin-shadow": "#B05C62",
+  "--rim-light": "none"
  }
 }

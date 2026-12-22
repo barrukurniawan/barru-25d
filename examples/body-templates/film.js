@@ -1,5 +1,5 @@
 // Same templates, new people: every 1.25 s only head, colours and prop change. Shows drawBody, gaits, hands, props and the fire loop.
-const INK = '#1A1A1A', DURATION = 7.5;
+const INK = '#141414', DURATION = 7.5;
 const ASSETS = ['hero-muscular', 'noble-pear', 'gaunt-elder', 'knight-armored', 'youth-petite', 'brute-colossal', 'warhorse', 'quadruped-generic', 'bird-generic', 'stylized-fire-smoke', 'organic-tree', 'organic-bush', 'head-square', 'head-round', 'head-long', 'head-elder', 'head-youth', 'head-helmet', 'head-horse', 'head-dog', 'head-bird', 'prop-sword', 'prop-goblet', 'prop-broom'];
 const SWAP = 1.25;
 // scene 1-3: one body, three people

@@ -7,10 +7,13 @@
  "svg": "prop-broom.svg",
  "viewBox": [0, 0, 240, 1100],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.86,
+ "measuredHeight": 0.86,
  "ground": {
   "y": 1100
  },
  "socket": { "x": 120, "y": 430 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "body",
@@ -24,5 +27,14 @@
   "leather": { "base": "#9A6A44", "shadow": "#643F36" },
   "accent": { "base": "#E0B45A", "shadow": "#A5733A" },
   "mark": { "base": "#D9533C", "shadow": "#962F3C" }
+ },
+ "colorTokens": {
+  "--outfit-leather": "#9A6A44",
+  "--outfit-leather-shadow": "#643F36",
+  "--outfit-accent": "#E0B45A",
+  "--outfit-accent-shadow": "#A5733A",
+  "--fur-mark": "#D9533C",
+  "--fur-mark-shadow": "#962F3C",
+  "--rim-light": "none"
  }
 }

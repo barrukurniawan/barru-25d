@@ -7,10 +7,13 @@
  "svg": "prop-sword.svg",
  "viewBox": [0, 0, 200, 900],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.69,
+ "measuredHeight": 0.69,
  "ground": {
   "y": 900
  },
  "socket": { "x": 100, "y": 790 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "body",
@@ -24,5 +27,13 @@
   "metal": { "base": "#C3CBE2", "shadow": "#7F88B4" },
   "accent": { "base": "#E6B845", "shadow": "#A8752F" },
   "leather": { "base": "#6B4436", "shadow": "#43292C" }
+ },
+ "colorTokens": {
+  "--outfit-metal": "#C3CBE2",
+  "--outfit-metal-shadow": "#7F88B4",
+  "--outfit-accent": "#E6B845",
+  "--outfit-accent-shadow": "#A8752F",
+  "--outfit-leather": "#6B4436",
+  "--outfit-leather-shadow": "#43292C"
  }
 }

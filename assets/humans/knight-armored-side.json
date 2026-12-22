@@ -12,15 +12,18 @@
  "svg": "knight-armored-side.svg",
  "viewBox": [0, 0, 1000, 1500],
  "unitsPerMeter": 700,
+ "relativeHeight": 1.06,
+ "measuredHeight": 1.06,
  "ground": {
   "y": 1440
  },
- "neckAnchor": { "x": 520, "y": 322 },
+ "neckAnchor": { "x": 520, "y": 322, "headScale": 0.66, "neckAngle": 0 },
  "headScale": 0.66,
  "zIndex": 40,
+ "supportedPoses": ["walkSide", "runSide"],
  "layers": [
   {
-   "id": "cloak_optional",
+   "id": "backCloak",
    "z": 0,
    "optional": true
   },
@@ -43,19 +46,24 @@
    "note": "cloth over the breastplate"
   },
   {
-   "id": "cloakFront_optional",
+   "id": "frontAccessories",
    "z": 26,
    "optional": true
   },
   {
    "id": "rightArm",
    "z": 30
+  },
+  {
+   "id": "headSocket",
+   "z": 40
   }
  ],
  "joints": {
-  "cloak_optional": { "x": 490, "y": 470 },
+  "backCloak": { "x": 490, "y": 470 },
   "leftHand": { "x": 590, "y": 874 },
   "leftForearm": { "x": 530, "y": 678 },
+  "leftUpperArm": { "x": 550, "y": 470 },
   "leftArm": { "x": 550, "y": 470 },
   "leftShin": { "x": 536, "y": 1150 },
   "leftLeg": { "x": 516, "y": 930 },
@@ -64,10 +72,12 @@
   "legs": { "x": 520, "y": 930 },
   "torso": { "x": 520, "y": 930 },
   "tabard_optional": { "x": 520, "y": 430 },
-  "cloakFront_optional": { "x": 490, "y": 470 },
+  "frontAccessories": { "x": 490, "y": 470 },
   "rightHand": { "x": 530, "y": 874 },
   "rightForearm": { "x": 470, "y": 678 },
-  "rightArm": { "x": 490, "y": 470 }
+  "rightUpperArm": { "x": 490, "y": 470 },
+  "rightArm": { "x": 490, "y": 470 },
+  "headSocket": { "x": 520, "y": 322 }
  },
  "hands": {
   "left": {
@@ -91,5 +101,22 @@
   "accent": { "base": "#E6B845", "shadow": "#A8752F" },
   "leather": { "base": "#6B4436", "shadow": "#43292C" },
   "cloak": { "base": "#2F4FB5", "shadow": "#1D2F7A" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E8957F",
+  "--skin-shadow": "#B05C62",
+  "--outfit-metal": "#C3CBE2",
+  "--outfit-metal-shadow": "#7F88B4",
+  "--outfit-secondary": "#565A80",
+  "--outfit-secondary-shadow": "#363A5C",
+  "--outfit-primary": "#C7473E",
+  "--outfit-primary-shadow": "#822B3C",
+  "--outfit-accent": "#E6B845",
+  "--outfit-accent-shadow": "#A8752F",
+  "--outfit-leather": "#6B4436",
+  "--outfit-leather-shadow": "#43292C",
+  "--outfit-cloak": "#2F4FB5",
+  "--outfit-cloak-shadow": "#1D2F7A",
+  "--rim-light": "none"
  }
 }

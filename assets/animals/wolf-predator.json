@@ -1,0 +1,111 @@
+{
+ "id": "wolf-predator",
+ "category": "animals",
+ "title": "Wolf, alert",
+ "pack": "frontier",
+ "contract": "animal-anatomy",
+ "view": "side, facing right",
+ "shape": "low wedge with a spiked ridge",
+ "role": ["threat"],
+ "use": "wolf, pack, night danger, scavenger",
+ "tags": ["wolf", "predator", "pack", "night", "fur"],
+ "scaleReference": {
+  "relativeHeight": 0.71,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "poses": {
+  "alert": {},
+  "stalk": {
+   "head": 16,
+   "tail": 10
+  },
+  "howl": {
+   "head": -48,
+   "jaw": 8
+  },
+  "snarl": {
+   "jaw": 22,
+   "head": 6
+  }
+ },
+ "svg": "wolf-predator.svg",
+ "viewBox": [0, 0, 1500, 1000],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.71,
+ "measuredHeight": 0.71,
+ "ground": {
+  "y": 940
+ },
+ "supportedPoses": ["alert", "stalk", "howl", "snarl"],
+ "layers": [
+  {
+   "id": "tail",
+   "z": 4
+  },
+  {
+   "id": "backLegs",
+   "z": 10
+  },
+  {
+   "id": "frontLegsFar",
+   "z": 15
+  },
+  {
+   "id": "frontLegs",
+   "z": 18
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "head",
+   "z": 25
+  }
+ ],
+ "joints": {
+  "furRuff": { "x": 900, "y": 320 },
+  "jaw": { "x": 1180, "y": 330 },
+  "eye": { "x": 1200, "y": 244 },
+  "tail": { "x": 350, "y": 400 },
+  "backFarLower": { "x": 470, "y": 640 },
+  "backFar": { "x": 500, "y": 440 },
+  "backNearLower": { "x": 440, "y": 660 },
+  "backNear": { "x": 420, "y": 440 },
+  "backLegs": { "x": 430, "y": 440 },
+  "frontFarLower": { "x": 1080, "y": 660 },
+  "frontFar": { "x": 1020, "y": 480 },
+  "frontLegsFar": { "x": 1000, "y": 480 },
+  "torso": { "x": 740, "y": 480 },
+  "head": { "x": 1070, "y": 340 },
+  "frontNearLower": { "x": 950, "y": 670 },
+  "frontNear": { "x": 930, "y": 470 },
+  "frontLegs": { "x": 930, "y": 480 }
+ },
+ "palette": {
+  "coat": { "base": "#7E88AE", "shadow": "#4C5480" },
+  "ruff": { "base": "#4A4C6A", "shadow": "#2B2C44" },
+  "mark": { "base": "#D5DAEA", "shadow": "#959DC2" },
+  "horn": { "base": "#EFE6D0", "shadow": "#B3A48C" },
+  "teeth": { "base": "#F5EBD2", "shadow": "#BCAE94" },
+  "iris": { "base": "#F2B635", "shadow": "#B0761F" },
+  "nose": { "base": "#2E2C3C", "shadow": "#17161F" }
+ },
+ "colorTokens": {
+  "--fur-base": "#7E88AE",
+  "--fur-shadow": "#4C5480",
+  "--ruff-base": "#4A4C6A",
+  "--ruff-shadow": "#2B2C44",
+  "--fur-mark": "#D5DAEA",
+  "--fur-mark-shadow": "#959DC2",
+  "--claw-base": "#EFE6D0",
+  "--claw-shadow": "#B3A48C",
+  "--teeth-base": "#F5EBD2",
+  "--teeth-shadow": "#BCAE94",
+  "--iris-base": "#F2B635",
+  "--iris-shadow": "#B0761F",
+  "--nose-base": "#2E2C3C",
+  "--nose-shadow": "#17161F",
+  "--rim-light": "none"
+ }
+}

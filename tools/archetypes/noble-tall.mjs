@@ -22,6 +22,6 @@ export default {
     const cloak = A.shape([[470, 480], [730, 480], [830, 560], [900, 800], [970, 1100], [1040, 1480, 1], [920, 1510], [280, 1510], [160, 1480, 1], [230, 1100], [300, 800], [370, 560]], 'cloak', { sh: [70, 0], lines: [[[[330, 760], [272, 1080], [232, 1440]], 6], [[[870, 760], [928, 1080], [968, 1440]], 6]] })
       + A.shape(mir([[600, 470], [690, 500], [752, 440], [800, 300, 1], [730, 270], [650, 330], [600, 400]], X), 'cloak', { sh: [40, 10], lines: [[[[470, 330], [500, 400], [540, 460]], 4.5], [[[730, 330], [700, 400], [660, 460]], 4.5]] });
     const front = [-1, 1].map(s => { const m = side(s); return A.shape([[...m([668, 470]), 1], [...m([724, 446]), 1], m([800, 484]), m([830, 560]), m([756, 580]), m([704, 534])], 'cloak', { sh: [22, 10], lines: [[[m([716, 476]), m([760, 510]), m([790, 556])], 4]] }); }).join('') + A.shape([[508, 512], [600, 556], [692, 512], [694, 526], [600, 572], [506, 526]], 'metal', { w: 5, sh: [20, 4] });
-    return [A.g('cloak_optional', [600, 490], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [600, 1100], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [600, 800], torso, { z: 20 }), one(-1), one(1), A.g('cloakFront_optional', [600, 490], front, { z: 35, optional: true, hide: true })];
+    return [A.g('backCloak', [600, 490], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [600, 1100], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [600, 800], torso, { z: 20 }), one(-1), one(1), A.g('frontAccessories', [600, 490], front, { z: 35, optional: true, hide: true })];
   }
 };

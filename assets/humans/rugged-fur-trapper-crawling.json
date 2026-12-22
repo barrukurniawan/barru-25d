@@ -1,0 +1,128 @@
+{
+ "id": "rugged-fur-trapper-crawling",
+ "category": "humans",
+ "title": "Trapper crawling, wrapped in a pelt",
+ "pack": "frontier",
+ "poseOf": "rugged-fur-trapper",
+ "variantOf": "rugged-fur-trapper",
+ "view": "side, facing right",
+ "shape": "fur dome on four limbs",
+ "role": ["protagonist"],
+ "use": "wounded man crawling, hiding under a pelt",
+ "tags": ["crawling", "wounded", "fur", "survivor"],
+ "fitHeads": ["trapper-side"],
+ "poses": {
+  "crawling-wrapped": {},
+  "crawl-reach": {
+   "rightArm": -26,
+   "rightForearm": -14,
+   "leftArm": 14,
+   "leftLeg": -10,
+   "rightLeg": 12
+  },
+  "crawl-pull": {
+   "rightArm": 16,
+   "rightForearm": 10,
+   "leftArm": -20,
+   "leftForearm": -10,
+   "leftLeg": 12,
+   "rightLeg": -8
+  }
+ },
+ "svg": "rugged-fur-trapper-crawling.svg",
+ "viewBox": [0, 0, 1600, 900],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.56,
+ "measuredHeight": 0.56,
+ "ground": {
+  "y": 840
+ },
+ "neckAnchor": { "x": 1250, "y": 470, "headScale": 0.68, "neckAngle": 38 },
+ "headScale": 0.68,
+ "zIndex": 34,
+ "supportedPoses": ["crawling-wrapped", "crawl-reach", "crawl-pull"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "leftArm",
+   "z": 5
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "headSocket",
+   "z": 34
+  },
+  {
+   "id": "frontAccessories",
+   "z": 36
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 700, "y": 400 },
+  "leftHand": { "x": 1260, "y": 716 },
+  "leftForearm": { "x": 1170, "y": 640 },
+  "leftUpperArm": { "x": 1210, "y": 520 },
+  "leftArm": { "x": 1210, "y": 520 },
+  "leftShin": { "x": 720, "y": 776 },
+  "leftLeg": { "x": 640, "y": 600 },
+  "rightShin": { "x": 640, "y": 776 },
+  "rightLeg": { "x": 560, "y": 600 },
+  "legs": { "x": 600, "y": 600 },
+  "torso": { "x": 800, "y": 560 },
+  "rightHand": { "x": 1170, "y": 716 },
+  "rightForearm": { "x": 1080, "y": 640 },
+  "rightUpperArm": { "x": 1120, "y": 520 },
+  "rightArm": { "x": 1120, "y": 520 },
+  "frontAccessories": { "x": 760, "y": 400 },
+  "headSocket": { "x": 1250, "y": 470 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 1321, "y": 767 },
+   "angle": -50,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 1231, "y": 767 },
+   "angle": -50,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#B98544", "shadow": "#7C5236" },
+  "secondary": { "base": "#5B4636", "shadow": "#33272A" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "fur": { "base": "#3B312F", "shadow": "#1E1819" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#B98544",
+  "--outfit-primary-shadow": "#7C5236",
+  "--outfit-secondary": "#5B4636",
+  "--outfit-secondary-shadow": "#33272A",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-fur": "#3B312F",
+  "--outfit-fur-shadow": "#1E1819",
+  "--rim-light": "none"
+ }
+}

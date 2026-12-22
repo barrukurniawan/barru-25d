@@ -11,9 +11,12 @@
  "svg": "organic-plant.svg",
  "viewBox": [0, 0, 1000, 900],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.62,
+ "measuredHeight": 0.62,
  "ground": {
   "y": 840
  },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "body",
@@ -40,5 +43,12 @@
  "palette": {
   "leaf": { "base": "#6FA25A", "shadow": "#3E6E52" },
   "leather": { "base": "#C06A4A", "shadow": "#7E3D3E" }
+ },
+ "colorTokens": {
+  "--leaf-base": "#6FA25A",
+  "--leaf-shadow": "#3E6E52",
+  "--outfit-leather": "#C06A4A",
+  "--outfit-leather-shadow": "#7E3D3E",
+  "--rim-light": "none"
  }
 }

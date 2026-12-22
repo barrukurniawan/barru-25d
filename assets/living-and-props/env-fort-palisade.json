@@ -1,0 +1,56 @@
+{
+ "id": "env-fort-palisade",
+ "category": "living-and-props",
+ "title": "Fort palisade, tileable",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["scenery"],
+ "shape": "spiked wall",
+ "use": "fort, camp wall, village edge. Repeat every 1200 units",
+ "tags": ["fort", "wall", "wood", "tile", "background"],
+ "tile": {
+  "axis": "x",
+  "every": 1200
+ },
+ "poses": {},
+ "svg": "env-fort-palisade.svg",
+ "viewBox": [0, 0, 1200, 1700],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1.23,
+ "measuredHeight": 1.23,
+ "ground": {
+  "y": 1680
+ },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "posts",
+   "z": 1
+  },
+  {
+   "id": "rails",
+   "z": 4
+  }
+ ],
+ "joints": {
+  "posts": { "x": 600, "y": 1680 },
+  "rails": { "x": 600, "y": 900 }
+ },
+ "palette": {
+  "wood": { "base": "#8A6A54", "shadow": "#553F40" },
+  "bark": { "base": "#5E4A4A", "shadow": "#372B35" },
+  "cut": { "base": "#D9B98C", "shadow": "#A98468" },
+  "rope": { "base": "#D8C29A", "shadow": "#9C8372" }
+ },
+ "colorTokens": {
+  "--wood-base": "#8A6A54",
+  "--wood-shadow": "#553F40",
+  "--bark-base": "#5E4A4A",
+  "--bark-shadow": "#372B35",
+  "--cut-base": "#D9B98C",
+  "--cut-shadow": "#A98468",
+  "--rope-base": "#D8C29A",
+  "--rope-shadow": "#9C8372",
+  "--rim-light": "none"
+ }
+}

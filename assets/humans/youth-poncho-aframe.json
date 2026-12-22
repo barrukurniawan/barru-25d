@@ -1,0 +1,127 @@
+{
+ "id": "youth-poncho-aframe",
+ "category": "humans",
+ "title": "Teenager in a fur poncho",
+ "pack": "frontier",
+ "view": "front",
+ "shape": "A-frame bell",
+ "role": ["teen", "sidekick"],
+ "use": "teenager, sidekick, apprentice, nervous witness",
+ "tags": ["young", "teen", "sidekick", "fur", "poncho", "nervous"],
+ "fitHeads": ["youth", "long"],
+ "poses": {
+  "standing": {},
+  "hands-up": {
+   "rightArm": -138,
+   "rightForearm": -16,
+   "leftArm": 138,
+   "leftForearm": 16
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 0.85,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "youth-poncho-aframe.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.85,
+ "measuredHeight": 0.85,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 570, "headScale": 0.62, "neckAngle": 0 },
+ "headScale": 0.62,
+ "zIndex": 40,
+ "supportedPoses": ["standing", "hands-up", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "frontAccessories",
+   "z": 36
+  },
+  {
+   "id": "headSocket",
+   "z": 40
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 640 },
+  "leftShin": { "x": 548, "y": 1210 },
+  "leftLeg": { "x": 558, "y": 1060 },
+  "rightShin": { "x": 652, "y": 1210 },
+  "rightLeg": { "x": 642, "y": 1060 },
+  "legs": { "x": 600, "y": 1060 },
+  "torso": { "x": 600, "y": 1000 },
+  "leftHand": { "x": 488, "y": 1024 },
+  "leftForearm": { "x": 484, "y": 880 },
+  "leftUpperArm": { "x": 532, "y": 720 },
+  "leftArm": { "x": 532, "y": 720 },
+  "rightHand": { "x": 712, "y": 1024 },
+  "rightForearm": { "x": 716, "y": 880 },
+  "rightUpperArm": { "x": 668, "y": 720 },
+  "rightArm": { "x": 668, "y": 720 },
+  "frontAccessories": { "x": 600, "y": 640 },
+  "headSocket": { "x": 600, "y": 570 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 490, "y": 1097 },
+   "angle": -2,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 710, "y": 1097 },
+   "angle": 2,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#B9BFD0", "shadow": "#7D83A3" },
+  "secondary": { "base": "#6A5A5C", "shadow": "#40363F" },
+  "accent": { "base": "#D8C9AC", "shadow": "#96867F" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "fur": { "base": "#DCE0EA", "shadow": "#9BA1C0" },
+  "mark": { "base": "#2C2A36", "shadow": "#17161E" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#B9BFD0",
+  "--outfit-primary-shadow": "#7D83A3",
+  "--outfit-secondary": "#6A5A5C",
+  "--outfit-secondary-shadow": "#40363F",
+  "--outfit-accent": "#D8C9AC",
+  "--outfit-accent-shadow": "#96867F",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-fur": "#DCE0EA",
+  "--outfit-fur-shadow": "#9BA1C0",
+  "--fur-mark": "#2C2A36",
+  "--fur-mark-shadow": "#17161E",
+  "--rim-light": "none"
+ }
+}

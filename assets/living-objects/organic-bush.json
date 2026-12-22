@@ -11,9 +11,12 @@
  "svg": "organic-bush.svg",
  "viewBox": [0, 0, 1100, 720],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.42,
+ "measuredHeight": 0.42,
  "ground": {
   "y": 660
  },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "body",
@@ -35,5 +38,12 @@
  "palette": {
   "leaf": { "base": "#4F8466", "shadow": "#2C5450" },
   "mark": { "base": "#D9533C", "shadow": "#962F3C" }
+ },
+ "colorTokens": {
+  "--leaf-base": "#4F8466",
+  "--leaf-shadow": "#2C5450",
+  "--fur-mark": "#D9533C",
+  "--fur-mark-shadow": "#962F3C",
+  "--rim-light": "none"
  }
 }

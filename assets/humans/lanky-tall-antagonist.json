@@ -1,0 +1,138 @@
+{
+ "id": "lanky-tall-antagonist",
+ "category": "humans",
+ "title": "Lanky antagonist, heavy fur coat",
+ "pack": "frontier",
+ "view": "front",
+ "shape": "long bent pole",
+ "role": ["antagonist"],
+ "use": "schemer, thief, cowardly partner, cruel officer",
+ "tags": ["tall", "thin", "villain", "antagonist", "fur", "frontier"],
+ "costumePreset": "fur-coat-heavy",
+ "costumePresets": {
+  "fur-coat-heavy": "lanky-tall-antagonist",
+  "military-tailcoat-xbelt": "lanky-tall-antagonist-military"
+ },
+ "fitHeads": ["long", "square"],
+ "poses": {
+  "standing": {},
+  "lean-on-tool": {
+   "rightArm": 8,
+   "rightForearm": 66,
+   "leftArm": -10,
+   "leftForearm": -62
+  },
+  "surrender": {
+   "rightArm": -140,
+   "rightForearm": -30,
+   "leftArm": 140,
+   "leftForearm": 30
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 1.15,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "lanky-tall-antagonist.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1.15,
+ "measuredHeight": 1.15,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 200, "headScale": 0.64, "neckAngle": 0 },
+ "headScale": 0.64,
+ "zIndex": 40,
+ "supportedPoses": ["standing", "lean-on-tool", "surrender", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "frontAccessories",
+   "z": 35
+  },
+  {
+   "id": "headSocket",
+   "z": 40
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 380 },
+  "leftShin": { "x": 544, "y": 1150 },
+  "leftLeg": { "x": 558, "y": 900 },
+  "rightShin": { "x": 656, "y": 1150 },
+  "rightLeg": { "x": 642, "y": 900 },
+  "legs": { "x": 600, "y": 900 },
+  "torso": { "x": 600, "y": 840 },
+  "leftHand": { "x": 410, "y": 990 },
+  "leftForearm": { "x": 388, "y": 700 },
+  "leftUpperArm": { "x": 456, "y": 450 },
+  "leftArm": { "x": 456, "y": 450 },
+  "rightHand": { "x": 790, "y": 990 },
+  "rightForearm": { "x": 812, "y": 700 },
+  "rightUpperArm": { "x": 744, "y": 450 },
+  "rightArm": { "x": 744, "y": 450 },
+  "frontAccessories": { "x": 600, "y": 380 },
+  "headSocket": { "x": 600, "y": 200 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 418, "y": 1090 },
+   "angle": -4,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 782, "y": 1090 },
+   "angle": 4,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#B3873F", "shadow": "#77553A" },
+  "secondary": { "base": "#54463F", "shadow": "#302729" },
+  "accent": { "base": "#A8B08C", "shadow": "#6E7468" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "fur": { "base": "#C2944A", "shadow": "#80593A" },
+  "cloak": { "base": "#6A5548", "shadow": "#3E3031" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#B3873F",
+  "--outfit-primary-shadow": "#77553A",
+  "--outfit-secondary": "#54463F",
+  "--outfit-secondary-shadow": "#302729",
+  "--outfit-accent": "#A8B08C",
+  "--outfit-accent-shadow": "#6E7468",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-fur": "#C2944A",
+  "--outfit-fur-shadow": "#80593A",
+  "--outfit-cloak": "#6A5548",
+  "--outfit-cloak-shadow": "#3E3031",
+  "--rim-light": "none"
+ }
+}

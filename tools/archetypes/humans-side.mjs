@@ -8,8 +8,8 @@ const off = (p, d) => [p[0] + d, p[1]];
 const sideOf = (f, o) => { const { draw, shape, neckAnchor, fitHeads, viewBox, view, ...rest } = f; return { ...rest, id: f.id + '-side', frontView: f.id, title: f.title + ', side view', shape, view: 'side, facing right', viewBox: o.vb, neckAnchor: { x: o.ax, y: neckAnchor.y }, fitHeads: fitHeads.map(h => h + '-side'),
   draw(A) { const far = (fn, d) => { A.far = true; const r = fn(d); A.far = false; return r; }, near = (fn) => fn(0);
     const mkArm = (name, z) => d => arm(A, -1, { ...o.arm(A, p => off(p, d)), name, z }), mkLeg = name => d => leg(A, 1, { ...o.leg(A, p => off(p, d)), name });
-    const [sx, sy] = o.arm(new Proxy(A, { get: (t, k) => k === 'shape' || k === 'limb' ? () => '' : t[k] }), p => p).S, hip = [o.ax, o.hip], mantle = z => A.g('cloakFront_optional', [sx, sy], o.front(A), { z, optional: true, hide: true });
-    return [A.g('cloak_optional', [sx, sy], o.cloak(A), { z: 0, optional: true, hide: true }), far(mkArm('left', 5), o.dArm ?? 40), A.g('legs', hip, far(mkLeg('left'), o.dLeg ?? 26) + near(mkLeg('right')), { z: 10 }), A.g('torso', hip, o.torso(A), { z: 20 }), ...(o.extra ? o.extra(A) : []), ...(o.frontUnder ? [mantle(26)] : []), near(mkArm('right', 30)), ...(o.frontUnder ? [] : [mantle(35)])]; } }; };
+    const [sx, sy] = o.arm(new Proxy(A, { get: (t, k) => k === 'shape' || k === 'limb' ? () => '' : t[k] }), p => p).S, hip = [o.ax, o.hip], mantle = z => A.g('frontAccessories', [sx, sy], o.front(A), { z, optional: true, hide: true });
+    return [A.g('backCloak', [sx, sy], o.cloak(A), { z: 0, optional: true, hide: true }), far(mkArm('left', 5), o.dArm ?? 40), A.g('legs', hip, far(mkLeg('left'), o.dLeg ?? 26) + near(mkLeg('right')), { z: 10 }), A.g('torso', hip, o.torso(A), { z: 20 }), ...(o.extra ? o.extra(A) : []), ...(o.frontUnder ? [mantle(26)] : []), near(mkArm('right', 30)), ...(o.frontUnder ? [] : [mantle(35)])]; } }; };
 const H = (x0, x1, y, n, a) => hem(x0, x1, y, n, a).map((p, i, q) => i === 0 || i === q.length - 1 ? [...p, 1] : p);
 export default [
   sideOf(hero, { vb: [0, 0, 1000, 1500], ax: 520, hip: 930,

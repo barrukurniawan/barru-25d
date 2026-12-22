@@ -1,0 +1,134 @@
+{
+ "id": "rugged-muscular-bare",
+ "category": "humans",
+ "title": "Rugged man, bare torso",
+ "pack": "frontier",
+ "view": "front",
+ "shape": "inverted trapezoid",
+ "role": ["protagonist", "survivor"],
+ "use": "survivor, wrestler, wounded hero, worker",
+ "tags": ["strong", "bare", "wounded", "worker", "frontier"],
+ "fitHeads": ["trapper", "square", "round"],
+ "poses": {
+  "standing": {},
+  "arms-up": {
+   "leftArm": 128,
+   "rightArm": -128,
+   "leftForearm": 40,
+   "rightForearm": -40
+  },
+  "lying-face-down": {
+   "leftArm": 104,
+   "rightArm": -104,
+   "leftForearm": 72,
+   "rightForearm": -72,
+   "leftLeg": 10,
+   "rightLeg": -5,
+   "leftShin": 74
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 1.03,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "rugged-muscular-bare.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1.03,
+ "measuredHeight": 1.03,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 366, "headScale": 0.68, "neckAngle": 0 },
+ "headScale": 0.68,
+ "zIndex": 32,
+ "supportedPoses": ["standing", "arms-up", "lying-face-down", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "headSocket",
+   "z": 32
+  },
+  {
+   "id": "frontAccessories",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 400 },
+  "leftShin": { "x": 500, "y": 1150 },
+  "leftLeg": { "x": 532, "y": 930 },
+  "rightShin": { "x": 700, "y": 1150 },
+  "rightLeg": { "x": 668, "y": 930 },
+  "legs": { "x": 600, "y": 930 },
+  "torso": { "x": 600, "y": 870 },
+  "leftHand": { "x": 320, "y": 892 },
+  "leftForearm": { "x": 300, "y": 690 },
+  "leftUpperArm": { "x": 362, "y": 470 },
+  "leftArm": { "x": 362, "y": 470 },
+  "rightHand": { "x": 880, "y": 892 },
+  "rightForearm": { "x": 900, "y": 690 },
+  "rightUpperArm": { "x": 838, "y": 470 },
+  "rightArm": { "x": 838, "y": 470 },
+  "frontAccessories": { "x": 600, "y": 400 },
+  "headSocket": { "x": 600, "y": 366 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 331, "y": 1002 },
+   "angle": -6,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 869, "y": 1002 },
+   "angle": 6,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "secondary": { "base": "#5B4636", "shadow": "#33272A" },
+  "accent": { "base": "#D8C9AC", "shadow": "#96867F" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "fur": { "base": "#3B312F", "shadow": "#1E1819" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-secondary": "#5B4636",
+  "--outfit-secondary-shadow": "#33272A",
+  "--outfit-accent": "#D8C9AC",
+  "--outfit-accent-shadow": "#96867F",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--outfit-fur": "#3B312F",
+  "--outfit-fur-shadow": "#1E1819",
+  "--rim-light": "none"
+ }
+}

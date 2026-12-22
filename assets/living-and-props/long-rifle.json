@@ -1,0 +1,51 @@
+{
+ "id": "long-rifle",
+ "category": "living-and-props",
+ "title": "Long rifle",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["prop"],
+ "family": "props-frontier-pack",
+ "handGripAnchor": { "x": 120, "y": 1040 },
+ "poses": {},
+ "shape": "object",
+ "use": "hunter, soldier, revenge",
+ "tags": ["rifle", "gun", "hunter", "weapon"],
+ "handGripAnchors": {
+  "trigger": { "x": 120, "y": 1040 },
+  "barrel": { "x": 112, "y": 640 }
+ },
+ "svg": "long-rifle.svg",
+ "viewBox": [0, 0, 240, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1.16,
+ "measuredHeight": 1.16,
+ "ground": {
+  "y": 1480
+ },
+ "socket": { "x": 120, "y": 1040 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 120, "y": 1040 }
+ },
+ "palette": {
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "brass": { "base": "#E6B845", "shadow": "#A8752F" },
+  "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" }
+ },
+ "colorTokens": {
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--brass-base": "#E6B845",
+  "--brass-shadow": "#A8752F",
+  "--outfit-leather": "#7A4A35",
+  "--outfit-leather-shadow": "#4C2B2B",
+  "--rim-light": "none"
+ }
+}

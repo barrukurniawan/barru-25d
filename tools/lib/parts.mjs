@@ -29,8 +29,8 @@ export function arm(A, side, o) {
   if (one) o.fo = [o.up.at(-1), ...o.fo.slice(1)];
   const fOpen = (one ? fo.replace('e', 's') : '') + (hOne ? 'e' : '');
   const fore = A.g(`${n}Forearm`, E, (hOne ? joint(A, W, o.fo.at(-1) / 2, o.sf) : '') + A.limb([E, mix(E, W, .5), W], o.fo, o.sf, { sh, marks: o.foreMarks, lines: o.foreLines, open: fOpen || undefined }) + hand(A, `${n}Hand`, W, a, o.hand, side, hs, o.pose, hOne) + (o.foreOver || ''));
-  const upper = A.limb([S, mix(S, E, .5), E], o.up, o.su, { sh, marks: o.upMarks, lines: o.upLines, open: one ? 'e' : undefined });
-  return A.g(`${n}Arm`, S, (one ? joint(A, E, o.up.at(-1) / 2, o.su) : '') + (o.foreFirst ? fore + upper : upper + fore) + (o.over || ''), { z: o.z ?? 30 });
+  const upper = A.limb([S, mix(S, E, .5), E], o.up, o.su, { sh, marks: o.upMarks, lines: o.upLines, open: one ? 'e' : undefined, capSide: o.melt ? (side < 0 ? 'L' : 'R') : undefined });
+  return A.g(`${n}Arm`, S, (one ? joint(A, E, o.up.at(-1) / 2, o.su) : '') + (o.foreFirst ? fore + A.g(`${n}UpperArm`, S, upper) : A.g(`${n}UpperArm`, S, upper) + fore) + (o.over || ''), { z: o.z ?? 30 });
 }
 // leg: hip H, knee K, ankle F
 export function leg(A, side, o) {

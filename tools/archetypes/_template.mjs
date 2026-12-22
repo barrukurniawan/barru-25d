@@ -16,8 +16,8 @@ const body = {
       + A.shape(mir([[500, 440], [560, 382, 1], [630, 410], [664, 480], [640, 660], [630, 880, 1], [500, 896]], X), 'primary', { sh: [50, 6], lines: [[[[440, 560], [446, 660], [438, 760]], 4.5], [[[560, 560], [554, 660], [562, 760]], 4.5]] })
       + belt(A, 366, 634, 770, 40, 10, 'leather', { buckle: 28, bs: 'leather' });
     const cloak = A.shape([[380, 400], [620, 400], [740, 520], [800, 900], [830, 1200, 1], [500, 1226], [170, 1200, 1], [200, 900], [260, 520]], 'cloak', { sh: [60, 0] });
-    return [   // back to front; z must rise. Required ids: torso, leftArm, rightArm, legs, cloak_optional
-      A.g('cloak_optional', [500, 400], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [500, 850], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [500, 850], torso, { z: 20 }), one(-1), one(1)];
+    return [   // back to front; z must rise. Required ids: torso, leftArm, rightArm, legs, backCloak
+      A.g('backCloak', [500, 400], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [500, 850], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [500, 850], torso, { z: 20 }), one(-1), one(1)];
   }
 };
 const head = { id: 'template-head', category: '_template', title: 'Template head', use: 'blank head for tracing: crown y 70, chin y 370, neck joint (200,400)', view: 'front', viewBox: [0, 0, 400, 480], ground: 400, socket: { x: 200, y: 400 }, fitBodies: ['any'], palette: { skin: ['#E8957F', '#B05C62'] },

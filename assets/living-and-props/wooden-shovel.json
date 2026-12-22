@@ -1,0 +1,44 @@
+{
+ "id": "wooden-shovel",
+ "category": "living-and-props",
+ "title": "Shovel",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["prop"],
+ "family": "props-frontier-pack",
+ "handGripAnchor": { "x": 130, "y": 420 },
+ "poses": {},
+ "shape": "object",
+ "use": "grave, treasure, work",
+ "tags": ["shovel", "dig", "grave", "work"],
+ "svg": "wooden-shovel.svg",
+ "viewBox": [0, 0, 260, 1300],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.98,
+ "measuredHeight": 0.98,
+ "ground": {
+  "y": 1280
+ },
+ "socket": { "x": 130, "y": 420 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 130, "y": 420 }
+ },
+ "palette": {
+  "wood": { "base": "#8A6A54", "shadow": "#553F40" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" }
+ },
+ "colorTokens": {
+  "--wood-base": "#8A6A54",
+  "--wood-shadow": "#553F40",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--rim-light": "none"
+ }
+}

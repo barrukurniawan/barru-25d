@@ -1,0 +1,69 @@
+{
+ "id": "maggot-unit",
+ "category": "animals",
+ "title": "Maggot, one",
+ "pack": "frontier",
+ "contract": "object",
+ "family": "maggot-swarm",
+ "view": "top",
+ "role": ["detail"],
+ "use": "crawling larvae, decay, medicine scene",
+ "tags": ["maggot", "larva", "insect", "loop"],
+ "shape": "curved capsule",
+ "poses": {
+  "crawl-0": {
+   "unit": {
+    "r": 0,
+    "sx": 1,
+    "sy": 1
+   }
+  },
+  "crawl-1": {
+   "unit": {
+    "r": 9,
+    "sx": 0.88,
+    "sy": 1.12
+   }
+  },
+  "crawl-2": {
+   "unit": {
+    "r": 0,
+    "sx": 1,
+    "sy": 1
+   }
+  },
+  "crawl-3": {
+   "unit": {
+    "r": -9,
+    "sx": 1.08,
+    "sy": 0.94
+   }
+  }
+ },
+ "svg": "maggot-unit.svg",
+ "viewBox": [0, 0, 260, 160],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.09,
+ "measuredHeight": 0.09,
+ "ground": {
+  "y": 150
+ },
+ "supportedPoses": ["crawl-0", "crawl-1", "crawl-2", "crawl-3"],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "unit": { "x": 130, "y": 94 },
+  "body": { "x": 130, "y": 90 }
+ },
+ "palette": {
+  "coat": { "base": "#F1E8D2", "shadow": "#B9AABF" }
+ },
+ "colorTokens": {
+  "--fur-base": "#F1E8D2",
+  "--fur-shadow": "#B9AABF"
+ }
+}

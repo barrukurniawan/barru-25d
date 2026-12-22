@@ -29,12 +29,15 @@
  "svg": "bird-generic.svg",
  "viewBox": [0, 0, 1000, 1000],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.58,
+ "measuredHeight": 0.58,
  "ground": {
   "y": 940
  },
- "neckAnchor": { "x": 690, "y": 262 },
+ "neckAnchor": { "x": 690, "y": 262, "headScale": 0.6, "neckAngle": 0 },
  "headScale": 0.6,
  "zIndex": 40,
+ "supportedPoses": [],
  "layers": [
   {
    "id": "farWing",
@@ -87,5 +90,14 @@
   "coat": { "base": "#4C5A8C", "shadow": "#2C3560" },
   "mark": { "base": "#7F8FC4", "shadow": "#525F96" },
   "horn": { "base": "#E6A23C", "shadow": "#A8692F" }
+ },
+ "colorTokens": {
+  "--fur-base": "#4C5A8C",
+  "--fur-shadow": "#2C3560",
+  "--fur-mark": "#7F8FC4",
+  "--fur-mark-shadow": "#525F96",
+  "--claw-base": "#E6A23C",
+  "--claw-shadow": "#A8692F",
+  "--rim-light": "none"
  }
 }

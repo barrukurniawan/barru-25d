@@ -1,0 +1,97 @@
+{
+ "id": "campfire-stylized",
+ "category": "living-and-props",
+ "title": "Campfire",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["light", "scenery"],
+ "shape": "spiked teardrop",
+ "use": "camp at night, warmth, signal, smoke on the horizon",
+ "tags": ["fire", "camp", "smoke", "night", "loop"],
+ "loop": {
+  "frames": 4,
+  "fps": 8,
+  "layers": ["flameOuter", "flameMid", "flameCore", "smokePlume"]
+ },
+ "poses": {
+  "burn": {},
+  "embers": {
+   "flameOuter": {
+    "sx": 0.6,
+    "sy": 0.3
+   },
+   "flameMid": {
+    "sx": 0.6,
+    "sy": 0.3
+   },
+   "flameCore": {
+    "sx": 0.7,
+    "sy": 0.3
+   }
+  }
+ },
+ "svg": "campfire-stylized.svg",
+ "viewBox": [0, 0, 800, 1300],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.98,
+ "measuredHeight": 0.98,
+ "ground": {
+  "y": 1280
+ },
+ "supportedPoses": ["burn", "embers"],
+ "layers": [
+  {
+   "id": "smokePlume",
+   "z": 1
+  },
+  {
+   "id": "flameOuter",
+   "z": 5
+  },
+  {
+   "id": "flameMid",
+   "z": 6
+  },
+  {
+   "id": "flameCore",
+   "z": 7
+  },
+  {
+   "id": "woodLogs",
+   "z": 10
+  }
+ ],
+ "joints": {
+  "smokePlume": { "x": 400, "y": 560 },
+  "flameOuter": { "x": 400, "y": 1160 },
+  "flameMid": { "x": 400, "y": 1160 },
+  "flameCore": { "x": 400, "y": 1160 },
+  "woodLogs": { "x": 400, "y": 1200 }
+ },
+ "palette": {
+  "bark": { "base": "#5E4A4A", "shadow": "#372B35" },
+  "cut": { "base": "#D9B98C", "shadow": "#A98468" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "flame-outer": { "base": "#E8542F", "shadow": "#A92F3A" },
+  "flame-mid": { "base": "#F59A2E", "shadow": "#D66A2A" },
+  "flame-core": { "base": "#FFE48A", "shadow": "#F3B944" },
+  "smoke": { "base": "#A9B3D6", "shadow": "#7480AE" }
+ },
+ "colorTokens": {
+  "--bark-base": "#5E4A4A",
+  "--bark-shadow": "#372B35",
+  "--cut-base": "#D9B98C",
+  "--cut-shadow": "#A98468",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--flame-outer-base": "#E8542F",
+  "--flame-outer-shadow": "#A92F3A",
+  "--flame-mid-base": "#F59A2E",
+  "--flame-mid-shadow": "#D66A2A",
+  "--flame-core-base": "#FFE48A",
+  "--flame-core-shadow": "#F3B944",
+  "--smoke-base": "#A9B3D6",
+  "--smoke-shadow": "#7480AE",
+  "--rim-light": "none"
+ }
+}

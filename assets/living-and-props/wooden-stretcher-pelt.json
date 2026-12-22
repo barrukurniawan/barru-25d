@@ -1,0 +1,71 @@
+{
+ "id": "wooden-stretcher-pelt",
+ "category": "living-and-props",
+ "title": "Wooden stretcher with a pelt",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["prop"],
+ "shape": "flat ladder",
+ "use": "carry a wounded person, burial, travois",
+ "tags": ["stretcher", "wood", "rope", "pelt", "wounded"],
+ "poses": {},
+ "handGripAnchor": { "x": 90, "y": 330 },
+ "handGripAnchors": {
+  "left": { "x": 90, "y": 330 },
+  "right": { "x": 1710, "y": 330 }
+ },
+ "svg": "wooden-stretcher-pelt.svg",
+ "viewBox": [0, 0, 1800, 520],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.26,
+ "measuredHeight": 0.26,
+ "ground": {
+  "y": 500
+ },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "poleFar",
+   "z": 1
+  },
+  {
+   "id": "crossbars",
+   "z": 3
+  },
+  {
+   "id": "pelt_optional",
+   "z": 5,
+   "optional": true
+  },
+  {
+   "id": "poleNear",
+   "z": 8
+  }
+ ],
+ "joints": {
+  "poleFar": { "x": 900, "y": 270 },
+  "crossbars": { "x": 900, "y": 300 },
+  "pelt_optional": { "x": 900, "y": 280 },
+  "poleNear": { "x": 900, "y": 340 }
+ },
+ "palette": {
+  "wood": { "base": "#8A6A54", "shadow": "#553F40" },
+  "bark": { "base": "#5E4A4A", "shadow": "#372B35" },
+  "cut": { "base": "#D9B98C", "shadow": "#A98468" },
+  "rope": { "base": "#D8C29A", "shadow": "#9C8372" },
+  "fur": { "base": "#6A4D3C", "shadow": "#3F2E2E" }
+ },
+ "colorTokens": {
+  "--wood-base": "#8A6A54",
+  "--wood-shadow": "#553F40",
+  "--bark-base": "#5E4A4A",
+  "--bark-shadow": "#372B35",
+  "--cut-base": "#D9B98C",
+  "--cut-shadow": "#A98468",
+  "--rope-base": "#D8C29A",
+  "--rope-shadow": "#9C8372",
+  "--outfit-fur": "#6A4D3C",
+  "--outfit-fur-shadow": "#3F2E2E",
+  "--rim-light": "none"
+ }
+}

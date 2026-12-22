@@ -1,9 +1,11 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with a library of headless body templates (7 human archetypes, horse, four-legged animal, bird, fire, plants) where only head, costume colour and props change per video. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with a library of headless body templates (20+ human bodies, colossal grizzly, wolf, horse, bird, campfire, frontier props) where only head, costume colour and props change per video. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
+
+For camera work, attacks, chases and shot lists also read `cinematic/SKILL.md`.
 
 ## Characters: ALWAYS from the template library
 Never draw a new body for a video. Take one from `registry.json`, then change only **head/face, costume colours and props**. Details, API and pose numbers: `references/body-templates.md`.
@@ -23,16 +25,33 @@ Never draw a new body for a video. Take one from `registry.json`, then change on
 | horse / dog, wolf, cat, goat / any bird | `warhorse` / `quadruped-generic` / `bird-generic` | |
 | fire and smoke / tree, bush, plant | `stylized-fire-smoke` / `organic-tree`, `organic-bush`, `organic-plant` | |
 
-3. **Mount the head on `neckAnchor`.** The head is its own drawing in a 400 x 480 box, crown y 70, chin y 370, neck joint (200,400). Placement is always `translate(neckAnchor) scale(headScale) translate(-200,-400)`, painted at layer `zIndex`. Do not stretch, do not move the anchor, do not redraw the neck; tilt with `headRotation` (max +-15 degrees). Named characters get their own new head (start from `assets/_template/template-head.svg`); `assets/heads/` are only examples.
-4. **Costume = colour slots** (`primary`, `secondary`, `accent`, `leather`, `metal`, `cloak`, `skin`) plus the `*_optional` layers. Give the base colour, the shadow tone is derived. One dominant colour per character.
+   **By role** (filter `registry.json` on `role`):
+
+| Role in the story | Take | relativeHeight |
+|---|---|---|
+| protagonist, survivor | `rugged-fur-trapper` (+ `-crawling`), `rugged-muscular-bare` (+ `-back`) | 1.05, 1.03 |
+| boss, employer | `aristocrat-tall-slim` | 1.12 |
+| antagonist | `lanky-tall-antagonist` (preset fur-coat-heavy), `lanky-tall-antagonist-military` (preset military-tailcoat-xbelt) | 1.15 |
+| teen, sidekick | `youth-poncho-aframe` | 0.85 |
+| merchant | `merchant-round-pear` | 0.88 |
+| extras, platoon | `crowd-standard-cloaked-*`, `soldier-uniform-base-*` with `short` / `medium` / `stocky`; mix all three, never three alike side by side | 0.90 / 1.00 / 0.96 |
+| modern crew | `modern-crew-operator` (pose `tool-on-shoulder`) | 1.00 |
+| colossal threat | `grizzly-colossal`, `grizzly-colossal-front` | 2.20 |
+| pack threat | `wolf-predator` | 0.71 |
+| scenery, props | `campfire-stylized`, `mossy-rotten-log`, `wooden-stretcher-pelt`, `env-fort-palisade`, `long-rifle`, `wooden-shovel`, `coin-pouch`, `cinema-camera`, `gold-trophy`, `maggot-*`, `organic-carcass-ribcage` | see registry |
+
+   **Scale is fixed.** 1.0 = 1260 units = 1.8 m. Draw every asset of a shot at the SAME pixels per unit and the ratio is right by itself (bear 2.2, teen 0.85). Never resize one character to fill the frame: move the camera or change its depth `d`.
+3. **Mount the head on `neckAnchor`.** The head is its own drawing in a 400 x 480 box, crown y 70, chin y 370, neck joint (200,400). Placement is always `translate(neckAnchor) rotate(neckAngle) scale(headScale) translate(-200,-400)`, painted at layer `zIndex`. Do not stretch, do not move the anchor, do not redraw the neck; tilt with `headRotation` (max +-15 degrees). Named characters get their own new head (start from `assets/_template/template-head.svg`); `assets/heads/` are only examples.
+   Outside this engine (Remotion, HTML): put the head's children inside `<g id="neckAnchor">`, it is already transformed. `node tools/mount-head.mjs <body> <head> out.svg` does it.
+4. **Costume = colour slots** (`primary`, `secondary`, `accent`, `leather`, `metal`, `cloak`, `skin`) plus the `*_optional` layers. Give the base colour, the shadow tone is derived. In plain SVG/CSS override the variables on a wrapper, always base AND shadow: `--skin-base`, `--skin-shadow`, `--outfit-primary`, `--outfit-primary-shadow`, ... (names per asset: `colorTokens`). Rim light: `rim: '#FFB066'` here, `--rim-light` in CSS; one colour per scene, off by default. Ink has no variable: never recolour it. One dominant colour per character.
 5. **Props** go in a hand: `props: [{ id, hand: 'right', angle }]`. The hand closes by itself.
 6. In `film.js`: `const ASSETS = ['hero-muscular', 'head-square', 'prop-sword']`, then `drawBody(g, id, {...})` or `bodyCard(id, {...})` for the 3D set. Working example: `examples/body-templates/`.
 
 **Forbidden:** changing outline colour or width, gradients, blur or glow inside a character, a third shadow tone, cross-hatching, editing the points of a template for one video, putting a head or face inside a body file, using another character's face from the reference videos. If no body fits, add a new archetype with `assets/_template/README.md`, and `node tools/validate-assets.mjs` must print `ok`.
 
-**Views:** every human also has a side view: add `-side` to the body AND to the head (`hero-muscular-side` + `head-square-side`), facing right; mirror with `scale(-1, 1)`. Front view for talking and walking at the lens, side view for walking past, running, two people facing each other. Cut between the views, never blend them. A named character needs both a front and a profile head. Move with `gait.walkSide` / `gait.runSide`.
+**Views:** the seven bodies of the first table also have a side view: add `-side` to the body AND to the head (`hero-muscular-side` + `head-square-side`), facing right; mirror with `scale(-1, 1)`. Front view for talking and walking at the lens, side view for walking past, running, two people facing each other. Cut between the views, never blend them. A named character needs both a front and a profile head. Move with `gait.walkSide` / `gait.runSide`.
 
-**Limits:** no back view or 3/4 view of people yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
+**Limits:** back view only for `rugged-muscular-bare-back`, no 3/4 views, frontier bodies have no walking side view yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
 
 ## Film
 
@@ -42,6 +61,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/kucing-pasar/` - animal hero, running crowd, chase, body turn, two sets, reveal
 - `examples/body-templates/` - the template library moving: head swap, props, horse, bird, fire
 - `examples/body-side/` - side views walking and running
+- `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
 **What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a body turn made of three drawn views and a crowd of about six moving people. It does not get smooth in-between body rotation, crowds of hundreds or costume morphs. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
@@ -85,6 +105,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
 | `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
 | `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, walkSide, runSide, gallop, flap): plays the SVG templates with moving joints |
+| `engine/multiplane.js` | `Multi.frame`, `multiKeys`, `shake`, `grassRow`, `flatShadow`: flat planes at real distances, sharp at any zoom |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 

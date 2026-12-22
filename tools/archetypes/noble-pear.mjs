@@ -24,6 +24,6 @@ export default {
       + ruff(A, 600, 528, 168, 60) + neck;
     const cloak = A.shape([[480, 500], [720, 500], [850, 600], [960, 800], [1040, 1050], [1090, 1400, 1], [960, 1424], [240, 1424], [110, 1400, 1], [160, 1050], [240, 800], [350, 600]], 'cloak', { sh: [70, 10], shades: [[[260, 1000], [600, 900], [940, 1000], [960, 1440], [240, 1440]]], marks: ticks([130, 760, 280, 1380], 12, { len: 26, w: 9, spread: .2, seed: 8 }) + ticks([930, 760, 1070, 1380], 12, { len: 26, w: 9, spread: .2, seed: 9 }) });
     const front = A.shape([[470, 508], [540, 560], [600, 572], [660, 560], [730, 508], [838, 580], [892, 700], [800, 752], [700, 700], [600, 690], [500, 700], [400, 752], [308, 700], [362, 580]], 'cloak', { sh: [46, 20], marks: ticks([340, 560, 860, 720], 26, { len: 24, w: 9, spread: .25, seed: 12 }), lines: [[[[480, 560], [470, 640], [480, 696]], 4], [[[720, 560], [730, 640], [720, 696]], 4]] }) + disc(A, 600, 600, 34, 34, 'metal');
-    return [A.g('cloak_optional', [600, 500], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [600, 1130], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [600, 1150], torso, { z: 20 }), one(-1), one(1), A.g('cloakFront_optional', [600, 500], front, { z: 35, optional: true, hide: true })];
+    return [A.g('backCloak', [600, 500], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [600, 1130], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [600, 1150], torso, { z: 20 }), one(-1), one(1), A.g('frontAccessories', [600, 500], front, { z: 35, optional: true, hide: true })];
   }
 };

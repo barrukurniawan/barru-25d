@@ -8,10 +8,13 @@
  "svg": "head-helmet.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.31,
+ "measuredHeight": 0.31,
  "ground": {
   "y": 400
  },
  "socket": { "x": 200, "y": 400 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "headBack",
@@ -36,5 +39,14 @@
   "hat": { "base": "#D9533C", "shadow": "#962F3C" },
   "metal": { "base": "#C3CBE2", "shadow": "#7F88B4" },
   "accent": { "base": "#E6B845", "shadow": "#A8752F" }
+ },
+ "colorTokens": {
+  "--hat-base": "#D9533C",
+  "--hat-shadow": "#962F3C",
+  "--outfit-metal": "#C3CBE2",
+  "--outfit-metal-shadow": "#7F88B4",
+  "--outfit-accent": "#E6B845",
+  "--outfit-accent-shadow": "#A8752F",
+  "--rim-light": "none"
  }
 }

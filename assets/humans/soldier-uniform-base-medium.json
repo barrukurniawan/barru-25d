@@ -1,0 +1,129 @@
+{
+ "id": "soldier-uniform-base-medium",
+ "category": "humans",
+ "title": "Soldier, medium",
+ "pack": "frontier",
+ "view": "front",
+ "family": "soldier-uniform-base",
+ "shape": "block, medium",
+ "role": ["extra"],
+ "use": "platoon, guard, firing squad",
+ "tags": ["extra", "crowd", "medium", "army"],
+ "fitHeads": ["square", "round", "long"],
+ "poses": {
+  "standing": {},
+  "salute": {
+   "rightArm": -70,
+   "rightForearm": -150
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 1,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "soldier-uniform-base-medium.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1,
+ "measuredHeight": 1,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 392, "headScale": 0.64, "neckAngle": 0 },
+ "headScale": 0.64,
+ "zIndex": 40,
+ "supportedPoses": ["standing", "salute", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "frontAccessories",
+   "z": 28
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "headSocket",
+   "z": 40
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 452 },
+  "leftShin": { "x": 538, "y": 1183 },
+  "leftLeg": { "x": 546, "y": 966 },
+  "rightShin": { "x": 662, "y": 1183 },
+  "rightLeg": { "x": 654, "y": 966 },
+  "legs": { "x": 600, "y": 966 },
+  "torso": { "x": 600, "y": 906 },
+  "leftHand": { "x": 442, "y": 906 },
+  "leftForearm": { "x": 434, "y": 719 },
+  "leftUpperArm": { "x": 472, "y": 521 },
+  "leftArm": { "x": 472, "y": 521 },
+  "rightHand": { "x": 758, "y": 906 },
+  "rightForearm": { "x": 766, "y": 719 },
+  "rightUpperArm": { "x": 728, "y": 521 },
+  "rightArm": { "x": 728, "y": 521 },
+  "frontAccessories": { "x": 600, "y": 452 },
+  "headSocket": { "x": 600, "y": 392 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 445, "y": 986 },
+   "angle": -2,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 755, "y": 986 },
+   "angle": 2,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#41609F", "shadow": "#29396B" },
+  "secondary": { "base": "#8C93AE", "shadow": "#5B6086" },
+  "accent": { "base": "#F1EADB", "shadow": "#B1A8B4" },
+  "leather": { "base": "#2B2730", "shadow": "#16131B" },
+  "metal": { "base": "#E6B845", "shadow": "#A8752F" },
+  "cloak": { "base": "#6A5548", "shadow": "#3E3031" },
+  "sash": { "base": "#C4483C", "shadow": "#7F2A37" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#41609F",
+  "--outfit-primary-shadow": "#29396B",
+  "--outfit-secondary": "#8C93AE",
+  "--outfit-secondary-shadow": "#5B6086",
+  "--outfit-accent": "#F1EADB",
+  "--outfit-accent-shadow": "#B1A8B4",
+  "--outfit-leather": "#2B2730",
+  "--outfit-leather-shadow": "#16131B",
+  "--outfit-metal": "#E6B845",
+  "--outfit-metal-shadow": "#A8752F",
+  "--outfit-cloak": "#6A5548",
+  "--outfit-cloak-shadow": "#3E3031",
+  "--sash-base": "#C4483C",
+  "--sash-shadow": "#7F2A37",
+  "--rim-light": "none"
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "id": "grizzly-colossal",
+ "category": "animals",
+ "title": "Colossal grizzly, reared and roaring",
+ "pack": "frontier",
+ "contract": "animal-anatomy",
+ "role": ["threat", "boss"],
+ "use": "colossal predator, nature as the enemy, monster",
+ "tags": ["bear", "giant", "predator", "roar", "attack", "fur"],
+ "view": "side, facing right",
+ "shape": "mountain with a hump",
+ "scaleReference": {
+  "relativeHeight": 2.2,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "poses": {
+  "roar": {
+   "jaw": 0
+  },
+  "jaw-closed": {
+   "jaw": -40
+  },
+  "swipe": {
+   "frontNear": -42,
+   "frontNearLower": -20
+  },
+  "hug": {
+   "frontNear": 0
+  },
+  "lean-in": {
+   "head": 14,
+   "torso": 4
+  }
+ },
+ "svg": "grizzly-colossal.svg",
+ "viewBox": [0, 0, 2500, 3000],
+ "unitsPerMeter": 700,
+ "relativeHeight": 2.2,
+ "measuredHeight": 2.2,
+ "ground": {
+  "y": 2900
+ },
+ "supportedPoses": ["roar", "jaw-closed", "swipe", "hug", "lean-in"],
+ "layers": [
+  {
+   "id": "tail",
+   "z": 4
+  },
+  {
+   "id": "backLegs",
+   "z": 10
+  },
+  {
+   "id": "frontLegsFar",
+   "z": 15,
+   "note": "far foreleg: draw a victim between this and frontLegs"
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "head",
+   "z": 25
+  },
+  {
+   "id": "frontLegs",
+   "z": 30
+  },
+  {
+   "id": "rimLight",
+   "z": 32,
+   "note": "extra hard light along the back"
+  }
+ ],
+ "joints": {
+  "furRuff": { "x": 900, "y": 600 },
+  "jaw": { "x": 1560, "y": 880 },
+  "eye": { "x": 1700, "y": 580 },
+  "tail": { "x": 330, "y": 2060 },
+  "backFar": { "x": 1130, "y": 2150 },
+  "backNear": { "x": 640, "y": 2150 },
+  "backLegs": { "x": 800, "y": 2150 },
+  "frontFarClaws": { "x": 2050, "y": 1400 },
+  "frontFarLower": { "x": 1560, "y": 1440 },
+  "frontFar": { "x": 1360, "y": 1130 },
+  "frontLegsFar": { "x": 1380, "y": 1100 },
+  "torso": { "x": 900, "y": 2100 },
+  "head": { "x": 1330, "y": 700 },
+  "frontNearClaws": { "x": 1840, "y": 1640 },
+  "frontNearLower": { "x": 1160, "y": 1700 },
+  "frontNear": { "x": 960, "y": 1180 },
+  "frontLegs": { "x": 960, "y": 1180 },
+  "rimLight": { "x": 900, "y": 600 }
+ },
+ "palette": {
+  "coat": { "base": "#3D322E", "shadow": "#1D1717" },
+  "ruff": { "base": "#A9B8E2", "shadow": "#7482B8" },
+  "mark": { "base": "#8E97BC", "shadow": "#656D97" },
+  "horn": { "base": "#F0E4BE", "shadow": "#BBA57A" },
+  "teeth": { "base": "#EDBE3E", "shadow": "#B07F2C" },
+  "mouth": { "base": "#E0705A", "shadow": "#8C2F3C" },
+  "gum": { "base": "#5871B4", "shadow": "#3A4A82" },
+  "iris": { "base": "#F08A2C", "shadow": "#B5541F" },
+  "nose": { "base": "#4A5178", "shadow": "#2A2F4C" }
+ },
+ "colorTokens": {
+  "--fur-base": "#3D322E",
+  "--fur-shadow": "#1D1717",
+  "--ruff-base": "#A9B8E2",
+  "--ruff-shadow": "#7482B8",
+  "--fur-mark": "#8E97BC",
+  "--fur-mark-shadow": "#656D97",
+  "--claw-base": "#F0E4BE",
+  "--claw-shadow": "#BBA57A",
+  "--teeth-base": "#EDBE3E",
+  "--teeth-shadow": "#B07F2C",
+  "--mouth-base": "#E0705A",
+  "--mouth-shadow": "#8C2F3C",
+  "--gum-base": "#5871B4",
+  "--gum-shadow": "#3A4A82",
+  "--iris-base": "#F08A2C",
+  "--iris-shadow": "#B5541F",
+  "--nose-base": "#4A5178",
+  "--nose-shadow": "#2A2F4C",
+  "--rim-light": "none"
+ }
+}

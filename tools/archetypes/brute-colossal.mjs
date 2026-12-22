@@ -20,6 +20,6 @@ export default {
     const fur = jag([[560, 330], [700, 420], [840, 330], [1000, 330], [1140, 420], [1220, 560], [1120, 640], [980, 600], [860, 600], [700, 560], [540, 600], [420, 600], [280, 640], [180, 560], [260, 420], [400, 330]], 20, 40, 6);
     const front = A.shape(fur, 'cloak', { sh: [30, 26], marks: ticks([220, 380, 1180, 600], 60, { len: 26, w: 5, seed: 7, ang: 1.7 }) }) + disc(A, 700, 536, 36, 36, 'metal');
     const cloak = A.shape([[420, 360], [980, 360], [1180, 520], [1250, 800], [1290, 1150], [1310, 1370, 1], [1150, 1400], [250, 1400], [90, 1370, 1], [110, 1150], [150, 800], [220, 520]], 'cloak', { sh: [80, 0], lines: [[[[200, 700], [170, 960], [160, 1300]], 6], [[[1200, 700], [1230, 960], [1240, 1300]], 6]] });
-    return [A.g('cloak_optional', [700, 380], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [700, 1080], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [700, 1080], torso, { z: 20 }), A.g('shirt_optional', [700, 1080], shirt, { z: 21, optional: true, hide: true, note: 'closes the open vest' }), one(-1), one(1), A.g('cloakFront_optional', [700, 380], front, { z: 35, optional: true, hide: true })];
+    return [A.g('backCloak', [700, 380], cloak, { z: 0, optional: true, hide: true }), A.g('legs', [700, 1080], oneLeg(-1) + oneLeg(1), { z: 10 }), A.g('torso', [700, 1080], torso, { z: 20 }), A.g('shirt_optional', [700, 1080], shirt, { z: 21, optional: true, hide: true, note: 'closes the open vest' }), one(-1), one(1), A.g('frontAccessories', [700, 380], front, { z: 35, optional: true, hide: true })];
   }
 };

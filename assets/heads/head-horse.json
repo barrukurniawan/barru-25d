@@ -8,10 +8,13 @@
  "svg": "head-horse.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.31,
+ "measuredHeight": 0.31,
  "ground": {
   "y": 400
  },
  "socket": { "x": 110, "y": 200 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "headBack",
@@ -55,5 +58,18 @@
   "coat": { "base": "#A5673F", "shadow": "#6B3A36" },
   "mark": { "base": "#2B2230", "shadow": "#17121C" },
   "leather": { "base": "#6B4436", "shadow": "#43292C" }
+ },
+ "colorTokens": {
+  "--eye-base": "#FFF8EC",
+  "--eye-shadow": "#C9BFD6",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--fur-base": "#A5673F",
+  "--fur-shadow": "#6B3A36",
+  "--fur-mark": "#2B2230",
+  "--fur-mark-shadow": "#17121C",
+  "--outfit-leather": "#6B4436",
+  "--outfit-leather-shadow": "#43292C",
+  "--rim-light": "none"
  }
 }

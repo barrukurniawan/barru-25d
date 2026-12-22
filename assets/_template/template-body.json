@@ -11,15 +11,18 @@
  "svg": "template-body.svg",
  "viewBox": [0, 0, 1000, 1400],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.84,
+ "measuredHeight": 0.84,
  "ground": {
   "y": 1340
  },
- "neckAnchor": { "x": 500, "y": 340 },
+ "neckAnchor": { "x": 500, "y": 340, "headScale": 0.68, "neckAngle": 0 },
  "headScale": 0.68,
  "zIndex": 40,
+ "supportedPoses": [],
  "layers": [
   {
-   "id": "cloak_optional",
+   "id": "backCloak",
    "z": 0,
    "optional": true
   },
@@ -38,10 +41,14 @@
   {
    "id": "rightArm",
    "z": 30
+  },
+  {
+   "id": "headSocket",
+   "z": 40
   }
  ],
  "joints": {
-  "cloak_optional": { "x": 500, "y": 400 },
+  "backCloak": { "x": 500, "y": 400 },
   "leftShin": { "x": 432, "y": 1060 },
   "leftLeg": { "x": 444, "y": 850 },
   "rightShin": { "x": 568, "y": 1060 },
@@ -50,10 +57,13 @@
   "torso": { "x": 500, "y": 850 },
   "leftHand": { "x": 330, "y": 830 },
   "leftForearm": { "x": 310, "y": 650 },
+  "leftUpperArm": { "x": 360, "y": 460 },
   "leftArm": { "x": 360, "y": 460 },
   "rightHand": { "x": 670, "y": 830 },
   "rightForearm": { "x": 690, "y": 650 },
-  "rightArm": { "x": 640, "y": 460 }
+  "rightUpperArm": { "x": 640, "y": 460 },
+  "rightArm": { "x": 640, "y": 460 },
+  "headSocket": { "x": 500, "y": 340 }
  },
  "hands": {
   "left": {
@@ -75,5 +85,18 @@
   "secondary": { "base": "#5A4668", "shadow": "#3A2C4C" },
   "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" },
   "cloak": { "base": "#D9533C", "shadow": "#962F3C" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E8957F",
+  "--skin-shadow": "#B05C62",
+  "--outfit-primary": "#8F9BC8",
+  "--outfit-primary-shadow": "#5F689C",
+  "--outfit-secondary": "#5A4668",
+  "--outfit-secondary-shadow": "#3A2C4C",
+  "--outfit-leather": "#7A4A35",
+  "--outfit-leather-shadow": "#4C2B2B",
+  "--outfit-cloak": "#D9533C",
+  "--outfit-cloak-shadow": "#962F3C",
+  "--rim-light": "none"
  }
 }

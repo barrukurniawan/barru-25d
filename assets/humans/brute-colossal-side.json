@@ -12,15 +12,18 @@
  "svg": "brute-colossal-side.svg",
  "viewBox": [0, 0, 1300, 1500],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.94,
+ "measuredHeight": 0.94,
  "ground": {
   "y": 1440
  },
- "neckAnchor": { "x": 790, "y": 486 },
+ "neckAnchor": { "x": 790, "y": 486, "headScale": 0.7, "neckAngle": 0 },
  "headScale": 0.7,
  "zIndex": 40,
+ "supportedPoses": ["walkSide", "runSide"],
  "layers": [
   {
-   "id": "cloak_optional",
+   "id": "backCloak",
    "z": 0,
    "optional": true
   },
@@ -47,15 +50,20 @@
    "z": 30
   },
   {
-   "id": "cloakFront_optional",
+   "id": "frontAccessories",
    "z": 35,
    "optional": true
+  },
+  {
+   "id": "headSocket",
+   "z": 40
   }
  ],
  "joints": {
-  "cloak_optional": { "x": 600, "y": 500 },
+  "backCloak": { "x": 600, "y": 500 },
   "leftHand": { "x": 720, "y": 1030 },
   "leftForearm": { "x": 630, "y": 780 },
+  "leftUpperArm": { "x": 670, "y": 500 },
   "leftArm": { "x": 670, "y": 500 },
   "leftShin": { "x": 716, "y": 1226 },
   "leftLeg": { "x": 690, "y": 1080 },
@@ -66,8 +74,10 @@
   "shirt_optional": { "x": 650, "y": 1080 },
   "rightHand": { "x": 650, "y": 1030 },
   "rightForearm": { "x": 560, "y": 780 },
+  "rightUpperArm": { "x": 600, "y": 500 },
   "rightArm": { "x": 600, "y": 500 },
-  "cloakFront_optional": { "x": 600, "y": 500 }
+  "frontAccessories": { "x": 600, "y": 500 },
+  "headSocket": { "x": 790, "y": 486 }
  },
  "hands": {
   "left": {
@@ -90,5 +100,20 @@
   "accent": { "base": "#E2D3B4", "shadow": "#A8928E" },
   "leather": { "base": "#6B4436", "shadow": "#43292C" },
   "cloak": { "base": "#4A3B45", "shadow": "#2D2333" }
+ },
+ "colorTokens": {
+  "--skin-base": "#EC8E93",
+  "--skin-shadow": "#B2566A",
+  "--outfit-primary": "#4E7FB8",
+  "--outfit-primary-shadow": "#31528A",
+  "--outfit-secondary": "#5A4A5E",
+  "--outfit-secondary-shadow": "#3B2F45",
+  "--outfit-accent": "#E2D3B4",
+  "--outfit-accent-shadow": "#A8928E",
+  "--outfit-leather": "#6B4436",
+  "--outfit-leather-shadow": "#43292C",
+  "--outfit-cloak": "#4A3B45",
+  "--outfit-cloak-shadow": "#2D2333",
+  "--rim-light": "none"
  }
 }

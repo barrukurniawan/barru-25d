@@ -8,12 +8,13 @@
 
 **B. Drawn by hand (Illustrator, Figma, Inkscape)**
 1. Start from `template-body.svg` + `template-body.json` in this folder.
-2. Keep the group ids, `data-pivot`, `data-z`, and the class names (`skin`, `primary`, ... and `*-sh` for the shadow tone). Only `<g>`, `<path>`, `<clipPath>`. Expand strokes to outlines, ink colour `#1A1A1A`.
+2. Keep the group ids, `data-pivot`, the matching `transform-origin`, the CSS variables, `data-z`, and the class names (`skin`, `primary`, ... and `*-sh` for the shadow tone). Only `<g>`, `<path>`, `<clipPath>`. Expand strokes to outlines, ink colour `#141414`.
 3. Put both files in `assets/<category>/`, run `node tools/build-assets.mjs --registry` and `node tools/validate-assets.mjs`.
 
 | Category | Required layers |
 |---|---|
-| humans | `torso`, `leftArm`, `rightArm`, `legs`, `cloak_optional` + `neckAnchor`, `headScale`, `zIndex` |
+| humans | `torso`, `leftArm` / `rightArm` (UpperArm, Forearm, Hand), `legs` (leftLeg, rightLeg), `backCloak`, `frontAccessories`, `headSocket` > `neckAnchor` + `neckAnchor`, `headScale`, `zIndex` |
+| animals with the head built in (`contract: 'animal-anatomy'`) | `torso`, `furRuff`, `head` with `jaw`, `frontLegs`, `backLegs`, `tail` |
 | animals | `body`, `legs`, `tail`, `headSocket` + `neckAnchor`, `headScale`, `zIndex` |
 | living-objects | none fixed; give moving parts their own group and pivot |
 | heads | `socket`; usual groups `headBack`, `skull`, `mouth`, `eyes`, `blink`, `brows`, `headFront` |

@@ -1,0 +1,122 @@
+{
+ "id": "crowd-standard-cloaked-medium",
+ "category": "humans",
+ "title": "Cloaked townsman, medium",
+ "pack": "frontier",
+ "view": "front",
+ "family": "crowd-standard-cloaked",
+ "shape": "cloaked cone, medium",
+ "role": ["extra"],
+ "use": "crowd, crew, townspeople, pilgrims",
+ "tags": ["extra", "crowd", "medium", "cloak"],
+ "fitHeads": ["square", "round", "long"],
+ "poses": {
+  "standing": {},
+  "cheer": {
+   "rightArm": -150,
+   "rightForearm": -10
+  }
+ },
+ "scaleReference": {
+  "relativeHeight": 1,
+  "against": "standard human 1.0 = 1260 units"
+ },
+ "svg": "crowd-standard-cloaked-medium.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "relativeHeight": 1,
+ "measuredHeight": 1,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 392, "headScale": 0.64, "neckAngle": 0 },
+ "headScale": 0.64,
+ "zIndex": 40,
+ "supportedPoses": ["standing", "cheer", "idle", "walkFront"],
+ "layers": [
+  {
+   "id": "backCloak",
+   "z": 0
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "frontAccessories",
+   "z": 35
+  },
+  {
+   "id": "headSocket",
+   "z": 40
+  }
+ ],
+ "joints": {
+  "backCloak": { "x": 600, "y": 452 },
+  "leftShin": { "x": 538, "y": 1183 },
+  "leftLeg": { "x": 546, "y": 966 },
+  "rightShin": { "x": 662, "y": 1183 },
+  "rightLeg": { "x": 654, "y": 966 },
+  "legs": { "x": 600, "y": 966 },
+  "torso": { "x": 600, "y": 906 },
+  "leftHand": { "x": 442, "y": 906 },
+  "leftForearm": { "x": 434, "y": 719 },
+  "leftUpperArm": { "x": 472, "y": 521 },
+  "leftArm": { "x": 472, "y": 521 },
+  "rightHand": { "x": 758, "y": 906 },
+  "rightForearm": { "x": 766, "y": 719 },
+  "rightUpperArm": { "x": 728, "y": 521 },
+  "rightArm": { "x": 728, "y": 521 },
+  "frontAccessories": { "x": 600, "y": 452 },
+  "headSocket": { "x": 600, "y": 392 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 445, "y": 986 },
+   "angle": -2,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 755, "y": 986 },
+   "angle": 2,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "primary": { "base": "#C9B455", "shadow": "#8C7440" },
+  "secondary": { "base": "#4E4146", "shadow": "#2D2630" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "cloak": { "base": "#3A302F", "shadow": "#1E1819" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--outfit-primary": "#C9B455",
+  "--outfit-primary-shadow": "#8C7440",
+  "--outfit-secondary": "#4E4146",
+  "--outfit-secondary-shadow": "#2D2630",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--outfit-metal": "#C9CEDF",
+  "--outfit-metal-shadow": "#8488AE",
+  "--outfit-cloak": "#3A302F",
+  "--outfit-cloak-shadow": "#1E1819",
+  "--rim-light": "none"
+ }
+}

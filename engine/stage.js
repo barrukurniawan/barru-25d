@@ -26,6 +26,10 @@ const Stage = {
       for (const n of this.order) { const L = this.layers[n]; if (!L.on || (L.set && L.set !== this.cur)) continue; this.gl.render(L.scene, C); const px = b[n] || 0; this.o.filter = px > .4 ? `blur(${px.toFixed(2)}px)` : 'none'; this.o.globalCompositeOperation = L.comp; this.o.drawImage(this.gl.domElement, -PAD, -PAD); this.o.globalCompositeOperation = 'source-over'; this.o.filter = 'none'; }
       this.a.globalAlpha = 1 / (k + 1); this.a.drawImage(this.one, 0, 0); this.a.globalAlpha = 1;
     }
+    this.finish(t);
+  },
+  // colour script, bloom and paper grain over the finished picture in this.acc
+  finish(t) {
     const g = this.g; g.globalAlpha = 1; g.drawImage(this.acc, 0, 0);
     const G = this.grade && this.grade(t); if (G) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, W, H); if (G[3]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     const s = this.sm.getContext('2d'); s.filter = 'blur(7px) brightness(.95) contrast(1.35)'; s.drawImage(this.acc, 0, 0, W / 6, H / 6); s.filter = 'none';

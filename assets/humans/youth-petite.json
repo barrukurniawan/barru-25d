@@ -11,15 +11,18 @@
  "svg": "youth-petite.svg",
  "viewBox": [0, 0, 800, 1000],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.67,
+ "measuredHeight": 0.67,
  "ground": {
   "y": 940
  },
- "neckAnchor": { "x": 400, "y": 330 },
+ "neckAnchor": { "x": 400, "y": 330, "headScale": 0.72, "neckAngle": 0 },
  "headScale": 0.72,
  "zIndex": 40,
+ "supportedPoses": ["idle", "walkFront"],
  "layers": [
   {
-   "id": "cloak_optional",
+   "id": "backCloak",
    "z": 0,
    "optional": true
   },
@@ -40,13 +43,17 @@
    "z": 30
   },
   {
-   "id": "cloakFront_optional",
+   "id": "frontAccessories",
    "z": 35,
    "optional": true
+  },
+  {
+   "id": "headSocket",
+   "z": 40
   }
  ],
  "joints": {
-  "cloak_optional": { "x": 400, "y": 360 },
+  "backCloak": { "x": 400, "y": 360 },
   "leftShin": { "x": 348, "y": 768 },
   "leftLeg": { "x": 358, "y": 640 },
   "rightShin": { "x": 452, "y": 768 },
@@ -55,11 +62,14 @@
   "torso": { "x": 400, "y": 640 },
   "leftHand": { "x": 298, "y": 634 },
   "leftForearm": { "x": 280, "y": 522 },
+  "leftUpperArm": { "x": 322, "y": 402 },
   "leftArm": { "x": 322, "y": 402 },
   "rightHand": { "x": 502, "y": 634 },
   "rightForearm": { "x": 520, "y": 522 },
+  "rightUpperArm": { "x": 478, "y": 402 },
   "rightArm": { "x": 478, "y": 402 },
-  "cloakFront_optional": { "x": 400, "y": 360 }
+  "frontAccessories": { "x": 400, "y": 360 },
+  "headSocket": { "x": 400, "y": 330 }
  },
  "hands": {
   "left": {
@@ -82,5 +92,20 @@
   "accent": { "base": "#F1E3C4", "shadow": "#BBA49C" },
   "leather": { "base": "#8A5A3E", "shadow": "#583530" },
   "cloak": { "base": "#5E8F6B", "shadow": "#365C55" }
+ },
+ "colorTokens": {
+  "--skin-base": "#EFA48C",
+  "--skin-shadow": "#B8646C",
+  "--outfit-primary": "#E4603C",
+  "--outfit-primary-shadow": "#A83A3C",
+  "--outfit-secondary": "#3E4F96",
+  "--outfit-secondary-shadow": "#27306A",
+  "--outfit-accent": "#F1E3C4",
+  "--outfit-accent-shadow": "#BBA49C",
+  "--outfit-leather": "#8A5A3E",
+  "--outfit-leather-shadow": "#583530",
+  "--outfit-cloak": "#5E8F6B",
+  "--outfit-cloak-shadow": "#365C55",
+  "--rim-light": "none"
  }
 }

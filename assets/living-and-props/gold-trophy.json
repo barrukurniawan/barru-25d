@@ -1,0 +1,44 @@
+{
+ "id": "gold-trophy",
+ "category": "living-and-props",
+ "title": "Gold trophy",
+ "pack": "frontier",
+ "view": "side",
+ "role": ["prop"],
+ "family": "props-frontier-pack",
+ "handGripAnchor": { "x": 130, "y": 500 },
+ "poses": {},
+ "shape": "object",
+ "use": "award, victory, fame",
+ "tags": ["award", "gold", "winner", "fame"],
+ "svg": "gold-trophy.svg",
+ "viewBox": [0, 0, 260, 700],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.53,
+ "measuredHeight": 0.53,
+ "ground": {
+  "y": 680
+ },
+ "socket": { "x": 130, "y": 500 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 130, "y": 500 }
+ },
+ "palette": {
+  "wood": { "base": "#3A3140", "shadow": "#211B28" },
+  "brass": { "base": "#E6B845", "shadow": "#A8752F" }
+ },
+ "colorTokens": {
+  "--wood-base": "#3A3140",
+  "--wood-shadow": "#211B28",
+  "--brass-base": "#E6B845",
+  "--brass-shadow": "#A8752F",
+  "--rim-light": "none"
+ }
+}

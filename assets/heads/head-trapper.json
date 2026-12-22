@@ -1,0 +1,114 @@
+{
+ "id": "head-trapper",
+ "category": "heads",
+ "title": "Trapper head, front",
+ "pack": "frontier",
+ "shape": "long block with a beard",
+ "use": "trapper, survivor, sailor, prophet",
+ "tags": ["beard", "rough", "man", "frontier"],
+ "view": "front",
+ "fitBodies": ["rugged-fur-trapper", "rugged-muscular-bare"],
+ "svg": "head-trapper.svg",
+ "viewBox": [-40, -40, 480, 560],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.4,
+ "measuredHeight": 0.4,
+ "ground": {
+  "y": 480
+ },
+ "socket": { "x": 200, "y": 400 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "beard",
+   "z": 15
+  },
+  {
+   "id": "mouth",
+   "z": 20
+  },
+  {
+   "id": "nose",
+   "z": 22
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26
+  },
+  {
+   "id": "brows",
+   "z": 28
+  },
+  {
+   "id": "headFront",
+   "z": 30
+  },
+  {
+   "id": "hat_optional",
+   "z": 34,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "headBack": { "x": 200, "y": 220 },
+  "skull": { "x": 200, "y": 370 },
+  "beard": { "x": 200, "y": 320 },
+  "mouth": { "x": 200, "y": 320 },
+  "nose": { "x": 200, "y": 240 },
+  "pupilLeft": { "x": 156, "y": 204 },
+  "eyeLeft": { "x": 156, "y": 204 },
+  "pupilRight": { "x": 244, "y": 204 },
+  "eyeRight": { "x": 244, "y": 204 },
+  "eyes": { "x": 200, "y": 204 },
+  "blink": { "x": 200, "y": 204 },
+  "browLeft": { "x": 154, "y": 172 },
+  "browRight": { "x": 246, "y": 172 },
+  "brows": { "x": 200, "y": 170 },
+  "headFront": { "x": 200, "y": 100 },
+  "hat_optional": { "x": 200, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#E88F86", "shadow": "#A9545F" },
+  "hair": { "base": "#231D24", "shadow": "#100D12" },
+  "grey": { "base": "#A7ABC4", "shadow": "#6C708F" },
+  "blush": { "base": "#CF6A5E", "shadow": "#A9545F" },
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "iris": { "base": "#6E9BD8", "shadow": "#41609F" },
+  "mouth": { "base": "#7A2434", "shadow": "#551826" },
+  "teeth": { "base": "#F3E3B6", "shadow": "#B9A276" },
+  "hat": { "base": "#2B2630", "shadow": "#151218" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E88F86",
+  "--skin-shadow": "#A9545F",
+  "--hair-base": "#231D24",
+  "--hair-shadow": "#100D12",
+  "--grey-base": "#A7ABC4",
+  "--grey-shadow": "#6C708F",
+  "--blush-base": "#CF6A5E",
+  "--blush-shadow": "#A9545F",
+  "--eye-base": "#FFF8EC",
+  "--eye-shadow": "#C9BFD6",
+  "--iris-base": "#6E9BD8",
+  "--iris-shadow": "#41609F",
+  "--mouth-base": "#7A2434",
+  "--mouth-shadow": "#551826",
+  "--teeth-base": "#F3E3B6",
+  "--teeth-shadow": "#B9A276",
+  "--hat-base": "#2B2630",
+  "--hat-shadow": "#151218",
+  "--rim-light": "none"
+ }
+}

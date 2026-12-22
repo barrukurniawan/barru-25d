@@ -9,10 +9,13 @@
  "svg": "head-round-side.svg",
  "viewBox": [0, 0, 400, 480],
  "unitsPerMeter": 700,
+ "relativeHeight": 0.29,
+ "measuredHeight": 0.29,
  "ground": {
   "y": 400
  },
  "socket": { "x": 185, "y": 400 },
+ "supportedPoses": [],
  "layers": [
   {
    "id": "headBack",
@@ -60,5 +63,16 @@
   "hair": { "base": "#C98A3E", "shadow": "#8E5636" },
   "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
   "mouth": { "base": "#7A2434", "shadow": "#551826" }
+ },
+ "colorTokens": {
+  "--skin-base": "#E8957F",
+  "--skin-shadow": "#B05C62",
+  "--hair-base": "#C98A3E",
+  "--hair-shadow": "#8E5636",
+  "--eye-base": "#FFF8EC",
+  "--eye-shadow": "#C9BFD6",
+  "--mouth-base": "#7A2434",
+  "--mouth-shadow": "#551826",
+  "--rim-light": "none"
  }
 }

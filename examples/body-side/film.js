@@ -1,5 +1,5 @@
 // Side bodies in motion: a walking parade, then a chase. Feet are matched to the ground by moving the body one stride per step cycle.
-const INK = '#1A1A1A', DURATION = 7.5, B = ['hero-muscular', 'brute-colossal', 'noble-pear', 'noble-tall', 'gaunt-elder', 'youth-petite', 'knight-armored'].map(b => b + '-side');
+const INK = '#141414', DURATION = 7.5, B = ['hero-muscular', 'brute-colossal', 'noble-pear', 'noble-tall', 'gaunt-elder', 'youth-petite', 'knight-armored'].map(b => b + '-side');
 const ASSETS = [...B, ...['square', 'round', 'long', 'elder', 'youth', 'helmet'].map(h => `head-${h}-side`), 'prop-sword', 'prop-broom', 'prop-goblet', 'organic-tree', 'organic-bush'];
 const put2 = (g, id, x, y, k, o) => { const M = Bodies.get(id).meta; g.fillStyle = '#6f5fa6'; g.beginPath(); g.ellipse(x, y, 230 * k, 24 * k, 0, 0, TAU); g.fill(); g.save(); g.translate(x, y); g.scale(k, k); g.translate(-M.neckAnchor.x, -M.ground.y + (o.dy || 0)); drawBody(g, id, o); g.restore(); };
 // walk: x moves 4 * leg * sin(25 deg * k) per cycle; hz = cycles per second

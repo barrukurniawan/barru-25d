@@ -1,0 +1,43 @@
+{
+ "id": "prop-trapper-hat",
+ "category": "props",
+ "title": "Wide-brim hat, loose",
+ "pack": "frontier",
+ "use": "hat knocked off, hat on the ground, clue",
+ "tags": ["hat", "frontier"],
+ "view": "side",
+ "handGripAnchor": { "x": 60, "y": 190 },
+ "svg": "prop-trapper-hat.svg",
+ "viewBox": [0, 0, 460, 260],
+ "unitsPerMeter": 700,
+ "relativeHeight": 0.17,
+ "measuredHeight": 0.17,
+ "ground": {
+  "y": 250
+ },
+ "socket": { "x": 230, "y": 180 },
+ "supportedPoses": [],
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 230, "y": 170 }
+ },
+ "palette": {
+  "hat": { "base": "#2B2630", "shadow": "#151218" },
+  "leather": { "base": "#4A352E", "shadow": "#2A1F21" },
+  "grey": { "base": "#A7ABC4", "shadow": "#6C708F" }
+ },
+ "colorTokens": {
+  "--hat-base": "#2B2630",
+  "--hat-shadow": "#151218",
+  "--outfit-leather": "#4A352E",
+  "--outfit-leather-shadow": "#2A1F21",
+  "--grey-base": "#A7ABC4",
+  "--grey-shadow": "#6C708F",
+  "--rim-light": "none"
+ }
+}
