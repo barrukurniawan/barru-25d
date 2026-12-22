@@ -1,0 +1,28 @@
+{
+ "id": "prop-broom",
+ "category": "props",
+ "title": "Broom",
+ "use": "worker, stable boy, mother",
+ "view": "front",
+ "svg": "prop-broom.svg",
+ "viewBox": [0, 0, 240, 1100],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1100
+ },
+ "socket": { "x": 120, "y": 430 },
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 120, "y": 430 }
+ },
+ "palette": {
+  "leather": { "base": "#9A6A44", "shadow": "#643F36" },
+  "accent": { "base": "#E0B45A", "shadow": "#A5733A" },
+  "mark": { "base": "#D9533C", "shadow": "#962F3C" }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "id": "head-helmet",
+ "category": "heads",
+ "title": "Closed helmet",
+ "use": "knight, faceless guard",
+ "view": "front",
+ "fitBodies": ["knight-armored"],
+ "svg": "head-helmet.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 200, "y": 400 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0,
+   "note": "plume"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "visor",
+   "z": 24
+  }
+ ],
+ "joints": {
+  "headBack": { "x": 200, "y": 80 },
+  "skull": { "x": 200, "y": 370 },
+  "visor": { "x": 92, "y": 200 }
+ },
+ "palette": {
+  "hat": { "base": "#D9533C", "shadow": "#962F3C" },
+  "metal": { "base": "#C3CBE2", "shadow": "#7F88B4" },
+  "accent": { "base": "#E6B845", "shadow": "#A8752F" }
+ }
+}

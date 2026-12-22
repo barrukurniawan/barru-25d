@@ -1,0 +1,87 @@
+{
+ "id": "noble-tall",
+ "category": "humans",
+ "title": "Noble, tall",
+ "shape": "rectangle on a bell",
+ "heightMeters": 1.98,
+ "view": "front",
+ "use": "queen, empress, judge, high priest, proud aunt",
+ "tags": ["rich", "proud", "ruler", "elegant", "cold"],
+ "fitHeads": ["long", "youth", "elder"],
+ "svg": "noble-tall.svg",
+ "viewBox": [0, 0, 1200, 1600],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1540
+ },
+ "neckAnchor": { "x": 600, "y": 352 },
+ "headScale": 0.6,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 600, "y": 490 },
+  "leftShin": { "x": 538, "y": 1300 },
+  "leftLeg": { "x": 540, "y": 1100 },
+  "rightShin": { "x": 662, "y": 1300 },
+  "rightLeg": { "x": 660, "y": 1100 },
+  "legs": { "x": 600, "y": 1100 },
+  "torso": { "x": 600, "y": 800 },
+  "leftHand": { "x": 464, "y": 966 },
+  "leftForearm": { "x": 394, "y": 768 },
+  "leftArm": { "x": 448, "y": 536 },
+  "rightHand": { "x": 736, "y": 966 },
+  "rightForearm": { "x": 806, "y": 768 },
+  "rightArm": { "x": 752, "y": 536 },
+  "cloakFront_optional": { "x": 600, "y": 490 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 485, "y": 1025 },
+   "angle": -19,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 715, "y": 1025 },
+   "angle": 19,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#F0B0A0", "shadow": "#BE7480" },
+  "primary": { "base": "#2F4FB5", "shadow": "#1D2F7A" },
+  "secondary": { "base": "#E6C24A", "shadow": "#A97C30" },
+  "accent": { "base": "#F1ECF4", "shadow": "#B3A6CC" },
+  "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" },
+  "metal": { "base": "#F4D978", "shadow": "#C08F3A" },
+  "cloak": { "base": "#7C4FA3", "shadow": "#4D2F73" }
+ }
+}

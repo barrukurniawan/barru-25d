@@ -1,0 +1,59 @@
+{
+ "id": "head-dog",
+ "category": "heads",
+ "title": "Dog head",
+ "use": "fits quadruped-generic",
+ "view": "side, facing right",
+ "fitBodies": ["quadruped-generic"],
+ "svg": "head-dog.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 120, "y": 260 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0,
+   "note": "far ear"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "mouth",
+   "z": 20
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26
+  },
+  {
+   "id": "headFront",
+   "z": 30
+  }
+ ],
+ "joints": {
+  "headBack": { "x": 130, "y": 120 },
+  "skull": { "x": 120, "y": 260 },
+  "mouth": { "x": 300, "y": 290 },
+  "pupilRight": { "x": 226, "y": 190 },
+  "eyes": { "x": 222, "y": 186 },
+  "blink": { "x": 222, "y": 186 },
+  "headFront": { "x": 110, "y": 130 }
+ },
+ "palette": {
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "mouth": { "base": "#7A2434", "shadow": "#551826" },
+  "hat": { "base": "#E98A8E", "shadow": "#B2566A" },
+  "coat": { "base": "#C98A52", "shadow": "#8A5148" },
+  "mark": { "base": "#F1E3C4", "shadow": "#BBA49C" },
+  "horn": { "base": "#3A3038", "shadow": "#221B24" }
+ }
+}

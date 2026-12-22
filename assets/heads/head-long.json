@@ -1,0 +1,75 @@
+{
+ "id": "head-long",
+ "category": "heads",
+ "title": "Long face",
+ "use": "queen, judge, cold aunt",
+ "view": "front",
+ "fitBodies": ["noble-tall", "gaunt-elder"],
+ "svg": "head-long.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 200, "y": 400 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0,
+   "note": "hair or hood behind the skull"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "mouth",
+   "z": 20,
+   "note": "neutral, smile, sad, open: show one"
+  },
+  {
+   "id": "nose",
+   "z": 22
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26,
+   "note": "show for 3 frames"
+  },
+  {
+   "id": "brows",
+   "z": 28
+  },
+  {
+   "id": "headFront",
+   "z": 30,
+   "note": "hair, hat, beard in front"
+  }
+ ],
+ "joints": {
+  "pupilLeft": { "x": 156, "y": 202 },
+  "eyeLeft": { "x": 156, "y": 202 },
+  "pupilRight": { "x": 244, "y": 202 },
+  "eyeRight": { "x": 244, "y": 202 },
+  "browLeft": { "x": 156, "y": 162 },
+  "browRight": { "x": 244, "y": 162 },
+  "headBack": { "x": 200, "y": 220 },
+  "skull": { "x": 200, "y": 370 },
+  "mouth": { "x": 200, "y": 318 },
+  "nose": { "x": 200, "y": 270 },
+  "eyes": { "x": 200, "y": 202 },
+  "blink": { "x": 200, "y": 202 },
+  "brows": { "x": 200, "y": 162 },
+  "headFront": { "x": 200, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#F0B0A0", "shadow": "#BE7480" },
+  "hair": { "base": "#A8452F", "shadow": "#6B2836" },
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "mouth": { "base": "#7A2434", "shadow": "#551826" }
+ }
+}

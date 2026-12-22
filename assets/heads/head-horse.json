@@ -1,0 +1,59 @@
+{
+ "id": "head-horse",
+ "category": "heads",
+ "title": "Horse head",
+ "use": "fits warhorse",
+ "view": "side, facing right",
+ "fitBodies": ["warhorse"],
+ "svg": "head-horse.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 110, "y": 200 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0,
+   "note": "far ear"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26
+  },
+  {
+   "id": "headFront",
+   "z": 30
+  },
+  {
+   "id": "bridle_optional",
+   "z": 32,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "headBack": { "x": 130, "y": 90 },
+  "skull": { "x": 110, "y": 200 },
+  "pupilRight": { "x": 198, "y": 178 },
+  "eyes": { "x": 196, "y": 176 },
+  "blink": { "x": 196, "y": 176 },
+  "headFront": { "x": 110, "y": 110 },
+  "bridle_optional": { "x": 200, "y": 240 }
+ },
+ "palette": {
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "coat": { "base": "#A5673F", "shadow": "#6B3A36" },
+  "mark": { "base": "#2B2230", "shadow": "#17121C" },
+  "leather": { "base": "#6B4436", "shadow": "#43292C" }
+ }
+}

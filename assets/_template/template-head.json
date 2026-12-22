@@ -1,0 +1,52 @@
+{
+ "id": "template-head",
+ "category": "_template",
+ "title": "Template head",
+ "use": "blank head for tracing: crown y 70, chin y 370, neck joint (200,400)",
+ "view": "front",
+ "fitBodies": ["any"],
+ "svg": "template-head.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 200, "y": 400 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "mouth",
+   "z": 20
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "brows",
+   "z": 28
+  },
+  {
+   "id": "headFront",
+   "z": 30
+  }
+ ],
+ "joints": {
+  "headBack": { "x": 200, "y": 220 },
+  "skull": { "x": 200, "y": 370 },
+  "mouth": { "x": 200, "y": 312 },
+  "eyes": { "x": 200, "y": 200 },
+  "brows": { "x": 200, "y": 164 },
+  "headFront": { "x": 200, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#E8957F", "shadow": "#B05C62" }
+ }
+}

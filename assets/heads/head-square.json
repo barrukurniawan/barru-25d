@@ -1,0 +1,75 @@
+{
+ "id": "head-square",
+ "category": "heads",
+ "title": "Square jaw",
+ "use": "hero, soldier, boxer",
+ "view": "front",
+ "fitBodies": ["hero-muscular", "brute-colossal", "knight-armored"],
+ "svg": "head-square.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 200, "y": 400 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0,
+   "note": "hair or hood behind the skull"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "mouth",
+   "z": 20,
+   "note": "neutral, smile, sad, open: show one"
+  },
+  {
+   "id": "nose",
+   "z": 22
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26,
+   "note": "show for 3 frames"
+  },
+  {
+   "id": "brows",
+   "z": 28
+  },
+  {
+   "id": "headFront",
+   "z": 30,
+   "note": "hair, hat, beard in front"
+  }
+ ],
+ "joints": {
+  "pupilLeft": { "x": 148, "y": 200 },
+  "eyeLeft": { "x": 148, "y": 200 },
+  "pupilRight": { "x": 252, "y": 200 },
+  "eyeRight": { "x": 252, "y": 200 },
+  "browLeft": { "x": 148, "y": 166 },
+  "browRight": { "x": 252, "y": 166 },
+  "headBack": { "x": 200, "y": 220 },
+  "skull": { "x": 200, "y": 370 },
+  "mouth": { "x": 200, "y": 318 },
+  "nose": { "x": 200, "y": 268 },
+  "eyes": { "x": 200, "y": 200 },
+  "blink": { "x": 200, "y": 200 },
+  "brows": { "x": 200, "y": 166 },
+  "headFront": { "x": 200, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#E8957F", "shadow": "#B05C62" },
+  "hair": { "base": "#2B2230", "shadow": "#17121C" },
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "mouth": { "base": "#7A2434", "shadow": "#551826" }
+ }
+}

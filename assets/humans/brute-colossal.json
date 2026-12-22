@@ -1,0 +1,94 @@
+{
+ "id": "brute-colossal",
+ "category": "humans",
+ "title": "Brute, colossal",
+ "shape": "giant oval, hunched",
+ "heightMeters": 1.7,
+ "view": "front",
+ "use": "giant, butcher, executioner, bouncer, angry mob leader",
+ "tags": ["huge", "strong", "fat", "threat", "worker"],
+ "fitHeads": ["round", "square"],
+ "svg": "brute-colossal.svg",
+ "viewBox": [0, 0, 1400, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 700, "y": 486 },
+ "headScale": 0.7,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "shirt_optional",
+   "z": 21,
+   "optional": true,
+   "note": "closes the open vest"
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 700, "y": 380 },
+  "leftShin": { "x": 544, "y": 1226 },
+  "leftLeg": { "x": 562, "y": 1080 },
+  "rightShin": { "x": 856, "y": 1226 },
+  "rightLeg": { "x": 838, "y": 1080 },
+  "legs": { "x": 700, "y": 1080 },
+  "torso": { "x": 700, "y": 1080 },
+  "shirt_optional": { "x": 700, "y": 1080 },
+  "leftHand": { "x": 270, "y": 1030 },
+  "leftForearm": { "x": 194, "y": 764 },
+  "leftArm": { "x": 332, "y": 470 },
+  "rightHand": { "x": 1130, "y": 1030 },
+  "rightForearm": { "x": 1206, "y": 764 },
+  "rightArm": { "x": 1068, "y": 470 },
+  "cloakFront_optional": { "x": 700, "y": 380 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 307, "y": 1159 },
+   "angle": -16,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 1093, "y": 1159 },
+   "angle": 16,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#EC8E93", "shadow": "#B2566A" },
+  "primary": { "base": "#4E7FB8", "shadow": "#31528A" },
+  "secondary": { "base": "#5A4A5E", "shadow": "#3B2F45" },
+  "accent": { "base": "#E2D3B4", "shadow": "#A8928E" },
+  "leather": { "base": "#6B4436", "shadow": "#43292C" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "cloak": { "base": "#4A3B45", "shadow": "#2D2333" }
+ }
+}

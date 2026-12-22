@@ -1,0 +1,75 @@
+{
+ "id": "head-round",
+ "category": "heads",
+ "title": "Round cheeks",
+ "use": "king, baker, comic boss",
+ "view": "front",
+ "fitBodies": ["noble-pear", "brute-colossal", "youth-petite"],
+ "svg": "head-round.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 200, "y": 400 },
+ "layers": [
+  {
+   "id": "headBack",
+   "z": 0,
+   "note": "hair or hood behind the skull"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "mouth",
+   "z": 20,
+   "note": "neutral, smile, sad, open: show one"
+  },
+  {
+   "id": "nose",
+   "z": 22
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26,
+   "note": "show for 3 frames"
+  },
+  {
+   "id": "brows",
+   "z": 28
+  },
+  {
+   "id": "headFront",
+   "z": 30,
+   "note": "hair, hat, beard in front"
+  }
+ ],
+ "joints": {
+  "pupilLeft": { "x": 152, "y": 192 },
+  "eyeLeft": { "x": 152, "y": 192 },
+  "pupilRight": { "x": 248, "y": 192 },
+  "eyeRight": { "x": 248, "y": 192 },
+  "browLeft": { "x": 152, "y": 156 },
+  "browRight": { "x": 248, "y": 156 },
+  "headBack": { "x": 200, "y": 220 },
+  "skull": { "x": 200, "y": 370 },
+  "mouth": { "x": 200, "y": 300 },
+  "nose": { "x": 200, "y": 250 },
+  "eyes": { "x": 200, "y": 192 },
+  "blink": { "x": 200, "y": 192 },
+  "brows": { "x": 200, "y": 156 },
+  "headFront": { "x": 200, "y": 120 }
+ },
+ "palette": {
+  "skin": { "base": "#E8957F", "shadow": "#B05C62" },
+  "hair": { "base": "#C98A3E", "shadow": "#8E5636" },
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "mouth": { "base": "#7A2434", "shadow": "#551826" }
+ }
+}

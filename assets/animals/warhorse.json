@@ -1,0 +1,83 @@
+{
+ "id": "warhorse",
+ "category": "animals",
+ "title": "Warhorse",
+ "shape": "barrel with an arched neck",
+ "heightMeters": 1.7,
+ "heightNote": "at the withers",
+ "view": "side, facing right",
+ "use": "cavalry horse, runaway horse, royal carriage, farm horse",
+ "tags": ["horse", "strong", "ride", "war", "farm"],
+ "fitHeads": ["horse"],
+ "riderAnchor": { "x": 880, "y": 590 },
+ "svg": "warhorse.svg",
+ "viewBox": [0, 0, 2120, 1900],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1820
+ },
+ "neckAnchor": { "x": 1610, "y": 400 },
+ "headScale": 1.14,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "tail",
+   "z": 4
+  },
+  {
+   "id": "legsFar",
+   "z": 6,
+   "note": "far pair, always in shade"
+  },
+  {
+   "id": "body",
+   "z": 20
+  },
+  {
+   "id": "mane",
+   "z": 22
+  },
+  {
+   "id": "legs",
+   "z": 24,
+   "note": "near pair"
+  },
+  {
+   "id": "saddle_optional",
+   "z": 28,
+   "optional": true,
+   "note": "sit a rider on riderAnchor"
+  },
+  {
+   "id": "headSocket",
+   "z": 40,
+   "note": "empty: the head goes here"
+  }
+ ],
+ "joints": {
+  "hindFarLegLower": { "x": 610, "y": 1390 },
+  "hindFarLeg": { "x": 700, "y": 1040 },
+  "frontFarLegLower": { "x": 1490, "y": 1380 },
+  "frontFarLeg": { "x": 1430, "y": 1060 },
+  "hindNearLegLower": { "x": 430, "y": 1400 },
+  "hindNearLeg": { "x": 550, "y": 960 },
+  "frontNearLegLower": { "x": 1330, "y": 1385 },
+  "frontNearLeg": { "x": 1340, "y": 1010 },
+  "tail": { "x": 430, "y": 700 },
+  "legsFar": { "x": 1000, "y": 1010 },
+  "body": { "x": 960, "y": 900 },
+  "mane": { "x": 1450, "y": 420 },
+  "legs": { "x": 900, "y": 980 },
+  "saddle_optional": { "x": 930, "y": 640 },
+  "headSocket": { "x": 1610, "y": 400 }
+ },
+ "palette": {
+  "coat": { "base": "#A5673F", "shadow": "#6B3A36" },
+  "mark": { "base": "#2B2230", "shadow": "#17121C" },
+  "horn": { "base": "#6A5A58", "shadow": "#43363E" },
+  "primary": { "base": "#C7473E", "shadow": "#822B3C" },
+  "accent": { "base": "#E6B845", "shadow": "#A8752F" },
+  "leather": { "base": "#6B4436", "shadow": "#43292C" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" }
+ }
+}

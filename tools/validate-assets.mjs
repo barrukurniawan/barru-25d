@@ -1,0 +1,17 @@
+// node tools/validate-assets.mjs   -> checks every asset against style-rules.json. Exit code 1 if anything breaks a rule.
+import { readFileSync, readdirSync, existsSync } from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), rules = JSON.parse(readFileSync(path.join(root, 'style-rules.json'), 'utf8')), reg = JSON.parse(readFileSync(path.join(root, 'registry.json'), 'utf8')), bad = []; let n = 0;
+const NEED = { humans: ['torso', 'leftArm', 'rightArm', 'legs', 'cloak_optional'], animals: ['body', 'legs', 'tail', 'headSocket'], 'living-objects': [], heads: [], props: [] };
+const seen = new Set(reg.assets.map(a => a.svg)); for (const c of Object.keys(NEED)) for (const f of readdirSync(path.join(root, 'assets', c))) if (f.endsWith('.svg') && !seen.has(`assets/${c}/${f}`)) bad.push(`${f}: not in registry.json, run tools/build-assets.mjs`);
+for (const a of reg.assets) { n++; const e = m => bad.push(`${a.id}: ${m}`); if (!existsSync(path.join(root, a.svg)) || !existsSync(path.join(root, a.meta))) { e('file missing'); continue; }
+  const s = readFileSync(path.join(root, a.svg), 'utf8'), m = JSON.parse(readFileSync(path.join(root, a.meta), 'utf8')), ids = [...s.matchAll(/ id="([^"]+)"/g)].map(x => x[1]);
+  const tags = new Set([...s.matchAll(/<([a-zA-Z]+)/g)].map(x => x[1])); for (const t of tags) if (!['svg', 'title', 'style', 'g', 'path', 'clipPath'].includes(t)) e(`<${t}> is not allowed (flat paths only)`);
+  if (/stroke|filter|opacity|gradient|style="| fill="/i.test(s)) e('stroke, filter, opacity, gradient or inline fill found');
+  const ink = s.match(/\.ink\{fill:(#\w+)\}/); if (!ink || ink[1] !== rules.linework.color) e(`ink must be ${rules.linework.color}`);
+  const cls = new Set([...s.matchAll(/class="([^"]+)"/g)].map(x => x[1])); cls.delete('ink'); for (const c of cls) { const k = c.replace(/-sh$/, ''); if (!m.palette[k]) e(`colour slot "${k}" has no palette entry`); }
+  for (const [k, v] of Object.entries(m.palette)) { const L = c => [1, 3, 5].reduce((t, i, j) => t + parseInt(c.slice(i, i + 2), 16) * [.3, .59, .11][j], 0); if (Object.keys(v).length !== 2) e(`slot ${k} needs exactly base + shadow`); else if (L(v.shadow) > L(v.base) - 12) e(`slot ${k}: shadow is not clearly darker than base`); if (!s.includes(`.${k}{fill:${v.base}}`)) e(`slot ${k}: colour in SVG and JSON differ`); }
+  if (ids.length !== new Set(ids).size) e('duplicate ids'); for (const l of [...NEED[a.category], ...m.layers.map(l => l.id), ...Object.keys(m.joints)]) if (!ids.includes(l)) e(`layer or joint "${l}" missing in the SVG`);
+  const z = [...s.matchAll(/^<g id="[^"]+"[^>]*data-z="(-?\d+)"/gm)].map(x => +x[1]); if (z.some((v, i) => i && v < z[i - 1])) e('top-level groups are not ordered by z');
+  if (['humans', 'animals'].includes(a.category)) { for (const k of rules.headSocket.required) if (m[k] == null) e(`${k} missing`); const [x, y, w, h] = m.viewBox, A = m.neckAnchor; if (A && (A.x < x || A.y < y || A.x > x + w || A.y > y + h)) e('neckAnchor outside the viewBox'); if (ids.some(i => /^(head|face|eyes?|skull|mouth)$/i.test(i))) e('a body may not contain a head or face'); for (const h of a.fitHeads) if (!reg.assets.some(r => r.id === h)) e(`fitHeads: ${h} does not exist`); }
+  if (a.category === 'heads' && !m.socket) e('socket missing'); }
+console.log(bad.length ? bad.join('\n') + `\n${bad.length} problem(s) in ${n} assets` : `ok: ${n} assets follow style-rules.json`); process.exit(bad.length ? 1 : 0);

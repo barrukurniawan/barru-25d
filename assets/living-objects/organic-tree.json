@@ -1,0 +1,41 @@
+{
+ "id": "organic-tree",
+ "category": "living-objects",
+ "title": "Tree",
+ "family": "organic-props",
+ "shape": "three lumps on a twisted trunk",
+ "heightMeters": 2.25,
+ "heightNote": "small tree; scale 1.5 to 3 for a big one",
+ "view": "front",
+ "use": "yard, forest edge, village square",
+ "tags": ["tree", "nature", "village", "forest"],
+ "svg": "organic-tree.svg",
+ "viewBox": [0, 0, 1400, 1700],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1640
+ },
+ "layers": [
+  {
+   "id": "legs",
+   "z": 10,
+   "note": "trunk, fixed to the ground"
+  },
+  {
+   "id": "body",
+   "z": 20,
+   "note": "sway each crown +-1.5 degrees, out of phase"
+  }
+ ],
+ "joints": {
+  "legs": { "x": 700, "y": 1640 },
+  "crownBack": { "x": 890, "y": 920 },
+  "crownLeft": { "x": 460, "y": 960 },
+  "crownTop": { "x": 690, "y": 730 },
+  "body": { "x": 700, "y": 900 }
+ },
+ "palette": {
+  "leaf": { "base": "#5E8F5A", "shadow": "#355C50" },
+  "leather": { "base": "#7A5146", "shadow": "#4B2F38" }
+ }
+}

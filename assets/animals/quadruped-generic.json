@@ -1,0 +1,91 @@
+{
+ "id": "quadruped-generic",
+ "category": "animals",
+ "title": "Four-legged animal, generic",
+ "shape": "deep chest, tucked waist",
+ "heightMeters": 0.86,
+ "heightNote": "at the shoulder",
+ "view": "side, facing right",
+ "use": "dog, wolf, fox, big cat, goat, calf: change head, colour, tail and scale",
+ "tags": ["dog", "wolf", "cat", "goat", "pet", "wild"],
+ "fitHeads": ["dog"],
+ "variants": {
+  "dog": {
+   "scale": 0.8
+  },
+  "wolf": {
+   "scale": 1
+  },
+  "cat": {
+   "scale": 0.4
+  },
+  "calf": {
+   "scale": 1.2
+  },
+  "bear": {
+   "scale": 1.6,
+   "note": "draw a new archetype for close-ups"
+  }
+ },
+ "svg": "quadruped-generic.svg",
+ "viewBox": [0, 0, 1300, 1000],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 940
+ },
+ "neckAnchor": { "x": 1000, "y": 300 },
+ "headScale": 0.72,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "tail",
+   "z": 4
+  },
+  {
+   "id": "legsFar",
+   "z": 6,
+   "note": "far pair, always in shade"
+  },
+  {
+   "id": "body",
+   "z": 20
+  },
+  {
+   "id": "legs",
+   "z": 24,
+   "note": "near pair"
+  },
+  {
+   "id": "collar_optional",
+   "z": 30,
+   "optional": true
+  },
+  {
+   "id": "headSocket",
+   "z": 40,
+   "note": "empty: the head goes here"
+  }
+ ],
+ "joints": {
+  "hindFarLegLower": { "x": 348, "y": 742 },
+  "hindFarLeg": { "x": 420, "y": 560 },
+  "frontFarLegLower": { "x": 904, "y": 740 },
+  "frontFarLeg": { "x": 870, "y": 580 },
+  "hindNearLegLower": { "x": 262, "y": 748 },
+  "hindNearLeg": { "x": 350, "y": 520 },
+  "frontNearLegLower": { "x": 820, "y": 740 },
+  "frontNearLeg": { "x": 826, "y": 560 },
+  "tail": { "x": 276, "y": 450 },
+  "legsFar": { "x": 640, "y": 560 },
+  "body": { "x": 620, "y": 520 },
+  "legs": { "x": 580, "y": 540 },
+  "collar_optional": { "x": 972, "y": 344 },
+  "headSocket": { "x": 1000, "y": 300 }
+ },
+ "palette": {
+  "coat": { "base": "#C98A52", "shadow": "#8A5148" },
+  "mark": { "base": "#F1E3C4", "shadow": "#BBA49C" },
+  "leather": { "base": "#A23B3B", "shadow": "#6C2433" },
+  "metal": { "base": "#F4D978", "shadow": "#C08F3A" }
+ }
+}

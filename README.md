@@ -14,3 +14,22 @@ Install:
 Then ask Claude: "buat video style barru tentang ...".
 
 Style studied from seven public Shorts by [Zelva Studio](https://www.youtube.com/@ZelvaStudio); all credit for the original look goes to them. This project is not affiliated with Zelva Studio and contains none of their footage, frames or characters. Method learned from [SciSam's video](https://www.youtube.com/watch?v=Woq60Io0qUM).
+
+## Body templates
+Headless bodies in one ink style; every video only swaps head, costume colours and props.
+
+![Body templates](assets/gallery.png)
+
+```
+SKILL.md              rules for the agent
+style-rules.json      line, shadow, colour and head-socket rules
+registry.json         index: pick an archetype here
+assets/humans/        7 bodies without heads (SVG + JSON)
+assets/animals/       warhorse, quadruped-generic, bird-generic
+assets/living-objects/ fire and smoke, tree, bush, plant
+assets/heads/ props/  starter heads and props, meant to be replaced
+assets/_template/     how to add a new archetype
+tools/                build, validate, preview and compose
+engine/bodies.js      plays the templates in a film, with moving joints
+```
+`npm run assets` rebuilds the SVG files, `npm run check` tests them against the style rules.

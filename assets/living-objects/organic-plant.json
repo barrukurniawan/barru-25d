@@ -1,0 +1,44 @@
+{
+ "id": "organic-plant",
+ "category": "living-objects",
+ "title": "Leafy plant",
+ "family": "organic-props",
+ "shape": "fan of sword leaves",
+ "heightMeters": 1,
+ "view": "front",
+ "use": "pot plant, jungle foreground, field edge",
+ "tags": ["plant", "leaf", "pot", "garden"],
+ "svg": "organic-plant.svg",
+ "viewBox": [0, 0, 1000, 900],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 840
+ },
+ "layers": [
+  {
+   "id": "body",
+   "z": 20,
+   "note": "rotate each leaf +-3 degrees for wind"
+  },
+  {
+   "id": "pot_optional",
+   "z": 25,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "l0": { "x": 500, "y": 700 },
+  "l1": { "x": 500, "y": 700 },
+  "l2": { "x": 500, "y": 700 },
+  "l3": { "x": 500, "y": 700 },
+  "l4": { "x": 500, "y": 700 },
+  "l5": { "x": 500, "y": 700 },
+  "l6": { "x": 500, "y": 700 },
+  "body": { "x": 500, "y": 700 },
+  "pot_optional": { "x": 500, "y": 840 }
+ },
+ "palette": {
+  "leaf": { "base": "#6FA25A", "shadow": "#3E6E52" },
+  "leather": { "base": "#C06A4A", "shadow": "#7E3D3E" }
+ }
+}

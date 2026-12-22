@@ -1,0 +1,91 @@
+{
+ "id": "bird-generic",
+ "category": "animals",
+ "title": "Bird, generic",
+ "shape": "teardrop on two sticks",
+ "heightMeters": 0.9,
+ "heightNote": "to the top of the neck; scale freely",
+ "view": "side, facing right",
+ "use": "crow, pigeon, chicken, goose, parrot, eagle: change head, colour and scale",
+ "tags": ["crow", "pigeon", "chicken", "goose", "messenger", "omen"],
+ "fitHeads": ["bird"],
+ "variants": {
+  "crow": {
+   "scale": 0.5
+  },
+  "pigeon": {
+   "scale": 0.35
+  },
+  "chicken": {
+   "scale": 0.5
+  },
+  "goose": {
+   "scale": 0.9
+  },
+  "eagle": {
+   "scale": 0.9
+  }
+ },
+ "svg": "bird-generic.svg",
+ "viewBox": [0, 0, 1000, 1000],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 940
+ },
+ "neckAnchor": { "x": 690, "y": 262 },
+ "headScale": 0.6,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "farWing",
+   "z": 3,
+   "note": "only visible when raised"
+  },
+  {
+   "id": "tail",
+   "z": 6
+  },
+  {
+   "id": "legsFar",
+   "z": 8
+  },
+  {
+   "id": "body",
+   "z": 20
+  },
+  {
+   "id": "legs",
+   "z": 22
+  },
+  {
+   "id": "wing",
+   "z": 26,
+   "note": "rotate wingNear -40..-120 degrees to flap"
+  },
+  {
+   "id": "headSocket",
+   "z": 40,
+   "note": "empty: the head goes here"
+  }
+ ],
+ "joints": {
+  "wingFar": { "x": 600, "y": 460 },
+  "farWing": { "x": 640, "y": 440 },
+  "tail": { "x": 360, "y": 590 },
+  "farLegLower": { "x": 600, "y": 790 },
+  "farLeg": { "x": 590, "y": 700 },
+  "legsFar": { "x": 580, "y": 700 },
+  "body": { "x": 560, "y": 580 },
+  "nearLegLower": { "x": 504, "y": 800 },
+  "nearLeg": { "x": 510, "y": 710 },
+  "legs": { "x": 520, "y": 710 },
+  "wingNear": { "x": 620, "y": 460 },
+  "wing": { "x": 600, "y": 450 },
+  "headSocket": { "x": 690, "y": 262 }
+ },
+ "palette": {
+  "coat": { "base": "#4C5A8C", "shadow": "#2C3560" },
+  "mark": { "base": "#7F8FC4", "shadow": "#525F96" },
+  "horn": { "base": "#E6A23C", "shadow": "#A8692F" }
+ }
+}

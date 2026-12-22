@@ -1,0 +1,39 @@
+{
+ "id": "organic-bush",
+ "category": "living-objects",
+ "title": "Bush",
+ "family": "organic-props",
+ "shape": "low lumpy dome",
+ "heightMeters": 0.8,
+ "view": "front",
+ "use": "hiding place, garden edge, foreground frame",
+ "tags": ["bush", "nature", "garden", "hide"],
+ "svg": "organic-bush.svg",
+ "viewBox": [0, 0, 1100, 720],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 660
+ },
+ "layers": [
+  {
+   "id": "body",
+   "z": 20
+  },
+  {
+   "id": "berries_optional",
+   "z": 25,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "lumpRight": { "x": 810, "y": 660 },
+  "lumpLeft": { "x": 280, "y": 660 },
+  "lumpMid": { "x": 530, "y": 660 },
+  "body": { "x": 550, "y": 660 },
+  "berries_optional": { "x": 550, "y": 660 }
+ },
+ "palette": {
+  "leaf": { "base": "#4F8466", "shadow": "#2C5450" },
+  "mark": { "base": "#D9533C", "shadow": "#962F3C" }
+ }
+}

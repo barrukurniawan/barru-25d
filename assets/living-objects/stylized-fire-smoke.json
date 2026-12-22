@@ -1,0 +1,64 @@
+{
+ "id": "stylized-fire-smoke",
+ "category": "living-objects",
+ "title": "Fire and smoke",
+ "shape": "stacked flame tongues, lumpy smoke column",
+ "heightMeters": 1.1,
+ "heightNote": "flame only; smoke doubles it. Scale freely",
+ "view": "front",
+ "use": "campfire, torch, burning house, forge, magic",
+ "tags": ["fire", "smoke", "danger", "night", "warm"],
+ "loop": {
+  "frames": 6,
+  "fps": 12,
+  "groups": "flame.f0 ... flame.f5: show one at a time"
+ },
+ "svg": "stylized-fire-smoke.svg",
+ "viewBox": [0, 0, 900, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "layers": [
+  {
+   "id": "smoke",
+   "z": 5,
+   "note": "move puffs up, scale 1 to 1.6, then fade"
+  },
+  {
+   "id": "flame",
+   "z": 20
+  },
+  {
+   "id": "embers",
+   "z": 25
+  },
+  {
+   "id": "logs_optional",
+   "z": 30,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "smoke.p0": { "x": 470, "y": 560 },
+  "smoke.p1": { "x": 420, "y": 400 },
+  "smoke.p2": { "x": 500, "y": 230 },
+  "smoke.p3": { "x": 440, "y": 100 },
+  "ember.e0": { "x": 250, "y": 760 },
+  "ember.e1": { "x": 640, "y": 700 },
+  "ember.e2": { "x": 600, "y": 860 },
+  "ember.e3": { "x": 300, "y": 640 },
+  "ember.e4": { "x": 540, "y": 600 },
+  "smoke": { "x": 450, "y": 640 },
+  "flame": { "x": 450, "y": 1390 },
+  "embers": { "x": 450, "y": 900 },
+  "logs_optional": { "x": 450, "y": 1400 }
+ },
+ "palette": {
+  "flame": { "base": "#E4603C", "shadow": "#B03A34" },
+  "mark": { "base": "#F0A03C", "shadow": "#D9702F" },
+  "accent": { "base": "#F8DC6A", "shadow": "#F0B944" },
+  "cloak": { "base": "#9AA0C8", "shadow": "#6B70A4" },
+  "leather": { "base": "#5B4038", "shadow": "#38282E" }
+ }
+}

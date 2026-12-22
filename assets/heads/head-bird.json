@@ -1,0 +1,57 @@
+{
+ "id": "head-bird",
+ "category": "heads",
+ "title": "Bird head",
+ "use": "fits bird-generic",
+ "view": "side, facing right",
+ "fitBodies": ["bird-generic"],
+ "svg": "head-bird.svg",
+ "viewBox": [0, 0, 400, 480],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 400
+ },
+ "socket": { "x": 190, "y": 400 },
+ "layers": [
+  {
+   "id": "beakLower",
+   "z": 5,
+   "note": "rotate +12 degrees to open"
+  },
+  {
+   "id": "skull",
+   "z": 10
+  },
+  {
+   "id": "beak",
+   "z": 20
+  },
+  {
+   "id": "eyes",
+   "z": 24
+  },
+  {
+   "id": "blink",
+   "z": 26
+  },
+  {
+   "id": "headFront",
+   "z": 30,
+   "note": "crest"
+  }
+ ],
+ "joints": {
+  "beakLower": { "x": 262, "y": 262 },
+  "skull": { "x": 190, "y": 340 },
+  "beak": { "x": 262, "y": 240 },
+  "pupilRight": { "x": 212, "y": 222 },
+  "eyes": { "x": 208, "y": 222 },
+  "blink": { "x": 208, "y": 222 },
+  "headFront": { "x": 180, "y": 150 }
+ },
+ "palette": {
+  "eye": { "base": "#FFF8EC", "shadow": "#C9BFD6" },
+  "coat": { "base": "#4C5A8C", "shadow": "#2C3560" },
+  "horn": { "base": "#E6A23C", "shadow": "#A8692F" }
+ }
+}

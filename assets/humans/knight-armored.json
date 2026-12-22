@@ -1,0 +1,94 @@
+{
+ "id": "knight-armored",
+ "category": "humans",
+ "title": "Knight, armoured",
+ "shape": "barrel with two balls and cylinders",
+ "heightMeters": 1.91,
+ "view": "front",
+ "use": "knight, palace guard, soldier in armour, robot-like enforcer",
+ "tags": ["soldier", "strong", "metal", "guard", "threat"],
+ "fitHeads": ["helmet", "square", "youth"],
+ "svg": "knight-armored.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 322 },
+ "headScale": 0.66,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "tabard_optional",
+   "z": 25,
+   "optional": true,
+   "note": "cloth over the breastplate"
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 600, "y": 390 },
+  "leftShin": { "x": 494, "y": 1150 },
+  "leftLeg": { "x": 516, "y": 930 },
+  "rightShin": { "x": 706, "y": 1150 },
+  "rightLeg": { "x": 684, "y": 930 },
+  "legs": { "x": 600, "y": 930 },
+  "torso": { "x": 600, "y": 830 },
+  "tabard_optional": { "x": 600, "y": 430 },
+  "leftHand": { "x": 290, "y": 880 },
+  "leftForearm": { "x": 254, "y": 676 },
+  "leftArm": { "x": 338, "y": 462 },
+  "rightHand": { "x": 910, "y": 880 },
+  "rightForearm": { "x": 946, "y": 676 },
+  "rightArm": { "x": 862, "y": 462 },
+  "cloakFront_optional": { "x": 600, "y": 390 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 305, "y": 964 },
+   "angle": -10,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 895, "y": 964 },
+   "angle": 10,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E8957F", "shadow": "#B05C62" },
+  "metal": { "base": "#C3CBE2", "shadow": "#7F88B4" },
+  "secondary": { "base": "#565A80", "shadow": "#363A5C" },
+  "primary": { "base": "#C7473E", "shadow": "#822B3C" },
+  "accent": { "base": "#E6B845", "shadow": "#A8752F" },
+  "leather": { "base": "#6B4436", "shadow": "#43292C" },
+  "cloak": { "base": "#2F4FB5", "shadow": "#1D2F7A" }
+ }
+}

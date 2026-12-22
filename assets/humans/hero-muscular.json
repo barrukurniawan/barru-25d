@@ -1,0 +1,87 @@
+{
+ "id": "hero-muscular",
+ "category": "humans",
+ "title": "Hero, muscular",
+ "shape": "inverted trapezoid",
+ "heightMeters": 1.9,
+ "view": "front",
+ "use": "soldier, wrestler, blacksmith, bodyguard, strong lead",
+ "tags": ["strong", "young", "lead", "soldier", "worker"],
+ "fitHeads": ["square", "round", "youth"],
+ "svg": "hero-muscular.svg",
+ "viewBox": [0, 0, 1200, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 600, "y": 330 },
+ "headScale": 0.68,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 600, "y": 390 },
+  "leftShin": { "x": 496, "y": 1150 },
+  "leftLeg": { "x": 532, "y": 930 },
+  "rightShin": { "x": 704, "y": 1150 },
+  "rightLeg": { "x": 668, "y": 930 },
+  "legs": { "x": 600, "y": 930 },
+  "torso": { "x": 600, "y": 800 },
+  "leftHand": { "x": 318, "y": 872 },
+  "leftForearm": { "x": 292, "y": 668 },
+  "leftArm": { "x": 358, "y": 462 },
+  "rightHand": { "x": 882, "y": 872 },
+  "rightForearm": { "x": 908, "y": 668 },
+  "rightArm": { "x": 842, "y": 462 },
+  "cloakFront_optional": { "x": 600, "y": 400 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 330, "y": 966 },
+   "angle": -7,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 870, "y": 966 },
+   "angle": 7,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E8957F", "shadow": "#B05C62" },
+  "primary": { "base": "#3F8A7C", "shadow": "#255A5C" },
+  "secondary": { "base": "#5A4668", "shadow": "#3A2C4C" },
+  "accent": { "base": "#EBDDB8", "shadow": "#B29A8C" },
+  "leather": { "base": "#7A4A35", "shadow": "#4C2B2B" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "cloak": { "base": "#C98A3E", "shadow": "#8E5636" }
+ }
+}

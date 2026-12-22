@@ -1,0 +1,86 @@
+{
+ "id": "gaunt-elder",
+ "category": "humans",
+ "title": "Elder, gaunt",
+ "shape": "thin cylinder",
+ "heightMeters": 1.78,
+ "view": "front",
+ "use": "old adviser, hermit, monk, beggar, schemer, grandfather",
+ "tags": ["old", "thin", "poor", "wise", "schemer"],
+ "fitHeads": ["elder", "square"],
+ "svg": "gaunt-elder.svg",
+ "viewBox": [0, 0, 1100, 1500],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 1440
+ },
+ "neckAnchor": { "x": 550, "y": 430 },
+ "headScale": 0.7,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 550, "y": 480 },
+  "leftShin": { "x": 500, "y": 1220 },
+  "leftLeg": { "x": 502, "y": 1060 },
+  "rightShin": { "x": 600, "y": 1220 },
+  "rightLeg": { "x": 598, "y": 1060 },
+  "legs": { "x": 550, "y": 1060 },
+  "torso": { "x": 550, "y": 830 },
+  "leftHand": { "x": 410, "y": 984 },
+  "leftForearm": { "x": 378, "y": 778 },
+  "leftArm": { "x": 436, "y": 556 },
+  "rightHand": { "x": 690, "y": 984 },
+  "rightForearm": { "x": 722, "y": 778 },
+  "rightArm": { "x": 664, "y": 556 },
+  "cloakFront_optional": { "x": 550, "y": 480 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 421, "y": 1055 },
+   "angle": -9,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 679, "y": 1055 },
+   "angle": 9,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#E3A08C", "shadow": "#A9606A" },
+  "primary": { "base": "#8E86B8", "shadow": "#5C5488" },
+  "accent": { "base": "#E2D3B4", "shadow": "#A8928E" },
+  "leather": { "base": "#8A5A3E", "shadow": "#583530" },
+  "metal": { "base": "#C9CEDF", "shadow": "#8488AE" },
+  "cloak": { "base": "#3B3550", "shadow": "#231E38" }
+ }
+}

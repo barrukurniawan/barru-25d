@@ -1,15 +1,45 @@
 ---
 name: barru-25d
-description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
+description: Make vertical story Shorts (1080x1920, 24 fps) in a 2.5D comic-ink look inspired by Zelva Studio - ink-outlined cartoon characters with flat colour and one hard shadow, coral light against blue shade, a drawn set in real 3D space, one camera that never stops, running crowds, animal heroes, lens blur / rack focus, hidden transitions, yellow Futura captions. Drawn 100% by code (Canvas + three.js), no video generator and no paid API. Comes with a library of headless body templates (7 human archetypes, horse, four-legged animal, bird, fire, plants) where only head, costume colour and props change per video. Use when the user says "style barru", "barru-25d", "style zelva", "Zelva Studio", "2.5D", "komik tinta", "ink story short", or wants a true-story Short in that look.
 ---
 
 # Barru 2.5D ink stories
+
+## Characters: ALWAYS from the template library
+Never draw a new body for a video. Take one from `registry.json`, then change only **head/face, costume colours and props**. Details, API and pose numbers: `references/body-templates.md`.
+
+1. **Read** `style-rules.json` and `registry.json`.
+2. **Choose the shape before the role.** The silhouette must say who it is from far away; two people in one shot never share a shape.
+
+| Character is... | Take | Shape |
+|---|---|---|
+| strong lead, soldier, worker | `hero-muscular` | upside-down trapezoid |
+| giant, butcher, threat | `brute-colossal` | giant oval, no neck |
+| rich, greedy, comic ruler | `noble-pear` | pear |
+| proud, cold, elegant ruler | `noble-tall` | rectangle on a bell |
+| old, poor, wise, schemer | `gaunt-elder` | thin cylinder |
+| child, pupil, sidekick | `youth-petite` | small bean, 4 heads |
+| guard, war, faceless force | `knight-armored` | barrel + balls + cylinders |
+| horse / dog, wolf, cat, goat / any bird | `warhorse` / `quadruped-generic` / `bird-generic` | |
+| fire and smoke / tree, bush, plant | `stylized-fire-smoke` / `organic-tree`, `organic-bush`, `organic-plant` | |
+
+3. **Mount the head on `neckAnchor`.** The head is its own drawing in a 400 x 480 box, crown y 70, chin y 370, neck joint (200,400). Placement is always `translate(neckAnchor) scale(headScale) translate(-200,-400)`, painted at layer `zIndex`. Do not stretch, do not move the anchor, do not redraw the neck; tilt with `headRotation` (max +-15 degrees). Named characters get their own new head (start from `assets/_template/template-head.svg`); `assets/heads/` are only examples.
+4. **Costume = colour slots** (`primary`, `secondary`, `accent`, `leather`, `metal`, `cloak`, `skin`) plus the `*_optional` layers. Give the base colour, the shadow tone is derived. One dominant colour per character.
+5. **Props** go in a hand: `props: [{ id, hand: 'right', angle }]`. The hand closes by itself.
+6. In `film.js`: `const ASSETS = ['hero-muscular', 'head-square', 'prop-sword']`, then `drawBody(g, id, {...})` or `bodyCard(id, {...})` for the 3D set. Working example: `examples/body-templates/`.
+
+**Forbidden:** changing outline colour or width, gradients, blur or glow inside a character, a third shadow tone, cross-hatching, editing the points of a template for one video, putting a head or face inside a body file, using another character's face from the reference videos. If no body fits, add a new archetype with `assets/_template/README.md`, and `node tools/validate-assets.mjs` must print `ok`.
+
+**Limits:** human templates are front view, animals side view (mirror with `scale(-1, 1)`). For a side or back view of a person use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
+
+## Film
 
 Read `references/style-analysis.md` before designing a film: it holds the measured numbers (palette, captions, pacing, camera moves) and what was observed in which reference video.
 Working examples, start by copying the closest one (film.js + script.json):
 - `examples/surat-terakhir/` - one person, one room, one object, quiet drama
 - `examples/kucing-pasar/` - animal hero, running crowd, chase, body turn, two sets, reveal
-- `examples/cast-sheet/` - every ready-made character and prop on one page; render it before inventing a new one
+- `examples/body-templates/` - the template library moving: head swap, props, horse, bird, fire
+- `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
 **What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a body turn made of three drawn views and a crowd of about six moving people. It does not get smooth in-between body rotation, crowds of hundreds or costume morphs. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
 
@@ -51,6 +81,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/ink.js` | `shape` (flat fill + hard shadow `shade/sh` + sun `rim` + brush outline), `brush`, `hatch`, `stipple`, `dry`, `flecks`, `clipIn`. Seeded, so lines never flicker |
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
 | `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
+| `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, gallop, flap): plays the SVG templates with moving joints |
 | `engine/render.mjs` | stills / parallel video render |
 | `engine/captions.py`, `audio.py`, `mux.sh` | word timing, generated score + sfx + ducking + voice-over-bed meter, -14 LUFS mux |
 

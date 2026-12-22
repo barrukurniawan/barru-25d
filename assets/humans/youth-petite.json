@@ -1,0 +1,86 @@
+{
+ "id": "youth-petite",
+ "category": "humans",
+ "title": "Youth, petite",
+ "shape": "small bean, 4 heads tall",
+ "heightMeters": 1.21,
+ "view": "front",
+ "use": "child, pupil, apprentice, small sidekick, young witness",
+ "tags": ["young", "small", "innocent", "poor", "sidekick"],
+ "fitHeads": ["youth", "round"],
+ "svg": "youth-petite.svg",
+ "viewBox": [0, 0, 800, 1000],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 940
+ },
+ "neckAnchor": { "x": 400, "y": 330 },
+ "headScale": 0.72,
+ "zIndex": 40,
+ "layers": [
+  {
+   "id": "cloak_optional",
+   "z": 0,
+   "optional": true
+  },
+  {
+   "id": "legs",
+   "z": 10
+  },
+  {
+   "id": "torso",
+   "z": 20
+  },
+  {
+   "id": "leftArm",
+   "z": 30
+  },
+  {
+   "id": "rightArm",
+   "z": 30
+  },
+  {
+   "id": "cloakFront_optional",
+   "z": 35,
+   "optional": true
+  }
+ ],
+ "joints": {
+  "cloak_optional": { "x": 400, "y": 360 },
+  "leftShin": { "x": 348, "y": 768 },
+  "leftLeg": { "x": 358, "y": 640 },
+  "rightShin": { "x": 452, "y": 768 },
+  "rightLeg": { "x": 442, "y": 640 },
+  "legs": { "x": 400, "y": 640 },
+  "torso": { "x": 400, "y": 640 },
+  "leftHand": { "x": 298, "y": 634 },
+  "leftForearm": { "x": 280, "y": 522 },
+  "leftArm": { "x": 322, "y": 402 },
+  "rightHand": { "x": 502, "y": 634 },
+  "rightForearm": { "x": 520, "y": 522 },
+  "rightArm": { "x": 478, "y": 402 },
+  "cloakFront_optional": { "x": 400, "y": 360 }
+ },
+ "hands": {
+  "left": {
+   "group": "leftHand",
+   "grip": { "x": 306, "y": 682 },
+   "angle": -9,
+   "poses": ["relaxed", "grip", "open"]
+  },
+  "right": {
+   "group": "rightHand",
+   "grip": { "x": 494, "y": 682 },
+   "angle": 9,
+   "poses": ["relaxed", "grip", "open"]
+  }
+ },
+ "palette": {
+  "skin": { "base": "#EFA48C", "shadow": "#B8646C" },
+  "primary": { "base": "#E4603C", "shadow": "#A83A3C" },
+  "secondary": { "base": "#3E4F96", "shadow": "#27306A" },
+  "accent": { "base": "#F1E3C4", "shadow": "#BBA49C" },
+  "leather": { "base": "#8A5A3E", "shadow": "#583530" },
+  "cloak": { "base": "#5E8F6B", "shadow": "#365C55" }
+ }
+}

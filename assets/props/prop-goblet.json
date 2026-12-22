@@ -1,0 +1,27 @@
+{
+ "id": "prop-goblet",
+ "category": "props",
+ "title": "Goblet",
+ "use": "king, party, poison",
+ "view": "front",
+ "svg": "prop-goblet.svg",
+ "viewBox": [0, 0, 200, 260],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 260
+ },
+ "socket": { "x": 100, "y": 176 },
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 100, "y": 176 }
+ },
+ "palette": {
+  "metal": { "base": "#F4D978", "shadow": "#C08F3A" },
+  "mark": { "base": "#7A2434", "shadow": "#551826" }
+ }
+}

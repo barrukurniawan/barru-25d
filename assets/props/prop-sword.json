@@ -1,0 +1,28 @@
+{
+ "id": "prop-sword",
+ "category": "props",
+ "title": "Sword",
+ "use": "knight, soldier, executioner",
+ "view": "front",
+ "svg": "prop-sword.svg",
+ "viewBox": [0, 0, 200, 900],
+ "unitsPerMeter": 700,
+ "ground": {
+  "y": 900
+ },
+ "socket": { "x": 100, "y": 790 },
+ "layers": [
+  {
+   "id": "body",
+   "z": 1
+  }
+ ],
+ "joints": {
+  "body": { "x": 100, "y": 790 }
+ },
+ "palette": {
+  "metal": { "base": "#C3CBE2", "shadow": "#7F88B4" },
+  "accent": { "base": "#E6B845", "shadow": "#A8752F" },
+  "leather": { "base": "#6B4436", "shadow": "#43292C" }
+ }
+}
