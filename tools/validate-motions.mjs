@@ -1,6 +1,6 @@
 // node tools/validate-motions.mjs   checks every movement of engine/motions-*.js on numbers alone: no gaps, no jumps, loops close, hands and feet stay within reach
 import { nodeMotion } from './lib/motion.mjs';
-const Motion = await nodeMotion(), bad = [], FPS = 48, LIMB = { man: { hand: [[.222, 1.475, -.015], .575], foot: [[.088, .93, 0], .848], ankle: .085 }, bear: { hand: [[.72, 2.5, .14], 2.05], foot: [[.48, 1.1, -.15], 1.12], ankle: .18 } }, FREE = new Set(['electrocuted', 'shiver', 'robot']);
+const Motion = await nodeMotion(), bad = [], FPS = 48, LIMB = { man: { hand: [[.222, 1.475, -.015], .575], foot: [[.088, .93, 0], .848], ankle: .085 }, bear: { hand: [[.72, 2.5, .14], 2.05], foot: [[.48, 1.1, -.15], 1.12], ankle: .18 } }, FREE = new Set(['electrocuted', 'shiver', 'robot', 'zapped-back']);
 let count = 0; const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 for (const kind of ['man', 'bear']) for (const m of Object.values(Motion.DB[kind])) {
   count++; const said = new Set(), say = s => { const k = s.replace(/[\d.]+/g, '#'); if (!said.has(k)) { said.add(k); bad.push(`${kind} ${m.id}: ${s}`); } }, L = LIMB[kind], n = Math.ceil(m.len * FPS); let last = null;

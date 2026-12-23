@@ -12,6 +12,8 @@ export interface ModernCarOptions extends CommonOptions {
   tinted?: boolean;
   /** what is on the roof */
   roof?: 'none' | 'taxi' | 'rack' | 'siren';
+  /** true = real hole behind the driver's door, for scenes where someone gets in or out. Default: the body stays closed behind the door */
+  doorway?: boolean;
 }
 
 type CarRig = {
@@ -57,7 +59,7 @@ const SHAPES: Record<'mpv' | 'sedan' | 'pickup' | 'coupe', CarShape> = {
  * driver sits left. Headlights use the slot windowGlow and shine when the theme does.
  */
 export function createVehicleModernCar(options: ModernCarOptions = {}): AssetInstance<CarRig> {
-  const { kind = 'mpv', tinted = false, roof = 'none' } = options;
+  const { kind = 'mpv', tinted = false, roof = 'none', doorway = false } = options;
   const car = SHAPES[kind];
   const low = kind === 'sedan' || kind === 'coupe';
   const twoDoors = kind === 'pickup' || kind === 'coupe';
@@ -92,6 +94,8 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
   /** side bulges at the door handle and tucks in at the sill */
   const sideAt = (y: number): number => 1 - 0.075 * Math.pow(Math.max(0, (0.62 - y) / 0.4), 2) - 0.055 * Math.pow(Math.max(0, (y - 0.62) / 0.5), 2);
   const archR = car.wheel + 0.085;
+  const doorFrom = car.posts[0] ?? car.tail + 0.16;
+  const doorTo = car.axleFront - archR - 0.05;
   const floorAt = (z: number): number => {
     let y = sill;
     for (const axle of [car.axleFront, car.axleBack]) {
@@ -107,6 +111,7 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
     for (const [z] of car.line) list.add(z);
     list.add(car.cowl);
     list.add(car.tail);
+    if (doorway) { list.add(doorFrom); list.add(doorTo); }
     return [...list].sort((a, c) => a - c).filter((z, i, all) => i === 0 || z - all[i - 1] > 0.004);
   })();
   const rows = 12;
@@ -128,14 +133,25 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
     });
     return loft(rings.reverse(), { closed: false, caps: false, smooth: true });
   };
-  const doorFrom = car.posts[0] ?? car.tail + 0.16;
-  const doorTo = car.axleFront - archR - 0.05;
   const both = (bin: string, geometry: THREE.BufferGeometry): void => {
     const twin = mirrorX(geometry);
     b.fill(bin, geometry);
     b.fill(bin, twin);
   };
-  both('paint', skin(-l, l));
+  const doorLow = 0.4;
+  if (!doorway) both('paint', skin(-l, l));
+  else {
+    b.fill('paint', mirrorX(skin(-l, l)));
+    b.fill('paint', skin(-l, doorFrom));
+    b.fill('paint', skin(doorTo, l));
+    const step = zs.filter((z) => z >= doorFrom - 1e-6 && z <= doorTo + 1e-6);
+    b.fill('paint', loft(step.map((z): Vec3[] => [sill, mix(sill, doorLow, 0.5), doorLow].map((y): Vec3 => [planAt(z) * sideAt(y), y, z])).reverse(), { closed: false, caps: false, smooth: true }));
+    b.fill('dark', loft(step.map((z): Vec3[] => [[planAt(z) * sideAt(doorLow), doorLow, z], [w - 0.2, doorLow - 0.03, z]]).reverse(), { closed: false, caps: false, smooth: true }));
+    for (const [z, turn] of [[doorFrom, 1], [doorTo, -1]] as const) {
+      const jamb = Array.from({ length: 9 }, (_, i): Vec3[] => { const y = mix(doorLow, topAt(z) - 0.02, i / 8); const x = planAt(z) * sideAt(y); return [[x, y, z], [x - 0.13, y, z]]; });
+      b.fill('dark', loft(turn > 0 ? jamb : jamb.slice().reverse(), { closed: false, caps: false, smooth: true }));
+    }
+  }
 
   // bonnet, boot lid, front and back: strips across the car
   const across = (from: number, to: number, crown: number): THREE.BufferGeometry => {
@@ -221,7 +237,7 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
     pillar('paint', backFoot(s), backHead(s), kind === 'pickup' ? 0.05 : 0.045, 0.015);
     // roof edge and window sill
     b.fill('paint', tube(Array.from({ length: 13 }, (_, i): Vec3 => { const z = mix(car.roofBack - 0.01, car.roofFront + 0.01, i / 12); return [s * (roofHalf + 0.012), roofY(z) + 0.004, z]; }), () => 0.036, 8));
-    b.fill('dark', tube(Array.from({ length: 13 }, (_, i): Vec3 => { const z = mix(car.tail, car.cowl, i / 12); return [s * (base(z) + 0.012), belt + 0.006, z]; }), () => 0.019, 6));
+    b.fill('dark', tube(Array.from({ length: 13 }, (_, i): Vec3 => { const z = mix(car.tail, doorway && s > 0 ? doorFrom : car.cowl, i / 12); return [s * (base(z) + 0.012), belt + 0.006, z]; }), () => 0.019, 6));
     const head = (z: number): number => {
       // height of the window at z: under the roof, or under the slanting pillars
       if (z > car.roofFront) return mix(roofY(car.roofFront), belt, (z - car.roofFront) / (car.cowl - car.roofFront));
@@ -275,8 +291,12 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
   const inner = w - 0.13;
   const cabinBack = kind === 'pickup' ? car.tail + 0.02 : low ? car.tail + 0.05 : -l + 0.12;
   b.fill('dark', box(inner * 2, 0.04, car.cowl + 0.2 - cabinBack), [0, 0.32, (car.cowl + 0.2 + cabinBack) / 2]);
-  const lining = Array.from({ length: 15 }, (_, i): Vec3[] => { const z = mix(cabinBack, car.cowl, i / 14); const x = planAt(z) * 0.93 - 0.03; return [[x, 0.33, z], [x, belt - 0.02, z]]; });
-  both('seat', loft(lining, { closed: false, caps: false, smooth: true }));
+  const liningTo = (end: number): Vec3[][] => Array.from({ length: 15 }, (_, i): Vec3[] => { const z = mix(cabinBack, end, i / 14); const x = planAt(z) * 0.93 - 0.03; return [[x, 0.33, z], [x, belt - 0.02, z]]; });
+  if (!doorway) both('seat', loft(liningTo(car.cowl), { closed: false, caps: false, smooth: true }));
+  else {
+    b.fill('seat', loft(liningTo(doorFrom), { closed: false, caps: false, smooth: true }));
+    b.fill('seat', mirrorX(loft(liningTo(car.cowl), { closed: false, caps: false, smooth: true })));
+  }
   b.fill('dark', plate([[-inner, 0.33], [inner, 0.33], [inner, belt], [-inner, belt]], 0.03), [0, 0, cabinBack - 0.03]);
   // dashboard
   b.fill('darkRound', pad(inner * 1.96, 0.3, 0.42, 5, 32), [0, belt - 0.12, car.cowl - 0.1]);
@@ -385,17 +405,19 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
   }
 
   // drawn lines: doors, bonnet, boot, handles
-  const line = (points: Vec3[], width = 0.011): void => { for (const s of [1, -1]) b.ink(stroke(points.map(([x, y, z]): Vec3 => [s * x, y, z]), width)); };
+  const line = (points: Vec3[], width = 0.011, sides = [1, -1]): void => { for (const s of sides) b.ink(stroke(points.map(([x, y, z]): Vec3 => [s * x, y, z]), width)); };
   const onSide = (z: number, y: number): Vec3 => [planAt(z) * sideAt(y) + 0.003, y, z];
   const seamDown = (z: number, low = 0.36): Vec3[] => Array.from({ length: 9 }, (_, i) => onSide(z, mix(topAt(z) - shoulder, Math.max(low, floorAt(z) + 0.02), i / 8)));
   const doorLines = [doorFrom, ...(twoDoors ? [] : [Math.max(car.axleBack + archR * 0.8, car.posts[1] ?? car.tail + 0.42)])];
   doorLines.forEach((z) => line(seamDown(z)));
   if (!twoDoors) line(Array.from({ length: 9 }, (_, i) => onSide(mix(doorLines[1], doorFrom, i / 8), 0.4)));
   for (const z of [doorFrom + 0.16, ...(twoDoors ? [] : [doorLines[1] + 0.16])]) {
-    for (const s of [-1, 1]) { const p = onSide(z, 0.87); b.fill('chrome', pad(0.035, 0.035, 0.17, 5, 16), [s * (p[0] + 0.012), 0.87, z]); }
+    for (const s of doorway && z === doorFrom + 0.16 ? [-1] : [-1, 1]) { const p = onSide(z, 0.87); b.fill('chrome', pad(0.035, 0.035, 0.17, 5, 16), [s * (p[0] + 0.012), 0.87, z]); }
   }
   // crease along the side
-  line(Array.from({ length: 17 }, (_, i) => onSide(mix(-l * 0.9, l * 0.86, i / 16), 0.76)).filter(([, , z]) => 0.76 > floorAt(z) + 0.02), 0.007);
+  const crease = Array.from({ length: 17 }, (_, i) => onSide(mix(-l * 0.9, l * 0.86, i / 16), 0.76)).filter(([, , z]) => 0.76 > floorAt(z) + 0.02);
+  line(crease, 0.007, doorway ? [-1] : [1, -1]);
+  if (doorway) for (const half of [[...crease.filter(([, , z]) => z < doorFrom), onSide(doorFrom, 0.76)], [onSide(doorTo, 0.76), ...crease.filter(([, , z]) => z > doorTo)]]) if (half.length > 1) line(half, 0.007, [1]);
   const hood = (u: number, z: number): Vec3 => [u * (planAt(z) * sideAt(topAt(z)) - shoulder), topAt(z) + 0.02 * (1 - u ** 4) + 0.004, z];
   line([0, 0.3, 0.6, 0.85, 1].map((k) => hood(0.86, mix(car.cowl + 0.06, l - 0.16, k))));
   line([0, 0.3, 0.6, 1].map((k) => hood(0.52, mix(car.cowl + 0.12, l - 0.22, k))), 0.006);
@@ -411,6 +433,14 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
   b.fill('seat', loft(shell.map((ring) => ring.map(([x, y, z]): Vec3 => [x - 0.05, y, z])), { closed: false, caps: false, smooth: true }));
   b.fill('dark', tube([shell[0][0], shell[0][rows], shell[shell.length - 1][rows], shell[shell.length - 1][0], shell[0][0]].map(([x, y, z]): Vec3 => [x - 0.024, y, z]), () => 0.012, 5));
   { const p = onSide(doorFrom + 0.16, 0.87); b.fill('chrome', pad(0.035, 0.035, 0.17, 5, 16), [p[0] + 0.016 - planAt(hinge) * 0.985, 0.87, doorFrom + 0.16 - hinge]); }
+  if (doorway) {
+    // with a hole behind it the door needs its own upper edge, sill and crease
+    const at = ([x, y, z]: Vec3): Vec3 => [x + 0.004 - planAt(hinge) * 0.985, y, z - hinge];
+    const edge = leaf.map((z): Vec3[] => { const top = topAt(z); const [x] = onSide(z, top - shoulder - 0.005); return ([[x, top - shoulder - 0.005, z], [x - shoulder * 0.28, top - shoulder * 0.32, z], [x - shoulder, top, z]] as Vec3[]).map(at); });
+    b.fill('paint', loft(edge.reverse(), { closed: false, caps: false, smooth: true }));
+    b.fill('dark', tube(Array.from({ length: 13 }, (_, i): Vec3 => { const z = mix(doorFrom + 0.012, Math.min(car.cowl, doorTo - 0.004), i / 12); return at([base(z) + 0.012, belt + 0.006, z]); }), () => 0.019, 6));
+    b.ink(stroke(Array.from({ length: 9 }, (_, i) => at(onSide(mix(doorFrom + 0.02, doorTo - 0.02, i / 8), 0.76))), 0.007));
+  }
   b.flush(doorLeft, 'door');
 
   // steering wheel: turns round its own axis
@@ -465,7 +495,7 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
       zDepthZone: 'stage',
       groundContact: 'base',
       isTileable: false,
-      use: "front to +Z, driver on the left; kind: mpv, sedan, pickup, coupe; roof: taxi, rack, siren; tinted hides the inside; colors: { envAccent } = paint; Pack3.rollWheels(car, metres, steer); Motion.driveCar(man, car, t); rig.doorLeft.rotation.y up to 1.1 opens the door; sockets.headlightLeft for World3.lampAt",
+      use: "front to +Z, driver on the left; kind: mpv, sedan, pickup, coupe; roof: taxi, rack, siren; tinted hides the inside; colors: { envAccent } = paint; Pack3.rollWheels(car, metres, steer); Motion.driveCar(man, car, t); rig.doorLeft.rotation.y down to -1.1 opens the door, with { doorway: true } there is a real hole behind it for Noir.enterCar; sockets.headlightLeft for World3.lampAt",
       tags: ['car', 'mobil', 'taxi', 'pickup', 'mpv', 'sedan', 'city', 'road', 'modern', 'vehicle'],
     },
     group,

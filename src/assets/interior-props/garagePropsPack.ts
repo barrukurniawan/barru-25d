@@ -224,7 +224,7 @@ export function createGarageShutter(options: CommonOptions & { width?: number; h
     const flat = new THREE.PlaneGeometry(1, 1, 24, 14).toNonIndexed();
     const position = flat.getAttribute('position');
     for (let i = 0; i < position.count; i++) { const [u, v] = [position.getX(i), position.getY(i) + 0.5]; position.setXYZ(i, u * (W + v * 0.7), 0.012, 0.04 + v * reach); }
-    strengths(flat, (x, _y, z) => { const v = (z - 0.04) / reach; return 0.75 * Math.pow(1 - v, 1.8) * Math.min(1, Math.max(0, (W / 2 + v * 0.35 - Math.abs(x)) / 0.3)); });
+    strengths(flat, (x, _y, z) => { const v = (z - 0.04) / reach; return 0.75 * Math.pow(Math.max(0, 1 - v), 1.8) * Math.min(1, Math.max(0, (W / 2 + v * 0.35 - Math.abs(x)) / 0.3)); });
     spill.add(kit.light(flat, 'lightRay', 'spillLight', 0));
   }
   const rig = { curtain, bar, spill };

@@ -55,8 +55,8 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `async function build()` | creates everything, runs once |
 | `function drawFrame(t)` | draws the frame at second `t` |
 
-These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `West` (horse, revolver, hats, old west), `Folk` and `Puss` (people and cats drawn in 2D), `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS, West, Folk, Puss, BUILDS, natural, proportions`. `GATE` is yours: the promises for `tools/gate-3d.mjs`.
+These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `West` (horse, revolver, hats, old west), `Noir`, `Places3`, `Props3`, `Screens` (thriller: people in thick ink, furnished places, things for the hand, pictures on screens), `Folk` and `Puss` (people and cats drawn in 2D), `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS, West, Noir, Places3, Props3, Screens, Folk, Puss, BUILDS, natural, proportions`. `GATE` is yours: the promises for `tools/gate-3d.mjs`.
 
 ## Hard rules
 - A film names the people it uses. Never loop over all of `TOONS`, `CROWD`, `PEOPLE` or `Folk.CAST`: these lists grow.
@@ -133,7 +133,7 @@ Every hand in a drawn 2D film is one of three presets of `Folk`, the same for al
 - Food or any prop ends flat on the floor with a dark contact shadow, never on the edge of a box. It is put down first; only then the little ones come.
 
 ## Quality Gate 3D (only for serious 3D films with people)
-**Scope: films made with `World3` in which people carry a serious story (`examples/anak-koboi`, `examples/west-check`, thrillers, true events).** Comic 3D films keep their comic people (`TOONS`, `PEOPLE`, `CROWD` with big heads) and their old look; do not "repair" them. Drawn 2D films have their own gate above.
+**Scope: films made with `World3` in which people carry a serious story (`examples/anak-koboi`, `examples/west-check`, `examples/noir-check`, thrillers, true events).** Comic 3D films keep their comic people (`TOONS`, `PEOPLE`, `CROWD` with big heads) and their old look; do not "repair" them. Drawn 2D films have their own gate above.
 **No full render before both are done:** `node tools/gate-3d.mjs films/<name>` prints `gate passed`, and you have looked at stills of every shot for the points marked (eye). Show the user the stills or a short test scene first; `examples/west-check/film.js` is the model for one.
 
 ### 1. Bodies
@@ -168,6 +168,13 @@ const GATE = { who: () => ({ anak, ketua, pistol: gun }), loose: [],            
 ### 6. Signs and dark figures
 - Every sign has real letters: `falseFront({ text: 'HOTEL' })`, `fortGate({ text: 'BENTENG' })`, or `''` for a plain board. Never dark boxes in place of letters; a sign the font cannot write falls back to another font, and the gate reports it.
 - A dark figure against the light keeps at least **12 % brightness**, and its upper and lower third at least 5 %. Too dark: lighter coat colour or higher `dim` of the mood, not a second sun.
+
+### 7. Thick-ink people (`engine/noir3d.js`): the look is approved, keep it
+- Flat colours (`flat: true`): one tone and one hard shadow, no soft shading, no dots, no texture on skin or cloth. Warm coral skin, jaw like a U, hair solid black or one dark colour with a few light strokes.
+- Thick black outline round every shape; inside only few, long folds that start where the cloth is pulled (elbow, armpit, pocket, hem). No short loose strokes.
+- A plain face has one shadow, under the chin. Something that lies on the face (tape, mask, glasses, cap) throws a thin contact shadow on the skin below it, otherwise it looks pasted on.
+- New person: copy an entry of `NOIR`, change build, hair, clothes and colours, never skin shading or line width. Every person must be recognised as a black silhouette. No real person, no logo, no brand.
+- After a change of `noir3d.js`, `toons3d.js` or `parts3d.js` compare the seven people with the pictures before it; not one pixel of an approved face may change by accident.
 
 ### Checklist before the full render
 - [ ] `npm run check` prints `ok` five times, `gate-3d.mjs` prints `gate passed`

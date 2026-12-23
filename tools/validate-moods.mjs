@@ -1,6 +1,6 @@
 // node tools/validate-moods.mjs   checks engine/moods.js: one main light per mood, light and shade far enough apart, known names, sane numbers
 import { nodeMoods } from './lib/moods.mjs';
-const bad = [], M = nodeMoods(), THEMES = ['day', 'sunset', 'night', 'dramaticDark'], BITS = ['embers', 'dust', 'glitter', 'sparks'], KEYS = ['title', 'use', 'theme', 'sky', 'fog', 'shade', 'key', 'keyOn', 'lit', 'dim', 'rim', 'hero', 'air', 'bloom', 'grade'], hex = /^#[0-9A-Fa-f]{6}$/;
+const bad = [], M = nodeMoods(), THEMES = ['day', 'sunset', 'night', 'dramaticDark'], BITS = ['embers', 'dust', 'glitter', 'sparks'], KEYS = ['title', 'use', 'theme', 'sky', 'fog', 'shade', 'key', 'keyOn', 'lit', 'dim', 'rim', 'hero', 'air', 'bloom', 'grade', 'glow'], hex = /^#[0-9A-Fa-f]{6}$/;
 const lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, num3 = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
 for (const [id, m] of Object.entries(M)) {
   const say = s => bad.push(`${id}: ${s}`), range = (name, v, a, b) => { if (v !== undefined && !(v >= a && v <= b)) say(`${name} = ${v}, expected ${a} to ${b}`); };

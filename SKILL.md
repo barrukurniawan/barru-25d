@@ -243,6 +243,29 @@ handOver(gun, old, boy, t, 9.4, 9.6, { a: { by: 'frame', turn: [0, Math.PI, 0] }
 - Violence stays a sign: flash, the hand at the chest, the fall, the hat on the ground. No wound, no blood in a story with a child.
 - Low sun behind riders: `sunset-back` with `at` on the leader every frame, `shadowReach: 11`, dust from `createVfxSmokeDust({ kind: 'dust', path })` behind the hooves.
 
+## Thriller, thick-ink look
+For stories in a garage, a car at night, a police office, a living room, a prison. 3D bodies that look drawn: flat colours, thick black outline, few long folds, one hard shadow. Everything hangs on `Noir`, `Places3`, `Props3`, `Screens`; the full lists are the heads of `engine/noir3d.js`, `places3d.js`, `props3d.js`, `screens2d.js`. Test scene to copy: `examples/noir-check/film.js`.
+```js
+const P = Places3.build('garage-interior', { set: 'garasi' }), korban = toon3d('korban-jaket-kuning'), pelaku = toon3d('pria-bertopeng');            // build(): room, furniture, lamp and light belong together
+World3.add(korban); World3.add(pelaku); const gun = Props3.toyPistol3d({ look: 'steel', s: 1.32 }); World3.add(gun);
+P.light(t);                                                                                                                 // drawFrame, before World3.frame: takes the mood of the place
+World3.frame(t, () => { Noir.wrestle(korban, pelaku, gun, t, { x: 0, z: 0 }, { win: 1.1 }); korban.faceState('fear', t); return P.cam('wide'); }, { pre: () => P.lamps(t) });
+```
+| Part | Take |
+|---|---|
+| people, `toon3d(id)` | `korban-jaket-kuning` (hair stands up `hairUp(k, t)`, taped eyes `tape(on)`, `sweat(on)`), `pria-bertopeng` (`mask(on)`), `pria-penjara` (the same man in orange), `korban-kacamata`, `sahabat-tracksuit`, `polisi-kekar`, `polisi-jangkung` |
+| feelings | `faceState('shock' / 'fear' / 'worried' / 'suspicious' / 'happy' / 'pain' / 'cold' / 'flat' / 'zapped', t, k)` next to `crying, angry, talking, laughing, neutral` |
+| places | `garage-interior`, `garage-exterior` (`inside: true` = the room stands behind the rolling door), `car-interior`, `police-office`, `living-room-tv`, `prison-cell`; `P.cam(view)`, `P.cams`, `P.spot(name)`, `P.part.shutter.lift(k)`, `P.hide('front')` |
+| things in hands | `Noir.hold.pistol / pistolTwo / baton / phone / phoneEar / photo / mask (man, thing, t, at, { n, off, own })` poses arm and fingers and hangs the thing into the hand. Never place such a thing by numbers |
+| two bodies | `Noir.dragged(victim, by, t, at)` (feet in the hands of the other one), `Noir.wrestle(a, b, gun, t, mid, { win })`, `punch-rage` + `stagger` with the same `t`, `Noir.enterCar(man, car, t)` with `createVehicleModernCar({ doorway: true })`, `Noir.touch(...)` for one hand on another body |
+| movements | group `tegang` in `references/motions.md`: `zapped-back`, `get-down`, `prone-fear`, `prone-cheek`, `get-up-prone`, `crawl-gap`, `laugh-collapse`, `sit-elbows-knees`, `spread-sheet`, `hide-behind`, `hand-on-hair` |
+| screens | `Props3.screenOn(tv, Screens.news({ title, line }))`, `Screens.series()`, `call`, `dial`, `message`, `photo`: they move a little, so a screen never looks like a sticker |
+| effects | `Props3.arc3d()` (electric arc between two points), `createVfxFloorScratches`, `createVfxBreathDust`, `Noir.eyeGlow()` |
+
+- The look is fixed, see "Thick-ink people" in `AGENTS.md`. Never mix these people with the comic or old-west people in one film.
+- One warm lamp against a blue room. If more than a third of a night picture is orange, lower `power` or move the camera.
+- Violence stays a sign: flash, arc, hair, shadow, the fall. No wound, no blood.
+
 ## Effects
 Start from `examples/vfx/film.js`: rain, lightning strikes a house, fire, a door kicked in, morning rays, snow. Everything moves by itself and repeats without a seam (`meta.loop` seconds).
 ```js
@@ -278,6 +301,7 @@ World3.mood('fire-behind', { at: [0, 0, 0] });      // first line of drawFrame, 
 | `sunset-back` | low sun behind him, long shadows towards the camera | farewell, victory, love | open land: a house or big tree between him and the sun puts him in shade and the edge light is gone |
 | `moon-mist` | cold edge, big moon, low mist | hunt, ghost story, lonely walk | one warm spot: lit window or lantern with `World3.lampAt` |
 | `storm` | dark blue rain sky, cold light, no moon | storm, flight, bad news | `createVfxWeatherParticles`, one warm window or lantern |
+| `garage-lamp`, `garage-night-street`, `car-night`, `police-desk`, `sunset-tv-room`, `prison-window` | one warm source in a blue place | thriller, confession, loneliness | come with `Places3.build`, see "Thriller, thick-ink look" |
 | `blast` | flash, ball of fire, flying sparks | war, accident, climax | `World3.add(World3.fireball(2.3, t0), { y: .9, z: -5 })`, the same `t0` in the mood |
 
 Options: `at` feet of the main figure, `ry` when the camera does not look along -z (turns the whole light), `s` size of the figure / 1.75 m (bear 1.9), `power` 0.5-1.5, `source` world place of the light, `t0` second of the bang, `shadowReach`, `focus`. `World3.heroAt(lantern.sockets.light)` in `pre`: the hero light travels with a thing (only moods with a `hero`). `World3.theme(name)` = plain light again. Own mood: copy an entry of `engine/moods.js` into the film and pass the object instead of a name; keep one warm and one cold colour.
@@ -291,7 +315,7 @@ Options: `at` feet of the main figure, `ry` when the camera does not look along 
 
 **Outside this engine** (own three.js app, Remotion) the pack still works, with a simpler look (no painted surfaces, no line round every single stone): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
 
-**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people and twelve of the old west, twelve simple people for crowds, one grizzly, one horse; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars; dust behind the wheels only with `path` of `createVfxSmokeDust`; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
+**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people, twelve of the old west and seven in thick ink, twelve simple people for crowds, one grizzly, one horse; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars; dust behind the wheels only with `path` of `createVfxSmokeDust`; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
 
 **New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times). Then `npm run compare`: shows every old film that looks different from the newest tag.
 
@@ -366,7 +390,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 ## Engine
 | File | Gives |
 |---|---|
-| `engine/moods.js`, `engine/light3d.js` | the nine light moods as numbers; hero light with own shadows, edge light, shafts, mist, glow, floating bits, `fireWall`, `fireball` |
+| `engine/moods.js`, `engine/light3d.js` | the fifteen light moods as numbers; hero light with own shadows, edge light, shafts, mist, glow, floating bits, `fireWall`, `fireball` |
 | `engine/ink.js` | `shape` (flat fill + hard shadow `shade/sh` + sun `rim` + brush outline), `brush`, `hatch`, `stipple`, `dry`, `flecks`, `clipIn`. Seeded, so lines never flicker |
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
 | `engine/folk2d.js` | `Folk`: twelve drawn market people, `draw`, `head`, `crowd`, `mass`, `tube`, things for the hand, cloth patterns |
@@ -381,7 +405,9 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/toons3d.js` | `toon3d(id)`: unique people, each with an own body plan and clothes, same movements and same face controls as `gent3d`; ids in `registry.json` under `people` |
 | `engine/crowd3d.js` | `crowd3d(options)`: many moving people in one call; all options at the top of the file |
 | `engine/west3d.js` | `West`: horse with rider, revolver, flash, bottles, hats, straps, tears, twelve people, farm, town, fort |
-| `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`, on vehicles `follow/driveCar/rowBoat/grab`: 132 movements by name, see `references/motions.md` |
+| `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`, on vehicles `follow/driveCar/rowBoat/grab`: 146 movements by name, see `references/motions.md` |
+| `engine/noir3d.js`, `props3d.js` | `Noir`: seven people in thick ink, hands that hold and touch; `Props3`: pistol, stun baton, flip phone, mask, tape ball, electric arc, living screens |
+| `engine/places3d.js`, `screens2d.js` | `Places3.build`: six furnished places with their own light and camera views; `Screens`: pictures for television, laptop, phone |
 | `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
 | `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `rollWheels`, `rideWaves`, `faceCamera`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |
 | `engine/render.mjs` | stills / parallel video render |

@@ -4,7 +4,7 @@
 //             World3.add(p); West.holdGun(man, p, direction) or West.aimGun(man, at, { gun: p, ... })      sockets: grip, frame, muzzleTip
 //   baton    b = stunBaton3d(); man.mount('rightHandGrip', b); b.live(t, k) = sparks between the prongs, k 0..1                                sockets: grip, tip
 //   phone    f = flipPhone3d({ draw(g, w, h, t) }); man.mount('leftHandGrip', f); f.open(0..1); f.screen.set(t)                                 sockets: grip, hinge, screen
-//   mask     m = faceMask3d(); man.mount('leftHandGrip', m). The same mask on a face: extra ['mask', {}] of a person (noir3d.js)                  sockets: grip
+//   mask     m = faceMask3d({ look: 'drawn' }); man.mount('leftHandGrip', m). The same mask on a face: extra ['mask', {}] of a person (noir3d.js)                  sockets: grip
 //   screen   s = screenOn(asset, (g, w, h, t) => { ... }) puts a picture that is drawn again for every second on the point `screen` of an asset (tv, laptop, monitor); s.set(t) in `pre`
 //   arc      a = arc3d({ n }); a.fire(p, q, t, k): a jumping blue arc between two points of the world, k = strength 0..1
 // Frame of a grip socket: z = the way a gun looks, y = its upper side. A stick stands along y, so it lies in the fist like a real handle.
@@ -90,7 +90,7 @@ function flipPhone3d(o = {}) {
   R.part(ofGeo(new THREE.CapsuleGeometry(.0062, w * 1.5, 4, 12).rotateZ(Math.PI / 2).translate(0, .05, -.002)), 6, dk, { ...B, bone: 'lid' }); const y = .05 + .0505; R.part(nets(boxF([0, y, -.0065], [w, h, .0056], .0052), [-.032, y - .053, -.016], [.032, y + .053, .003], .0026), 7, c, { ...B, bone: 'lid' }); R.part(nets(boxF([0, y, -.0006], [w * .93, h * .9, .0012], .001), [-.03, y - .05, -.004], [.03, y + .05, .003], .0024), 8, dk, { ...B, bone: 'lid', rimW: 2 });
   R.part(nets(boxF([0, y + .012, -.0125], [w * .52, .012, .0014], .001), [-.02, y - .006, -.017], [.02, y + .03, -.008], .0022), 9, ['#18203A', '#0B0F1E'], { ...B, bone: 'lid', rimW: 2 }); R.part(ballM([0, y - .022, -.0125], [.0052, .0052, .002], 12), 9.6, ['#8FA0D0', '#4A567E'], { ...B, bone: 'lid', rimW: 2 });
   if (typeof World3 !== 'undefined' && World3.dress && typeof document !== 'undefined' && document.body) { R.screen = rigScreen(R, 'lid', W2 * 2, H2 * 2, o.draw || clock, { px: 9000, lines: .25 }); R.screen.mesh.position.set(0, y - .05 + .001, .0013 + .001); }
-  R.socket('grip', 'base', [0, -.006, -.012], { z: [0, 1, 0], y: [1, 0, 0] }); R.socket('back', 'base', [0, -.006, -.014], { z: [0, 1, 0], y: [-1, 0, 0] }); R.socket('hinge', 'base', [0, .05, -.001]); R.socket('screen', 'lid', [0, y, .002]);
+  R.socket('grip', 'base', [0, -.006, -.012], { z: [0, 1, 0], y: [1, 0, 0] }); R.socket('back', 'base', [0, -.006, -.014], { z: [0, 1, 0], y: [-1, 0, 0] }); for (const [n, s] of [['L', 1], ['R', -1]]) R.socket('side' + n, 'base', [.004 * s, .012, -.0135], { z: [s, 0, 0], y: [0, 1, 0] }); R.socket('hinge', 'base', [0, .05, -.001]); R.socket('screen', 'lid', [0, y, .002]);
   // 0 = shut, 1 = open (a little less than flat, like a real one)
   R.open = (k = 1) => { R.turn('lid', lerp(Math.PI * .995, .28, clamp(k, 0, 1)), 0, 0); return R; }; R.open(1); return sized(R, o.s || 1.15);
 }
@@ -112,9 +112,9 @@ function maskParts(put, o = {}) {
   for (const s of [1, -1]) put(ballM([.088 * s, 1.775, .038], [.005, .0068, .0068], 12), 17, ['#C6CCDC', '#6A7188'], { ...B, rimW: 2 }); return outer;
 }
 const frontOn = (f, x, y) => { let z = .25; for (let i = 0; i < 90; i++) { const e = f(x, y, z); if (e < 2e-4) break; z -= Math.max(e * .8, 2e-4); } return [x, y, z]; };
-function faceMask3d(o = {}) { const R = one('mask'), c = [0, 1.745, .06], shift = M => { for (let i = 0; i < M.P.length; i += 3) for (let k = 0; k < 3; k++) M.P[i + k] -= c[k]; return M; }; maskParts((M, id, col, x) => R.part(shift(M), id, col, { bone: 'mask', ...x }), o); const loop = s => [[.088 * s, .03, -.022], [.104 * s, .012, -.09], [.07 * s, -.03, -.13], [0, -.045, -.135]]; R.part(joinM([tubeM(loop(1), () => .0034, 16, 6), tubeM(loop(-1), () => .0034, 16, 6)]), 17.6, ['#3A3E52', '#1A1C2A'], { bone: 'mask', edge: .004, rimW: .9 });
+function faceMask3d(o = {}) { const R = one('mask'), c = [0, 1.745, .06], shift = M => { for (let i = 0; i < M.P.length; i += 3) for (let k = 0; k < 3; k++) M.P[i + k] -= c[k]; return M; }; const drawn = o.look === 'drawn'; let art = null; R.flat = drawn; R.warp = p => p.map((v, i) => v - c[i]); maskParts((M, id, col, x) => { if (!drawn) return R.part(shift(M), id, col, { bone: 'mask', ...x }); if (id === 16 && !art) { art = Noir.maskArt(R, M => M); return R.part(shift(M), 16, ['#CFC8AC', '#CFC8AC'], { bone: 'mask', ...x, edge: .02, decal: art }); } R.part(shift(M), id, id === 16.8 ? ['#0E0D13', '#0E0D13'] : id === 16 ? (x.edge === 1 ? ['#5B655F', '#5B655F'] : ['#B9B296', '#B9B296']) : col, { bone: 'mask', ...x }); }, o); const loop = s => [[.088 * s, .03, -.022], [.104 * s, .012, -.09], [.07 * s, -.03, -.13], [0, -.045, -.135]]; R.part(joinM([tubeM(loop(1), () => .0034, 16, 6), tubeM(loop(-1), () => .0034, 16, 6)]), 17.6, ['#3A3E52', '#1A1C2A'], { bone: 'mask', edge: .004, rimW: .9 });
   // held at its lower edge between thumb and fingers
-  R.socket('grip', 'mask', [.066, -.055, -.012], { z: [0, 1, .15], y: [.5, 0, 1] }); return sized(R, o.s || 1.3); }
+  R.socket('grip', 'mask', [.066, -.055, -.012], { z: [0, 1, .15], y: [.5, 0, 1] }); for (const [n, s] of [['L', 1], ['R', -1]]) R.socket('side' + n, 'mask', [.083 * s, -.006, -.028], { z: [0, 0, 1], y: [0, 1, 0] }); return sized(R, o.s || 1.3); }
 
 // ---------------------------------------------------------------- torn tape ----------------------------------------------------------------
 function tapeBall3d(o = {}) { const R = one('tape'), c = o.color || ['#AEB6C8', '#5C647E'], r = rng(4), L = Array.from({ length: 13 }, () => { const n = nrm([r() - .5, r() - .5, r() - .5]), h = .019 + r() * .008; return (x, y, z) => x * n[0] + y * n[1] + z * n[2] - h; }), fold = (x, y, z) => .0032 * Math.abs(Math.sin(x * 190 + y * 90) + Math.sin(z * 210 - y * 130)), f = (x, y, z) => { let d = -9; for (const q of L) d = Math.max(d, q(x, y, z)); return Math.max(d, len3(x, y, z) - .031) + fold(x, y, z); }; R.part(nets(f, [-.05, -.05, -.05], [.05, .05, .05], .0032), 3, c, { bone: 'tape', edge: .004, rough: 24, rimW: .76 }); const K = new THREE.CatmullRomCurve3([[.008, -.012, .02], [.022, -.045, .036], [.012, -.085, .026], [.026, -.12, .036], [.02, -.15, .03]].map(v3)).getPoints(22).map(q => [q.x, q.y, q.z]); R.part(lockM(K, K.map((_, i) => nrm([.25 * Math.sin(i * .5), .1, .9])), u => .016 * (1 - .12 * Math.abs(Math.sin(u * 17))), () => .0014, 6), 4, c, { bone: 'tape', edge: .004, rimW: .84 }); R.socket('grip', 'tape', [0, 0, 0]); return sized(R, o.s || 1.1); }
@@ -123,8 +123,8 @@ function tapeBall3d(o = {}) { const R = one('tape'), c = o.color || ['#AEB6C8', 
 const LIST = {
   'prop-toy-pistol': { title: 'Pistol mainan plastik dengan garis cetakan dan ujung oranye', make: 'Props3.toyPistol3d()', sockets: ['grip', 'frame', 'muzzleTip'] },
   'prop-stun-baton': { title: 'Tongkat setrum: gagang karet, dua ujung logam, percikan', make: 'Props3.stunBaton3d()', sockets: ['grip', 'tip'] },
-  'prop-flip-phone': { title: 'HP lipat polos dengan layar hidup', make: 'Props3.flipPhone3d({ draw })', sockets: ['grip', 'back', 'hinge', 'screen'] },
-  'prop-face-mask': { title: 'Topeng kiper retak dengan tali, dipegang atau dipakai', make: "Props3.faceMask3d() atau extra ['mask', {}]", sockets: ['grip'] },
+  'prop-flip-phone': { title: 'HP lipat polos dengan layar hidup', make: 'Props3.flipPhone3d({ draw })', sockets: ['grip', 'back', 'sideL', 'sideR', 'hinge', 'screen'] },
+  'prop-face-mask': { title: 'Topeng kiper retak dengan tali, dipegang atau dipakai', make: "Props3.faceMask3d() atau extra ['mask', {}]", sockets: ['grip', 'sideL', 'sideR'] },
   'prop-eye-tape': { title: 'Lakban abu-abu: remasan di tangan, atau penutup mata', make: "Props3.tapeBall3d() atau extra ['eyeTape', {}]", sockets: ['grip'] },
   'vfx-arc': { title: 'Busur listrik biru di antara dua titik', make: 'Props3.arc3d()', sockets: [] },
 };

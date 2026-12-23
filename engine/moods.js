@@ -6,6 +6,7 @@
 //   rim    edge light on every figure: colour, add = width (0 thin ... .3 wide), dir
 //   hero   ONE light with a reason: at, reach (metres), color, edge (edge colour, above 1 = glows), rim (edge width), flicker, vis = visible glow in the air
 //   air    beams = light shafts of the sun, mist = low fog, reach = how deep the air is; gobo = shafts as if leaves cut the sun, through = share of the sun that ignores shadows in the air; bits = floating things [kind, count]
+//   glow   0 to 1: how strongly lit windows (windowGlow) shine by themselves; without it the value of the theme
 //   bloom  glow of bright spots; grade = colour of darks and brights, contrast, dark corners, sat = colour strength (1.1)
 const MOODS = {
   'fire-behind': { title: 'api di belakang', use: 'threat, revenge, escape, villain; put World3.fireWall behind him', theme: 'dramaticDark',
@@ -44,4 +45,24 @@ const MOODS = {
     sky: { top: '#1A2450', middle: '#2A3A72', horizon: '#3D5296', stars: null }, fog: { color: '#3A4A86', near: 12, far: 90 }, shade: '#8E94BC', key: [-.6, .7, .4], keyOn: false, dim: [.86, .86, .96],
     rim: { color: [.5, .62, 1.1], add: .0, dir: [.8, .3, -.6] }, hero: { at: [-1.2, 1.72, -1.9], reach: 4.4, color: [1.2, .76, .33], edge: [1.35, .66, .3], rim: .1, flicker: .05, vis: .9, cone: .72, pool: .34 },
     air: { mist: 0, reach: 12, front: .35, bits: [['dust', 60]] }, bloom: .5, grade: { sat: .9, dark: [.006, .006, .012], bright: [1.1, 1.07, 1.0], contrast: .05, corners: 0.18 } },
+  'garage-night-street': { title: 'depan garasi, biru malam berkabut', use: 'street, driveway, suburb at night; hero = warm light that falls out of an open door or window (at, put source there); everything else stays blue, people keep their own colours', theme: 'day',
+    glow: .9, sky: { top: '#1A2A5C', middle: '#28458A', horizon: '#4A6CB0', stars: { color: '#C9D8FF', count: 40 } }, fog: { color: '#3B5A9C', near: 9, far: 60 }, shade: '#9096BE', key: [-.5, .8, .5], keyOn: false, dim: [.84, .84, .98],
+    rim: { color: [.55, .75, 1.35], add: .02, dir: [.7, .4, -.6] }, hero: { at: [.7, .5, -2.4], reach: 4.6, color: [1.3, .68, .28], edge: [1.5, .74, .34], rim: .13, flicker: .03, vis: .25 },
+    air: { mist: .22, reach: 26, bits: [] }, bloom: .6, grade: { sat: .9, dark: [.004, .008, .016], bright: [1.08, 1.05, 1.0], contrast: .07, corners: 0.22 } },
+  'car-night': { title: 'di dalam mobil malam hari, lampu jalan', use: 'call or secret in a car; hero = the street lamp outside with its cone in the fog; the screen of the phone is an own small lamp: World3.lampAt', theme: 'day',
+    glow: .9, sky: { top: '#16244F', middle: '#25407F', horizon: '#4668AC', stars: { color: '#C9D8FF', count: 40 } }, fog: { color: '#365490', near: 7, far: 48 }, shade: '#9096BE', key: [.6, .7, .4], keyOn: false, dim: [.8, .82, .98],
+    rim: { color: [.55, .78, 1.4], add: .03, dir: [-.6, .5, -.6] }, hero: { at: [2.4, 5.2, -3.0], reach: 9, color: [1.02, .98, .78], edge: [1.25, 1.12, .74], rim: .08, flicker: .02, vis: 1.3, cone: .86, pool: .55 },
+    air: { mist: .25, reach: 24, bits: [] }, bloom: .7, grade: { sat: .9, dark: [.004, .008, .016], bright: [1.08, 1.05, 1.0], contrast: .07, corners: 0.26 } },
+  'police-desk': { title: 'kantor polisi, lampu meja kuning', use: 'questioning, confession, evidence; hero = the desk lamp (source = its socket light): warm pool on the desk, warm edges on both faces; the room stays blue', theme: 'day',
+    sky: { top: '#1B2A66', middle: '#35509E', horizon: '#7FA4E0', stars: null }, fog: { color: '#3C4E8E', near: 12, far: 90 }, shade: '#8E94BC', key: [.6, .7, .4], keyOn: false, dim: [.76, .78, .96],
+    rim: { color: [.5, .72, 1.3], add: .02, dir: [.8, .4, -.5] }, hero: { at: [0, 1.25, 0], reach: 1.7, color: [1.3, .8, .36], edge: [1.5, .92, .42], rim: .16, flicker: .02, vis: .5 },
+    air: { mist: 0, reach: 12, bits: [['dust', 40]] }, bloom: .7, grade: { sat: .92, dark: [.008, .006, .014], bright: [1.1, 1.06, .99], contrast: .06, corners: 0.24 } },
+  'sunset-tv-room': { title: 'ruang tamu, senja oranye', use: 'waiting, memory, end of a story; hero = the low sun in the window behind the person; turned to the television the same room is violet and the picture gives the cold light', theme: 'sunset',
+    sky: { top: '#E8894A', middle: '#F6A85C', horizon: '#FFD08A', stars: null }, fog: { color: '#C46E5A', near: 12, far: 90 }, shade: '#9A7FA8', key: [0, .5, -.8], keyOn: false, dim: [.9, .74, .84],
+    rim: { color: [1.45, .8, .36], add: .04, dir: [.2, .4, -.9] }, hero: { at: [0, 1.7, -2.7], reach: 5.2, color: [1.28, .74, .34], edge: [1.6, .95, .45], rim: .16, flicker: 0, vis: .3 },
+    air: { mist: 0, reach: 12, bits: [['dust', 60]] }, bloom: .7, grade: { sat: 1.02, dark: [.015, .005, .02], bright: [1.08, 1.02, .96], contrast: .05, corners: 0.2 } },
+  'prison-window': { title: 'sel penjara, berkas biru dari jendela', use: 'cell, cellar, loneliness; hero = moon outside the barred window (source), at = the place on the floor where its light falls; World3.solid(room) makes the bars cut it; a red television is World3.lampAt', theme: 'day',
+    sky: { top: '#6E92D8', middle: '#A4C4F6', horizon: '#CFE4FF', stars: null }, fog: { color: '#31447E', near: 12, far: 90 }, shade: '#9298BA', key: [-.5, .7, .4], keyOn: false, dim: [.66, .7, .9],
+    rim: { color: [.5, .76, 1.4], add: .02, dir: [.5, .6, -.6] }, hero: { at: [.6, 3.6, -3.2], reach: 7.5, color: [.86, 1.02, 1.3], edge: [.8, 1.12, 1.7], rim: .12, flicker: 0, vis: 1.1, cone: .3, pool: .2 },
+    air: { mist: 0, reach: 12, front: .4, bits: [['dust', 70]] }, bloom: .6, grade: { sat: .84, dark: [.004, .007, .015], bright: [1.08, 1.06, 1.03], contrast: .08, corners: 0.28 } },
 };

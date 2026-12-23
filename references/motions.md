@@ -198,6 +198,23 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | `air-guitar` | main gitar bohongan | 0.9 loop |  |  |
 | `bow` | membungkuk hormat | 2.1 |  |  |
 
+### man3d, tegang (thriller)
+| id | Indonesian | seconds | speed m/s | notes |
+|---|---|---|---|---|
+| `hand-on-hair` | tangan memegang rambut, melirik | 4 loop |  | arriving nervous, relief on the phone |
+| `zapped-back` | disetrum dari belakang, badan melenting | 0.5 loop |  | the stick touches the back: Noir.hold.baton for the other one; m.faceState("zapped"), m.hairUp(1, t) |
+| `get-down` | berlutut dengan tangan ke depan, lalu tiarap | 3.1 |  | on the knees with both hands out from 0.9 to 1.7 s, flat on the ground at 3.1 s; go on with prone-fear |
+| `prone-fear` | tiarap, kepala terangkat, gemetar | 2 loop |  | o.lift 0 to 1 = how high the head comes up (default 1); face to the lens |
+| `prone-cheek` | tiarap, pipi di lantai, napas berat | 2.4 loop |  | face to his left; vfx-breath-dust before the mouth; o.flip = other side |
+| `get-up-prone` | bangkit dari tiarap, tangan kanan menarik lakban | 2.25 |  | the hand is at the eyes from 1.5 to 1.9 s and pulls to the side: m.tape(false) at 1.95 s, then Props3.tapeBall3d in the right hand |
+| `crawl-gap` | merayap lewat celah di bawah pintu | 1.6 loop | 0.3 | needs a gap of 0.5 m; the body moves forward, elbows out, fists on the ground |
+| `laugh-collapse` | tertawa lega, lalu kaki lemas dan jatuh ke depan | 2.9 |  | laughs to 1.5 s, knees on the ground at 2.15 s, flat at 2.9 s; go on with prone-fear or Noir.dragged |
+| `punch-rage` | pukulan beruntun penuh amarah | 0.9 loop |  | hits at 0.18 s (right) and 0.63 s (left), 0.62 m in front; the other one plays stagger with the same t |
+| `stagger` | terhuyung kena pukulan beruntun | 0.9 loop |  | blows arrive at 0.18 s and 0.63 s, same t as punch-rage of the other one |
+| `sit-elbows-knees` | duduk, siku di lutut, tangan terkatup | 4 loop |  | needs seat 0.46 m high: Motion.play(man, "sit-elbows-knees", t, Motion.seat(bed, "edge")); prison bed, waiting room, guilt; o.head turns the head, o.nod bends it |
+| `spread-sheet` | membungkuk membentangkan plastik | 2.4 loop | -0.35 | sheet: asset.unroll(k); walks backwards slowly while it opens |
+| `hide-behind` | menyembunyikan sesuatu di balik punggung | 0.7 |  | turns the shoulders at 0.25 s, the hands are behind the back at 0.7 s; the thing hangs on rightHandGrip |
+
 ### bear3d, umum (everyday)
 | id | Indonesian | seconds | speed m/s | notes |
 |---|---|---|---|---|

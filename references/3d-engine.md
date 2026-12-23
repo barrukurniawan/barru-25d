@@ -33,7 +33,7 @@ Metres, y up. The man (1.85 m) looks to +z, the bear (4.1 m) to +x.
 |---|---|
 | `man3d()` | `.stage(0/1/2)` clean, fresh wound, blood run; `.look(x, y)`, `.blink(k)`, `.fist('L', amount, spread)`, `.handTo('L', fingers, palm)` |
 | `hat3d()`, `bear3d()`, `farBear3d(size)` | own rigs; bear jaw opens with `turn('jaw', 0, 0, -.68)`; colours via `bear3d({ coat: 'brown' })` (day scenes) or `bear3d({ colors: { fur: [lit, shade] } })` |
-| `Motion.play / track` | 132 ready movements by name, see `references/motions.md`; pose by hand only what is missing there |
+| `Motion.play / track` | 146 ready movements by name, see `references/motions.md`; pose by hand only what is missing there |
 | `rig.rest() .turn(bone, x, y, z) .aim(bone, dir) .reach(up, low, hand, target, elbowSide) .setWorldQ(bone, q)` | posing, call `rest()` first in every frame |
 | `rig.carry(bone, point)` | where a rest-pose point is now: hat on head, blood from a wound |
 | `rig.root`, `rig.on` | place, turn or hide the whole character |

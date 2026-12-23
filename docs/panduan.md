@@ -190,6 +190,27 @@ horsePose(kuda, t, { z: 7 * t, gait: 'gallop' });  ride(ketua, kuda, t, { gait: 
 
 ![Koboi](../assets/gallery-koboi.jpg)
 
+### Cerita tegang, gaya tinta tebal
+Untuk cerita di garasi, mobil malam hari, kantor polisi, ruang tamu, dan penjara. Badannya 3D, tapi warnanya datar dan garisnya tebal seperti gambar tangan. Contoh lengkap: [`examples/noir-check/film.js`](../examples/noir-check/film.js).
+
+```js
+const P = Places3.build('garage-interior', { set: 'garasi' });                                      // di build(): ruangan, perabot, lampu, dan cahayanya sekaligus
+P.light(t);                                                                                         // di drawFrame, sebelum World3.frame
+return P.cam('wide');                                                                               // sudut kamera siap pakai, daftar namanya: P.cams
+```
+
+| Mau apa | Pakai |
+|---|---|
+| tokoh | `toon3d('korban-jaket-kuning')`, `pria-bertopeng`, `pria-penjara`, `korban-kacamata`, `sahabat-tracksuit`, `polisi-kekar`, `polisi-jangkung` |
+| tempat | `garage-interior`, `garage-exterior`, `car-interior`, `police-office`, `living-room-tv`, `prison-cell` |
+| ekspresi | `orang.faceState('shock', t)`, atau `fear`, `worried`, `suspicious`, `happy`, `pain`, `cold`, `flat`, `zapped`, `crying`, `angry`, `talking` |
+| topeng, lakban, rambut berdiri | `pelaku.mask(true)`, `korban.tape(true)`, `korban.hairUp(1, t)` |
+| benda di tangan | `Noir.hold.pistol(orang, pistol, t, tempat)`, atau `pistolTwo`, `baton`, `phone`, `phoneEar`, `photo`, `mask` |
+| dua orang bersentuhan | `Noir.dragged(korban, pelaku, t, tempat)` (diseret), `Noir.wrestle(a, b, pistol, t, tengah, { win: 1.4 })` (berebut), `Noir.touch(...)` (tangan di bahu) |
+| masuk mobil | `Noir.enterCar(orang, mobil, t)`, mobilnya dibuat dengan `{ doorway: true }` |
+| isi layar TV dan HP | `Props3.screenOn(tv, Screens.news({ title, line }))`, atau `Screens.series()`, `call`, `message`, `photo` |
+| pintu gulung garasi | `P.part.shutter.lift(0.5)`: 0 tertutup, 1 terbuka |
+
 ### Efek
 Efek dipasang seperti benda lain dan bergerak sendiri. `start` = detik ke berapa di dalam film.
 
