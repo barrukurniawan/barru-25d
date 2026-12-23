@@ -150,6 +150,7 @@ Then `node tools/validate-motions.mjs` (no gaps, no jumps, loops close, limbs wi
 | `hit-back` | kena pukul, terhuyung | 1.2 |  |  |
 | `hide` | jongkok melindungi kepala | 0.32 |  |  |
 | `faint` | pingsan | 1.75 |  |  |
+| `fallen-asymmetric` | roboh lalu tergeletak tidak simetris | 1.15 |  | hit from the front at t = 0; falls backwards (-z). Only the lying pose: start at t = 2. mirror with o.flip |
 | `roll` | berguling ke depan | 1.45 |  |  |
 | `land-hero` | mendarat ala pahlawan super | 2 |  | touches the ground at t = 0.45 |
 | `blown-away` | terpental ke belakang | 1.6 |  | the blow hits at t = 0 |

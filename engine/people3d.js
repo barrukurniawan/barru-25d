@@ -35,8 +35,10 @@ function clothM(f, p, h, th, step = .009) {
 }
 // smooth line through [y, value] keys
 const keyed = K => y => { if (y <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (y <= K[i][0]) return lerp(K[i - 1][1], K[i][1], smooth((y - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
+// the same without a rest at every key: a body whose outline runs on, no steps at chest and waist (natural bodies)
+const flowing = K => { const n = K.length, d = K.slice(1).map((k, i) => (k[1] - K[i][1]) / (k[0] - K[i][0])), m = K.map((_, i) => !i ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])); return y => { if (y <= K[0][0]) return K[0][1]; if (y >= K[n - 1][0]) return K[n - 1][1]; let i = 0; while (y > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = (y - K[i][0]) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * K[i][1] + (u3 - 2 * u2 + u) * h * m[i] + (3 * u2 - 2 * u3) * K[i + 1][1] + (u3 - u2) * h * m[i + 1]; }; };
 // body from ovals: K = [[height, half width, half depth, shift forward], ...]. f.size(y) gives the numbers at one height
-const oval = (K, cz = 0) => { const a = keyed(K.map(k => [k[0], k[1]])), b = keyed(K.map(k => [k[0], k[2]])), c = keyed(K.map(k => [k[0], k[3] || 0])); const f = (x, y, z) => { const p = a(y), q = b(y), u = x / p, v = (z - cz - c(y)) / q, l = Math.sqrt(u * u + v * v); return l < .2 ? -Math.min(p, q) * .8 : (l - 1) * l / Math.sqrt(u * u / (p * p) + v * v / (q * q)); }; f.size = y => [a(y), b(y), cz + c(y)]; return f; };
+const oval = (K, cz = 0, flow = false) => { const line = flow ? flowing : keyed, a = line(K.map(k => [k[0], k[1]])), b = line(K.map(k => [k[0], k[2]])), c = line(K.map(k => [k[0], k[3] || 0])); const f = (x, y, z) => { const p = a(y), q = b(y), u = x / p, v = (z - cz - c(y)) / q, l = Math.sqrt(u * u + v * v); return l < .2 ? -Math.min(p, q) * .8 : (l - 1) * l / Math.sqrt(u * u / (p * p) + v * v / (q * q)); }; f.size = y => [a(y), b(y), cz + c(y)]; return f; };
 // head shape: standard head -> this person's head. All parts of the head go through it, so hair, brows and drawn lines stay in place
 function headWarp({ scale = 1, long = 1, fore = 1, drop = 0, wide = [[1.6, 1]] }) {
   const w = keyed(wide), st = (d, k) => d + (k - 1) * d * d / (d + .02);
@@ -44,10 +46,12 @@ function headWarp({ scale = 1, long = 1, fore = 1, drop = 0, wide = [[1.6, 1]] }
 }
 function warpM(M, W) { const P = new Array(M.P.length), N = new Array(M.N.length), e = 5e-4; for (let i = 0; i < M.P.length; i += 3) { const p = [M.P[i], M.P[i + 1], M.P[i + 2]], q = W(p), J = [0, 1, 2].map(k => { const a = [...p]; a[k] += e; const b = W(a); return [(b[0] - q[0]) / e, (b[1] - q[1]) / e, (b[2] - q[2]) / e]; }), c = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], C = [c(J[1], J[2]), c(J[2], J[0]), c(J[0], J[1])], n = [0, 1, 2].map(k => C[0][k] * M.N[i] + C[1][k] * M.N[i + 1] + C[2][k] * M.N[i + 2]), l = len3(...n) || 1; for (let k = 0; k < 3; k++) { P[i + k] = q[k]; N[i + k] = n[k] / l; } } return { P, N, T: M.T }; }
 // ---------- mouth with shapes: R.mouth('rest' | 'smile' | 'half' | 'open' | 'round' | 'sad'), R.talk(t) ----------
-const MOUTHS = { rest: { open: 0 }, smile: { open: 0, w: 1.12, smile: .0042 }, half: { open: .0062, w: .98 }, open: { open: .0135, w: .96 }, round: { open: .011, w: .66, smile: 0 }, grin: { open: .0085, w: 1.14, smile: .005 }, sad: { open: 0, w: .94, smile: -.004 } };
+const MOUTHS = { rest: { open: 0 }, smile: { open: 0, w: 1.12, smile: .0042 }, half: { open: .0062, w: .98 }, open: { open: .0135, w: .96 }, round: { open: .011, w: .66, smile: 0 }, grin: { open: .0085, w: 1.14, smile: .005 }, sad: { open: 0, w: .94, smile: -.004 },
+  // only for people of serious films (R.soft): sobbing and laughing out loud
+  cry: { open: .0135, w: 1.04, smile: -.0135, soft: 1 }, sob: { open: 0, w: 1.0, smile: -.0095, soft: 1 }, laugh: { open: .0215, w: 1.12, smile: .0062, soft: 1 } };
 function mouth3d(R, o = {}) {
   const f = R.faceF, L = { w: .0275, up: .0034, lo: .0046, smile: 0, tilt: 0, color: ['#C4756C', '#93504E'], ...o }, R1 = { bone: 'head', rimW: 2, shadow: false }, all = {}, front = (x, y, h) => { let z = .15; for (let i = 0; i < 70; i++) { const e = f(x, y, z) - h; if (e < .0001) break; z -= e; } return [x, y, z]; }, n = 14;
-  for (const [name, m] of Object.entries(MOUTHS)) {
+  for (const [name, m] of Object.entries(MOUTHS)) { if (m.soft && !R.soft) continue;
     const w = L.w * (m.w || 1), sm = L.smile + (m.smile || 0), at = i => (i / n * 2 - 1), curve = (dy, h) => Array.from({ length: n + 1 }, (_, i) => { const u = at(i), a = u * u; return front(u * w, 1.6752 + sm * a * Math.abs(u) + L.tilt * u + dy(a, u), h); }), Z = Array(n + 1).fill([0, 0, 1]), wd = (v, p = .8) => u => v * Math.pow(Math.sin(Math.PI * (.03 + u * .94)), p), arc = a => Math.pow(1 - a, .7), P = [];
     const yU = a => m.open * .38 * arc(a), yL = a => -m.open * .62 * arc(a);
     P.push(R.part(lockM(curve((a, u) => yU(a) + L.up * .85 - .0009 * Math.exp(-u * u * 60), .0004), Z, wd(L.up), wd(L.up * .8), 8), 2.2, L.color, { ...R1, edge: .02 }));
@@ -64,6 +68,16 @@ function mouth3d(R, o = {}) {
   R.mouth = name => { if (!all[name]) throw Error(`mouth "${name}": ${Object.keys(all).join(', ')}`); for (const k in all) for (const p of all[k]) p.show = k === name; return R; };
   // lips move by themselves while he speaks; the same t always gives the same picture. rate = syllables per second
   const SAY = ['half', 'open', 'half', 'round', 'half', 'rest', 'open', 'half', 'grin', 'half', 'round', 'rest']; R.talk = (t, rate = 7.5) => R.mouth(SAY[((Math.floor(t * rate) * 5) % 12 + 12) % 12]);
+  // one word for the whole face: R.faceState('crying' | 'angry' | 'talking' | 'laughing' | 'neutral', t, k). k = 0..1 strength; for 'crying' it is the tears (they dry smoothly), for 'laughing' the tilt of the head
+  // call it after the movement (Motion.play), because laughing puts the head back; tears and hard lids only exist on people with the extras 'tears' and 'glare'
+  const has = n => all[n] ? n : { cry: 'sad', sob: 'sad', laugh: 'open' }[n] || n, tilt = (x, y = 0, z = 0) => { R.b.head.quaternion.multiply(new Quat().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'))); };
+  const STATES = {
+    neutral: () => { R.brows(0, 0); R.mouth('rest'); }, angry: (t, k) => { R.brows(-1.2 * k, 1.15 * k); R.glare?.(k > .3); R.mouth('sad'); },
+    crying: (t, k) => { const s = Math.sin(t * 13); R.brows(1.15, -1.6); R.mouth(k < .35 ? 'sad' : Math.sin(t * 5.2) > -.45 ? has('cry') : has('sob')); R.blink(k * (.24 + .2 * Math.max(0, Math.sin(t * 2.6)))); R.tears?.(k, t); tilt(.04 * k + .012 * s * k, 0, .03 * Math.sin(t * 1.7) * k); },
+    talking: (t, k) => { R.talk(t, 7 + k); R.brows(.35 + .4 * Math.sin(t * 2.1), .12 * Math.sin(t * 1.3)); R.blink(t % 2.7 > 2.6 ? 1 : 0); tilt(.03 * Math.sin(t * 6.1), .04 * Math.sin(t * 2.3), .02 * Math.sin(t * 3.4)); },
+    laughing: (t, k) => { const h = Math.abs(Math.sin(t * 13)); R.mouth(h > .16 ? has('laugh') : 'grin'); R.brows(.9, -.25); R.blink(.62 + .12 * h); tilt((-.2 - .06 * h) * k, 0, .05 * Math.sin(t * 2.2) * k); },
+  };
+  R.faceState = (name, t = 0, k = 1) => { if (!STATES[name]) throw Error(`faceState "${name}": ${Object.keys(STATES).join(', ')}`); R.tears?.(0); R.glare?.(false); STATES[name](t, k); R.state = name; return R; };
   return R.mouth('rest');
 }
 // ---------- suit: shirt, tie, jacket with lapels, trousers, shoes ----------

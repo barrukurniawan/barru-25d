@@ -218,24 +218,28 @@ Motion.follow(boy, 'wave', t, ship, 'bow');  Motion.follow(man, 'push', t, cart,
 ## Riders, revolver, old west
 Start from `examples/anak-koboi/film.js`: six riders at sunset, a duel in a yard, a town meeting, target practice, a fort. Everything hangs on one global, `West`; the full list of options is the head of `engine/west3d.js`.
 ```js
-const { horse3d, horsePose, ride, revolver3d, palmAt, gunAt, aimGun, inHolster, flash3d, shotAt, bottles3d, farmhouse, railFence, hillsAround } = West;
+const { horse3d, horsePose, ride, revolver3d, holdGun, aimGun, inHolster, handOver, flash3d, shotAt, bottles3d, farmhouse, railFence, hillsAround } = West;
 const horse = horse3d({ coat: ['#7A4A34', '#43282A'], blanket: ['#C98A3A', '#7A4E30'] }), man = toon3d('koboi-ketua'), gun = revolver3d(), flash = flash3d(), glass = bottles3d([[-.4, 1.02, -2.6], [.3, 1.02, -2.6]]);
 // in pre(t, c). Riding: first the horse, then the rider, both with the same gait, rate and phase
 const a = { gait: 'gallop', phase: .3 }; horsePose(horse, t, { z: 7 * t, ...a }); ride(man, horse, t, a);                  // gallop, trot, walk, stand; you move the horse, about 7, 3, 1.5 m/s
 // both hands on the gun, shot at second 4: recoil, flash and glass follow from the same number
-const k = t > 4 ? Math.exp(-(t - 4) * 10) : 0; aimGun(boy, { x: 0, z: 0, ry: Math.PI }, { gun, y: .985 + k * .05, reach: .345 - k * .03, t, pitch: k * .5 });
+const k = t > 4 ? Math.exp(-(t - 4) * 10) : 0; aimGun(boy, { x: 0, z: 0, ry: Math.PI }, { gun, y: .955 + k * .04, reach: .33 - k * .025, t, pitch: k * .5 });
 shotAt(flash, gun, t, 4, .26, c); glass.break(t, [4, undefined], { push: [0, 0, -1.2] });
-gunAt(gun, palmAt(man, 'R').toArray(), [0, 0, 1], [0, 1, 0]);  inHolster(teen, gun);                                       // one hand: direction and up side of the gun; or the gun in the holster
+holdGun(man, gun, [0, 0, 1]);  inHolster(teen, gun);                                                                         // one hand, direction of the barrel; or the gun in the holster
+handOver(gun, old, boy, t, 9.4, 9.6, { a: { by: 'frame', turn: [0, Math.PI, 0] } });                                       // the giver holds the frame and offers the grip
 ```
 | Part | Take |
 |---|---|
 | people, `toon3d(id)` | `koboi-ketua` (leader), `koboi-rompi`, `koboi-kumis`, `koboi-janggut`, `koboi-muda`, `jagoan-muda` (teen with holster), `bocah-tani` (boy, can cry), `kakek-tani`, `ayah-tani`, `juru-pidato`, `serdadu-biru`, `serdadu-jangkung`; crowd of the town: `crowd3d({ who: 'koboi' })` |
 | hats, for every `toon3d` and own crowd person | `hat: { kind: 'round' / 'crease' / 'flat', h, brim, crease, curl, dip, color, band, tilt }`; bald head `fit: .9` |
 | things to wear | `extra: [['kerchief', { color }], ['lapels', { color, shirt }], ['belt', { y }], ['holster', { k: 1.35 }], ['braces', { color, one, cross }], ['bib', { color }], ['patch', {...}]]` |
-| feelings | `extra: [['tears'], ['glare']]`, then `man.tears(true).brows(-1.2, -1.2)` = crying, `man.glare(true).brows(-1.2, 1.1)` = cold anger. The change from one to the other in one close-up is a strong turning point |
-| places, doors to +Z | `farmhouse()` (porch at y `West.PORCH_Y`, open door at 0, 0), `barn({ color })`, `railFence(length, { flat, h })` (flat = shelf for bottles), `table()`, `falseFront({ w, h, color, kind })` (houses of a main street), `church()`, `fortGate()`, `tufts(n, [x0, x1, z0, z1], { keep })` (dry grass), `hillsAround(set)` (hills on all four sides, for a camera that turns) |
+| feelings | `man.faceState('crying', t)`, `angry`, `talking`, `laughing`, `neutral`, after the movement; third number = strength. The change from one to the other in one close-up is a strong turning point |
+| places, doors to +Z | `farmhouse()` (porch at y `West.PORCH_Y`, open door at 0, 0), `barn({ color })`, `railFence(length, { flat, h })` (flat = shelf for bottles), `table()`, `falseFront({ w, h, color, kind })` (houses of a main street; `text: 'HOTEL'` writes the sign), `church()`, `fortGate({ text })`, `tufts(n, [x0, x1, z0, z1], { keep })` (dry grass), `hillsAround(set)` (hills on all four sides, for a camera that turns) |
 
-- A figure that lies on the ground: pose it standing, then `man.root.rotation.order = 'YXZ'; man.root.rotation.x = -Math.PI / 2; man.root.position.y = .15`.
+- All people of the old west have natural bodies (heads 1:4.9 to 1:6.8). Any other person gets one with `toon3d(natural(TOONS['id'], { build: 'dewasa' }))`; builds: `dewasa, jangkung, kekar, gemuk, perempuan, remaja, anak` (`engine/build3d.js`). Serious film = natural bodies, funny film = the comic people as they are; never both in one film.
+- Things hang on sockets, never on world numbers: `man.mount('rightHandGrip', gun)`, `gun.socketAt('muzzleTip')` (`engine/sockets3d.js`).
+- Somebody is shot or falls: `Motion.play(man, 'fallen-asymmetric', t - hit, at)`; it falls within a second and then lies still.
+- Before the full render: `node tools/gate-3d.mjs <film>` and the list "Quality Gate 3D" in `AGENTS.md`. Test scene to copy: `examples/west-check/film.js`.
 - Violence stays a sign: flash, the hand at the chest, the fall, the hat on the ground. No wound, no blood in a story with a child.
 - Low sun behind riders: `sunset-back` with `at` on the leader every frame, `shadowReach: 11`, dust from `createVfxSmokeDust({ kind: 'dust', path })` behind the hooves.
 
@@ -326,6 +330,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 3. **Voice**: the user's recording -> `build/voice.wav` (48 kHz mono). Placeholder on macOS: `say -v Damayanti -r 172 -o build/v.aiff -f build/say.txt` then ffmpeg to wav.
 4. `$S/.venv/bin/python $S/engine/captions.py <film> small id` -> `build/captions.json`. Move the camera keys in `film.js` (`T`) onto the spoken words.
 5. **Stills first**: `node $S/engine/render.mjs <film> stills 0.3,1.8,3.3,...` -> `build/stills/sheet.jpg`. Look at it, fix, repeat.
+   **Then the gate**: drawn film `node $S/tools/gate-2d.mjs <film>`, serious 3D film with people `node $S/tools/gate-3d.mjs <film>`. No full render before it prints `gate passed` and the user has seen the stills.
 6. `node $S/engine/render.mjs <film> video 5`, `$S/.venv/bin/python $S/engine/audio.py <film>`, `$S/engine/mux.sh <film> out.mp4`.
 7. **Frame check** (never skip): tile every frame of each fast move, every 3rd-4th frame elsewhere: `ffmpeg -ss 3.9 -i out.mp4 -vf "scale=200:-1,tile=8x2" -frames:v 1 chk.jpg`. Fix and repeat until one full pass is clean.
 
@@ -354,6 +359,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - side view: at least one pursuer is in the frame, otherwise it is just a cat running
 - captions do not cover the object that matters; brows are not hidden by hats or hair
 - eyes blink, look at something, and change between the first and the last shot
+- 3D people: heads 1:6.5 to 1:7 (child 1:4.8 to 1:5.2), guns on sockets, faces clean in close-up, nobody lies like a star, signs with real letters, what the narrator counts can be counted (`gate-3d.mjs`)
 - the scene has one main light (`World3.mood`), its source is known to the viewer, the figure has a glowing edge on that side
 - light always comes from the same side; the sun patches on the floor match the windows
 

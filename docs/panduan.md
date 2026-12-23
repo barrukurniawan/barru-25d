@@ -71,6 +71,7 @@ Ukuran memakai meter. `x` = kiri dan kanan, `y` = tinggi, `z` = maju dan mundur;
 | Pakai anak kucing | tambah `{ build: Puss.KID, look: [24, 0, 0] }`. `look` = titik yang dilihat matanya |
 | Warna baju warga tidak bentrok dengan tokoh utama | `Folk.crowd(layer, daftar, 6, { hero: '#f0892f' })` |
 | Periksa film 2D sebelum render penuh | `node tools/gate-2d.mjs films/nama-film`. Aturannya di `AGENTS.md`, bagian "Quality Gate 2D" (khusus gaya seperti Kucing Pasar dan Surat Terakhir) |
+| Periksa film 3D serius sebelum render penuh | `node tools/gate-3d.mjs films/nama-film`. Aturannya di `AGENTS.md`, bagian "Quality Gate 3D" (ukuran badan, pistol di tangan, narasi cocok dengan gambar, papan nama, tokoh gelap) |
 | Hening total sesaat | `"silence": [[5.71, 6.03]]` di `script.json` |
 | Buat dia bicara | `man.talk(t)`, atau satu bentuk mulut: `man.mouth('smile')` (pria berjas dan karakter unik) |
 | Kamera mendekat | perkecil angka ketiga di `pos` |
@@ -179,7 +180,12 @@ horsePose(kuda, t, { z: 7 * t, gait: 'gallop' });  ride(ketua, kuda, t, { gait: 
 | warga kota | `crowd3d({ who: 'koboi' })` |
 | topi untuk karakter mana pun | `hat: { kind: 'round', brim: .12, color: ['#7A5236', '#432C25'] }` |
 | syal, jas, sabuk, sarung pistol, tali celana | `extra: [['kerchief', { color }], ['belt', {}], ['holster', {}]]` |
-| menangis lalu marah | `extra: [['tears'], ['glare']]`, lalu `anak.tears(true)` dan `anak.glare(true)` |
+| ekspresi | `anak.faceState('crying', t)`, atau `angry`, `talking`, `laughing`, `neutral`. Panggil setelah gerakannya |
+| badan proporsional untuk karakter lain | `toon3d(natural(TOONS['id'], { build: 'dewasa' }))`. Pilihan `build`: `dewasa`, `jangkung`, `kekar`, `gemuk`, `perempuan`, `remaja`, `anak` |
+| pistol di tangan atau di sarung | `holdGun(orang, pistol, [0, 0, 1])`, `inHolster(orang, pistol)` |
+| pistol pindah tangan | `handOver(pistol, pemberi, penerima, t, 9.4, 9.6, { a: { by: 'frame', turn: [0, Math.PI, 0] } })` |
+| orang roboh | `Motion.play(orang, 'fallen-asymmetric', t - detikKena, tempat)` |
+| tulisan di papan nama | `falseFront({ text: 'HOTEL' })`, `fortGate({ text: 'BENTENG' })` |
 | tempat | `farmhouse()`, `barn()`, `railFence()`, `falseFront()`, `church()`, `fortGate()` |
 
 ![Koboi](../assets/gallery-koboi.jpg)

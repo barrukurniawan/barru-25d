@@ -253,7 +253,7 @@ style-rules.json      aturan garis, bayangan, dan warna
 BATCH_PLAN.md         cara menambah aset baru
 ```
 
-Setelah menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` empat kali.
+Setelah menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` lima kali.
 
 ```bash
 npm run typecheck

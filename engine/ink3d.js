@@ -95,6 +95,9 @@ in float vH;
 flat in float vI;
 #endif
 uniform vec3 key,sun,rim,dusk,rimD,tint,fogC; uniform vec2 fogR; uniform float shK; uniform float mode,id,unlit,rimW,edge,rough,sunOn,thr,amb,ambOn; uniform sampler2D shT; uniform mat4 shM;
+#ifdef WET
+uniform vec4 wet; uniform vec3 wetB,wetS;
+#endif
 #ifdef DECAL
 uniform sampler2D dec; uniform vec4 dbox; uniform float dmode, wound; uniform vec3 wc; uniform vec2 dax;
 #endif
@@ -123,14 +126,33 @@ c=grassC(vW.xz,sh); if(d<.03) c=mix(c*.55,c,smoothstep(.0,.03,d)); if(d<0.) c=so
 }
 #endif
 #else
-if(unlit>.5) c=vC; else { float nz=(fbm(vR.xy*rough+vR.zx*rough*.7)-.5)*.34; float l=dot(n,key)+nz; vec3 B=vC,S=vS;
+if(unlit>.5) c=vC; else { float nz=(fbm(vR.xy*rough+vR.zx*rough*.7)-.5)*.34;
+#ifdef SKIN
+nz*=.22;
+#endif
+float l=dot(n,key)+nz; vec3 B=vC,S=vS;
+#ifdef WET
+{ float a=wet.x*smoothstep(wet.y-.004,wet.y+.006,vR.y)*(.72+.28*smoothstep(.0,.03,vR.y-wet.y)); if(a<.04) discard; float gl=smoothstep(.17,.07,abs(fract(vR.y*24.+wet.z*.8)-.5)); B=mix(wetB,mix(mix(wetB,vC,.62),vec3(1.),gl*.9),a); S=mix(wetS,mix(mix(wetS,vS,.62),vec3(.86,.93,1.),gl*.9),a); }
+#endif
 #ifdef DECAL
 vec4 k; if(dmode<.5){ vec2 u=vec2((vR.x-dbox.x)/dbox.z,(vR.y-dbox.y)/dbox.w); u.x=vRn.z<0.?(1.-u.x)*.5:.5+u.x*.5; k=texture(dec,u); } else { vec2 u=vec2(atan(vR.x-dax.x,vR.z-dax.y)/6.28318+.5,(vR.y-dbox.y)/dbox.w); k=texture(dec,u); } k.rgb/=max(k.a,.001); vec3 kS=k.rgb*vec3(.66,.56,.64); B=mix(B,k.rgb,k.a); S=mix(S,kS,k.a);
 #endif
+#ifdef SKIN
+// skin: clean terminator, soft rim on the silhouette only. No noise and no hard threshold, so no jagged bright line on the bridge of the nose or along the hair. A cast shadow counts only where the skin looks to the sun: with the sun behind the head the whole face keeps one even tone
+float litS=smoothstep(thr-.014,thr+.014,l)*step(.5,keyK), occ=sunOn*smoothstep(.2,.8,shadow(vW+n*.03,.006))*smoothstep(.04,.32,dot(n,sun)); own=B; c=mix(S,B*mix(litC,vec3(1.),occ),litS); c=mix(c,c*dusk,max(occ*.85,amb*ambOn))*dim;
+if(rimW<1.5) c=mix(c,min(rim,vec3(1.2)),.7*smoothstep(rimW-.1-rimAdd*.3,.985,1.-max(dot(n,v),0.))*smoothstep(-.02,.42,dot(n,rimD)+rimAdd*.5)*(1.-smoothstep(.2,.8,shadow(vW+n*.13,.013)))); }
+#else
 bool lit=l>thr&&keyK>.5; float occ=sunOn*smoothstep(.3,.7,shadow(vW+n*.03,.006)); own=B; c=lit?B*mix(litC,vec3(1.),occ):S; c=mix(c,c*dusk,max(occ*.85,amb*ambOn));
 float fr=1.-max(dot(n,v),0.); if(dot(n,rimD)+rimAdd*1.9>.05&&fr>rimW-rimAdd+nz*.3&&(rimAdd>0.?rimSh>0.||shadow(vW+n*.13,.013)<.5:occ<.5)) c=mix(c,rim,rimSh>0.?.92*max(1.-shadow(vW+n*.13,.013),rimSh):.92); else c*=dim; }
 #endif
-c=lamps(c*tint,vW,normalize(vN)); if(unlit<.5) c=hero(c,own,vW,dot(n,v)<0.?-n:n,v,rimW); c=mix(c,fogC,clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(ID,vD,edge,1.); }`;
+#endif
+c=lamps(c*tint,vW,normalize(vN)); 
+#ifdef SKIN
+c=hero(c,own,vW,dot(n,v)<0.?-n:n,v,2.); if(heP.w>0.&&rimW<1.5){ vec3 d=heP.xyz-vW; float L=length(d); d/=max(L,1e-3); c=mix(c,min(heE,vec3(1.25)),.7*smoothstep(rimW-heRim*.5,.985,1.-max(dot(n,v),0.))*smoothstep(-.15,.55,dot(d,-v))*smoothstep(-.1,.4,dot(n,d)+.1)*smoothstep(2.4,1.2,L/heP.w)*(1.-smoothstep(.2,.8,heroSh(vW+n*.12,.34)))); }
+#else
+if(unlit<.5) c=hero(c,own,vW,dot(n,v)<0.?-n:n,v,rimW);
+#endif
+ c=mix(c,fogC,clamp((vD-fogR.x)/(fogR.y-fogR.x),0.,1.)); o0=vec4(c,1.); o1=vec4(ID,vD,edge,1.); }`;
 // ---------- stage ----------
 const Ink3 = {
   G: null, scene: new THREE.Scene(), cam: null, env: new THREE.Group(), rigs: [],
@@ -153,8 +175,8 @@ void main(){ vec2 h=px*.5; o=(one(u+h*vec2(-1,-1))+one(u+h*vec2(1,-1))+one(u+h*v
 void main(){ vec4 c=texture(a,u); vec3 s=c.rgb; float w=1.; if(maxR>.7) { int nT=maxR>30.?190:84; for(int i=0;i<nT;i++){ float r=sqrt((float(i)+.5)/float(nT))*maxR, t=float(i)*2.39996; vec4 q=texture(a,u+vec2(cos(t),sin(t))*r*px); float R=q.a>c.a?min(abs(q.a),abs(c.a)):abs(q.a); float k=smoothstep(r-1.,r+1.,R)/(1.+abs(q.a)*.02); s+=q.rgb*k; w+=k; } } s/=w; if(liOn>.5) s+=texture(li,u).rgb*(1.-.35*clamp(s,0.,1.)); if(flashK>0.) s=s*(1.+.8*flashK*flashC)+.04*flashK*flashC;
  vec4 rr=ray*vec4(u*2.-1.,1.,1.); vec3 R=normalize(rr.xyz/rr.w-eye); float g=max(dot(R,sunV),0.); vec2 d=(u-sunS)*vec2(.5625,1.); float an=atan(d.y,d.x), b=smoothstep(.35,1.,.7*vn(vec2(an*4.+20.,1.))+.3*vn(vec2(an*9.+9.,4.)))*smoothstep(.7,.0,length(d)); float far=smoothstep(30.,60.,focus/max(1e-4,1.-c.a/max(bg,.01))), vis=0.; for(int i=0;i<16;i++){ float t=float(i)*2.4; vis+=step(3.,texture(a,sunS+vec2(cos(t)*1.78,sin(t))*.022*sqrt(float(i)/16.)).a); } vis/=16.; vis*=step(-.1,sunS.x)*step(sunS.x,1.1); s=1.-(1.-s)*(1.-glow*glowC*(vec3(1.,.7,.42)*pow(g,90.)*.24*(.3+.7*vis)+vec3(1.,.84,.62)*b*.2*vis*step(.2,g))*(.22+.78*far)); o=vec4(s,1.); }`, { a: U(this.r2.texture), px: U(new THREE.Vector2(1 / W, 1 / H)), maxR: U(8), glow: U(1), glowC: U(new V3(1, 1, 1)), focus: this.p1.u.focus, bg: this.p1.u.bg, ray: this.p1.u.ray, eye: this.p1.u.eye, sunV: this.p1.u.sunV, sunS: U(new THREE.Vector2()), li: U(null), liOn: U(0), flashK: U(0), flashC: U(new V3(1, 1, 1)) });
   },
-  mat(id, o = {}, bones, dr) { const U = v => ({ value: v }), u = { bones, id: U(id), unlit: U(o.unlit ? 1 : 0), rimW: U(o.rimW ?? .74), edge: U(o.edge ?? .03), rough: U(o.rough ?? 9), sunOn: U(o.sunOn ?? 1), ambOn: U(o.amb ?? 1), thr: U(o.thr ?? .1) }; for (const k in this.G) u[k] = this.G[k]; if (o.decal) { const t = new THREE.CanvasTexture(o.decal.canvas); t.premultiplyAlpha = true; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; o.decal.tex = t; Object.assign(u, { dec: U(t), dbox: U(new THREE.Vector4(...o.decal.box)), dmode: U(o.decal.cyl ? 1 : 0), dax: U(new THREE.Vector2(...(o.decal.axis || [0, 0]))) }); }
-    return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS3, fragmentShader: FS3, side: THREE.DoubleSide, defines: { ...(o.tuft && { TUFT: 1 }), ...(o.decal && { DECAL: 1 }), ...(o.ground && { GROUNDC: 1 }), ...(o.grass && { GRASS: 1 }), ...(o.soil && { SOIL: 1 }), ...(o.onSoil && { ONSOIL: 1 }), ...(o.drape && { DRAPE: 1 }) }, uniforms: o.drape ? Object.assign(u, dr, { drT: U(new THREE.Vector2(...o.drape)) }) : u }); },
+  mat(id, o = {}, bones, dr) { const U = v => ({ value: v }), u = { bones, id: U(id), unlit: U(o.unlit ? 1 : 0), rimW: U(o.rimW ?? .74), edge: U(o.edge ?? .03), rough: U(o.rough ?? 9), sunOn: U(o.sunOn ?? 1), ambOn: U(o.amb ?? 1), thr: U(o.thr ?? .1) }; for (const k in this.G) u[k] = this.G[k]; if (o.wet) { const c = k => { const q = new THREE.Color(o.wet[k]); return U(new V3(q.r, q.g, q.b)); }; Object.assign(u, { wet: U(new THREE.Vector4(1, -9, 0, 0)), wetB: c(0), wetS: c(1) }); } if (o.decal) { const t = new THREE.CanvasTexture(o.decal.canvas); t.premultiplyAlpha = true; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; o.decal.tex = t; Object.assign(u, { dec: U(t), dbox: U(new THREE.Vector4(...o.decal.box)), dmode: U(o.decal.cyl ? 1 : 0), dax: U(new THREE.Vector2(...(o.decal.axis || [0, 0]))) }); }
+    return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS3, fragmentShader: FS3, side: THREE.DoubleSide, defines: { ...(o.soft && { SKIN: 1 }), ...(o.wet && { WET: 1 }), ...(o.tuft && { TUFT: 1 }), ...(o.decal && { DECAL: 1 }), ...(o.ground && { GROUNDC: 1 }), ...(o.grass && { GRASS: 1 }), ...(o.soil && { SOIL: 1 }), ...(o.onSoil && { ONSOIL: 1 }), ...(o.drape && { DRAPE: 1 }) }, uniforms: o.drape ? Object.assign(u, dr, { drT: U(new THREE.Vector2(...o.drape)) }) : u }); },
   // cam: { pos, at, up, fov, focus, bg (blur in px at infinity), lw (line px), env (radians: turns sun, hills and sky), look (shadow centre) }
   aim(c) { const C = this.cam; C.position.copy(v3(c.pos)); C.up.copy(v3(c.up || [0, 1, 0])).normalize(); C.fov = c.fov || 34; C.lookAt(v3(c.at)); C.updateProjectionMatrix(); C.updateMatrixWorld(true); return C; },
   one(c) {
@@ -175,7 +197,9 @@ void main(){ vec4 c=texture(a,u); vec3 s=c.rgb; float w=1.; if(maxR>.7) { int nT
 // def = { bone: [parent, [x,y,z] joint, [x,y,z] tip, radius] }; everything is modelled in the rest pose, in world position
 class Rig {
   constructor(def) { this.def = def; this.names = Object.keys(def); this.root = new THREE.Group(); this.b = {}; this.meshes = []; for (const n of this.names) { const [p, j] = def[n], o = new THREE.Object3D(), pj = p ? def[p][1] : [0, 0, 0]; o.position.set(j[0] - pj[0], j[1] - pj[1], j[2] - pj[2]); o.home = o.position.clone(); (p ? this.b[p] : this.root).add(o); this.b[n] = o; } this.un = { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }; this.on = true; Ink3.rigs.push(this); if (this.names.length > NB) throw Error('too many bones'); }
-  update() { this.root.updateMatrixWorld(true); if (this.b.skirt) this.hang(); const T = new THREE.Matrix4(); this.names.forEach((n, i) => { const j = this.def[n][1]; this.un.value[i].copy(this.b[n].matrixWorld).multiply(T.makeTranslation(-j[0], -j[1], -j[2])); }); for (const m of this.meshes) m.visible = this.on && m.show !== false; if (this.legs) this.dr.drM.value.setFromMatrix4(this.b[this.b.skirt ? 'skirt' : 'hips'].matrixWorld); if (this.legs) this.legs.forEach(([b, a, c, r0, r1], i) => { const k = this.root.scale.x, p = this.carry(b, a), q = this.carry(b, c); this.dr.drA.value[i].set(p.x, p.y, p.z, r0 * k); this.dr.drB.value[i].set(q.x, q.y, q.z, r1 * k); this.dr.drF.value = this.root.position.y; }); }
+  // a rig that hangs on a socket of another one (sockets3d.js) first takes over the place of that one
+  sync() { if (this.root.parent) this.root.parent.updateWorldMatrix(true, false); this.root.updateMatrixWorld(true); }
+  update() { this.sync(); if (this.b.skirt) this.hang(); const T = new THREE.Matrix4(); this.names.forEach((n, i) => { const j = this.def[n][1]; this.un.value[i].copy(this.b[n].matrixWorld).multiply(T.makeTranslation(-j[0], -j[1], -j[2])); }); for (const m of this.meshes) m.visible = this.on && m.show !== false; if (this.legs) this.dr.drM.value.setFromMatrix4(this.b[this.b.skirt ? 'skirt' : 'hips'].matrixWorld); if (this.legs) this.legs.forEach(([b, a, c, r0, r1], i) => { const k = this.root.scale.x, p = this.carry(b, a), q = this.carry(b, c); this.dr.drA.value[i].set(p.x, p.y, p.z, r0 * k); this.dr.drB.value[i].set(q.x, q.y, q.z, r1 * k); this.dr.drF.value = this.root.position.y; }); }
   // cloth parts made after this call with { drape: [top, fade] } lie on the legs: legs = 6 x [bone, from, to, radius, radius]
   drapeOver(legs) { const z = () => ({ value: legs.map(() => new THREE.Vector4()) }); this.legs = legs; this.dr = { drA: z(), drB: z(), drF: { value: 0 }, drM: { value: new THREE.Matrix3() } }; return this; }
   // the bone 'skirt' (child of hips, optional) hangs down when the hips bend forward or sideways; lying down it follows the hips
@@ -183,7 +207,8 @@ class Rig {
   rest() { for (const n of this.names) { this.b[n].position.copy(this.b[n].home); this.b[n].quaternion.identity(); this.b[n].scale.set(1, 1, 1); } }
   weights(P, o) { const n = P.length / 3, I = new Float32Array(n * 4), Wt = new Float32Array(n * 4), only = o.bone ? [o.bone] : o.bones || this.names.filter(b => this.def[b][3]); if (o.bone) { I.fill(this.names.indexOf(o.bone)); for (let i = 0; i < n; i++) Wt[i * 4] = 1; return [I, Wt]; }
     const S = only.map(b => { const [, a, c, r] = this.def[b]; return [this.names.indexOf(b), sd.cap(a, c, 0), r]; }), pw = o.sharp || 5; for (let i = 0; i < n; i++) { const q = S.map(([k, f, r]) => [k, 1 / Math.pow((f(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]) / r) ** 2 + .02, pw / 2)]).sort((a, b) => b[1] - a[1]).slice(0, 4), s = q.reduce((t, x) => t + x[1], 0); const cs = o.calm ? (typeof o.calm[1] === 'function' ? o.calm[1](P[i * 3 + 1]) : o.calm[1]) : 0, c = 1 - cs; if (o.calm) q.length = Math.min(3, q.length); const s2 = o.calm ? q.reduce((t, x) => t + x[1], 0) : s; q.forEach(([k, w], j) => { I[i * 4 + j] = k; Wt[i * 4 + j] = w / s2 * c; }); if (o.calm) { I[i * 4 + 3] = this.names.indexOf(o.calm[0]); Wt[i * 4 + 3] = cs; } } return [I, Wt]; }
-  mesh(g, id, o) { const m = new THREE.Mesh(g, Ink3.mat(id, o, this.un, this.dr)); m.frustumCulled = false; if (o.shadow !== false) m.layers.enable(1); Ink3.scene.add(m); this.meshes.push(m); return m; }
+  // soft = person of a serious film: skin (id 2 to 2.99), eyelids and eyeballs get a clean light without jagged edges
+  mesh(g, id, o) { if (this.soft && !o.unlit && (Math.floor(id) === 2 || /^(eye|lids)/.test(o.bone || ''))) o = { ...o, soft: true }; const m = new THREE.Mesh(g, Ink3.mat(id, o, this.un, this.dr)); m.frustumCulled = false; if (o.shadow !== false) m.layers.enable(1); Ink3.scene.add(m); this.meshes.push(m); return m; }
   // paint = [lit, shade] or (x,y,z) => [lit, shade]
   part(M, id, paint, o = {}) { const g = new THREE.BufferGeometry(), n = M.P.length / 3, c = new Float32Array(n * 3), s = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const [a, b] = typeof paint === 'function' ? paint(M.P[i * 3], M.P[i * 3 + 1], M.P[i * 3 + 2], i) : paint; c.set(rgb3(a), i * 3); s.set(rgb3(b), i * 3); } const [I, Wt] = this.weights(M.P, o); g.setAttribute('position', new THREE.Float32BufferAttribute(M.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(M.N, 3)); g.setAttribute('col', new THREE.BufferAttribute(c, 3)); g.setAttribute('colS', new THREE.BufferAttribute(s, 3)); g.setAttribute('bi', new THREE.BufferAttribute(I, 4)); g.setAttribute('bw', new THREE.BufferAttribute(Wt, 4)); g.setIndex(M.T); return this.mesh(g, id, o); }
   // combed strands: every strand starts on mesh M and walks along flow over shape f. th = 0: thin flat strokes, th > 0: thick locks with a point.
@@ -203,12 +228,12 @@ class Rig {
   // flying things (blood, spit, dust): put(i, position, direction, length, width) every frame
   drops(n, id, paint, o = {}) { const z = k => new Float32Array(n * k), d = { at: z(3), sn: z(3), q: z(4), sz: z(3), c: [], cs: [] }; for (let i = 0; i < n; i++) { d.sn[i * 3 + 1] = 1; const [a, b] = typeof paint === 'function' ? paint(i) : paint; d.c.push(...rgb3(a)); d.cs.push(...rgb3(b)); } const m = this.blades(d, id, { geo: DROP, bone: this.names[0], ...o }), g = m.geometry, Y = new V3(0, 1, 0), Q = new Quat(); m.put = (i, p, dir, l, w) => { Q.setFromUnitVectors(Y, dir.clone().normalize()); g.attributes.at.setXYZ(i, p.x, p.y, p.z); g.attributes.q.setXYZW(i, Q.x, Q.y, Q.z, Q.w); g.attributes.sz.setXYZ(i, w, l, w); }; m.done = () => { for (const k of ['at', 'q', 'sz']) g.attributes[k].needsUpdate = true; }; return m; }
   // ---- posing. Directions are in world space
-  world(n) { this.root.updateMatrixWorld(true); return new V3().setFromMatrixPosition(this.b[n].matrixWorld); }
+  world(n) { this.sync(); return new V3().setFromMatrixPosition(this.b[n].matrixWorld); }
   // a rest-pose point carried by a bone
-  carry(n, p) { this.root.updateMatrixWorld(true); const j = this.def[n][1]; return new V3(p[0] - j[0], p[1] - j[1], p[2] - j[2]).applyMatrix4(this.b[n].matrixWorld); }
+  carry(n, p) { this.sync(); const j = this.def[n][1]; return new V3(p[0] - j[0], p[1] - j[1], p[2] - j[2]).applyMatrix4(this.b[n].matrixWorld); }
   turn(n, x = 0, y = 0, z = 0) { this.b[n].quaternion.setFromEuler(new THREE.Euler(x, y, z, 'YXZ')); return this; }
-  setWorldQ(n, q) { const o = this.b[n], p = new Quat(); this.root.updateMatrixWorld(true); o.parent.getWorldQuaternion(p); o.quaternion.copy(p.invert().multiply(q)); o.updateMatrixWorld(true); }
-  aim(n, dir) { const o = this.b[n], [, a, c] = this.def[n], p = new Quat(); this.root.updateMatrixWorld(true); o.parent.getWorldQuaternion(p); const r = new V3(c[0] - a[0], c[1] - a[1], c[2] - a[2]).normalize().applyQuaternion(p); this.setWorldQ(n, new Quat().setFromUnitVectors(r, dir.clone().normalize()).multiply(p)); }
+  setWorldQ(n, q) { const o = this.b[n], p = new Quat(); this.sync(); o.parent.getWorldQuaternion(p); o.quaternion.copy(p.invert().multiply(q)); o.updateMatrixWorld(true); }
+  aim(n, dir) { const o = this.b[n], [, a, c] = this.def[n], p = new Quat(); this.sync(); o.parent.getWorldQuaternion(p); const r = new V3(c[0] - a[0], c[1] - a[1], c[2] - a[2]).normalize().applyQuaternion(p); this.setWorldQ(n, new Quat().setFromUnitVectors(r, dir.clone().normalize()).multiply(p)); }
   // two-bone reach: up (upper arm), low (forearm), hand joint goes to target, elbow points to pole
   reach(up, low, hand, target, pole) { const A = this.world(up), d = (a, b) => v3(this.def[a][1]).distanceTo(v3(this.def[b][1])), s = this.root.scale.x, l1 = d(up, low) * s, l2 = d(low, hand) * s, D = target.clone().sub(A), L = clamp(D.length(), Math.abs(l1 - l2) + .01, (l1 + l2) * .999); D.normalize(); const ca = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), P = pole.clone().addScaledVector(D, -pole.dot(D)).normalize(), E = A.clone().addScaledVector(D, ca * l1).addScaledVector(P, Math.sqrt(Math.max(0, 1 - ca * ca)) * l1); this.aim(up, E.clone().sub(A)); this.aim(low, target.clone().sub(E)); }
 }

@@ -377,3 +377,94 @@ export function patch(cx: number, cz: number, rx: number, rz: number, y: number,
   for (let i = 0; i < corners; i++) triangles.push(0, 1 + ((i + 1) % corners), 1 + i);
   return fromTriangles(points, triangles);
 }
+
+export interface FoliageStyle {
+  /** triangles along one edge of the ball every lobe is pressed out of */
+  detail?: number;
+  /** leaf bunches: [size in metres, how far they stand out in metres], big ones first */
+  bunches?: [number, number][];
+  seed?: number;
+}
+
+/**
+ * One crown of leaves out of several lobes, as one mesh. All lobes are pushed out by the same field of leaf bunches with pointed
+ * ends, so the edge is ragged all round, the lobes grow into each other and no ball is left. Give it calmNormals for one shared shadow.
+ */
+export function foliageGeometry(lobes: Lump[], style: FoliageStyle = {}): THREE.BufferGeometry {
+  const { detail = 16, bunches = [[1.1, 0.42], [0.46, 0.36]], seed = 1 } = style;
+  const dice = (x: number, y: number, z: number, k: number): number => {
+    const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + k * 53.3 + seed * 13.7) * 43758.5453;
+    return h - Math.floor(h);
+  };
+  // 1 in the middle of a bunch, 0 in the gap between two; the bunches hang, so they are longer than wide
+  const bunch = (x: number, y: number, z: number, cell: number): number => {
+    const [px, py, pz] = [x / cell, (y / cell) * 0.8, z / cell];
+    const [cx, cy, cz] = [Math.floor(px), Math.floor(py), Math.floor(pz)];
+    let near = 9;
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++)
+        for (let k = -1; k <= 1; k++) {
+          const [a, b, c] = [cx + i, cy + j, cz + k];
+          near = Math.min(near, Math.hypot(px - a - dice(a, b, c, 1), py - b - dice(a, b, c, 2), pz - c - dice(a, b, c, 3)));
+        }
+    return Math.max(0, 1 - near);
+  };
+  const parts = lobes.map((lobe) => {
+    const bare = new THREE.IcosahedronGeometry(1, detail);
+    bare.deleteAttribute('normal');
+    bare.deleteAttribute('uv');
+    const geometry = mergeVertices(bare, 1e-4);
+    const position = geometry.getAttribute('position');
+    const v = new THREE.Vector3();
+    const n = new THREE.Vector3();
+    const deep: boolean[] = [];
+    for (let i = 0; i < position.count; i++) {
+      v.fromBufferAttribute(position, i).normalize();
+      n.set(v.x / lobe.radius[0], v.y / lobe.radius[1], v.z / lobe.radius[2]).normalize();
+      v.set(lobe.center[0] + v.x * lobe.radius[0], lobe.center[1] + v.y * lobe.radius[1], lobe.center[2] + v.z * lobe.radius[2]);
+      deep.push(lobes.some((other) => other !== lobe && Math.hypot((v.x - other.center[0]) / other.radius[0], (v.y - other.center[1]) / other.radius[1], (v.z - other.center[2]) / other.radius[2]) < 0.72));
+      let out = 0;
+      for (const [cell, height] of bunches) out += height * (bunch(v.x, v.y, v.z, cell) - 0.42) * 1.5;
+      // the tips look a little downwards
+      position.setXYZ(i, v.x + n.x * out, v.y + n.y * out - Math.max(0, out) * 0.35, v.z + n.z * out);
+    }
+    // what lies deep inside another lobe is never seen
+    const index = geometry.getIndex()!;
+    const keep: number[] = [];
+    for (let i = 0; i < index.count; i += 3) {
+      const t = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+      if (!t.every((q) => deep[q])) keep.push(...t);
+    }
+    geometry.setIndex(keep);
+    geometry.computeVertexNormals();
+    return geometry;
+  });
+  return merge(parts);
+}
+
+/** Points on the outside of a mesh with the direction they look to. `inside(p)` = true drops a point. */
+export function spotsOn(geometry: THREE.BufferGeometry, count: number, rng: () => number, inside: (point: THREE.Vector3) => boolean = () => false): { point: THREE.Vector3; normal: THREE.Vector3 }[] {
+  const position = geometry.getAttribute('position');
+  const normal = geometry.getAttribute('normal');
+  const found: { point: THREE.Vector3; normal: THREE.Vector3 }[] = [];
+  for (let tries = 0; tries < count * 20 && found.length < count; tries++) {
+    const i = Math.floor(rng() * position.count);
+    const point = new THREE.Vector3().fromBufferAttribute(position, i);
+    if (!inside(point)) found.push({ point, normal: new THREE.Vector3().fromBufferAttribute(normal, i) });
+  }
+  return found;
+}
+
+/** Pointed leaf, slightly folded along the middle. `along` = where the tip looks, `normal` = its upper side. */
+export function leafBlade(point: THREE.Vector3, along: THREE.Vector3, normal: THREE.Vector3, length: number, width: number): THREE.BufferGeometry {
+  const y = along.clone().normalize();
+  const x = y.clone().cross(normal).normalize();
+  const z = x.clone().cross(y).normalize();
+  const at = (a: number, b: number, c: number): number[] => point.clone().addScaledVector(x, a * width).addScaledVector(y, b * length).addScaledVector(z, c * width).toArray();
+  const geometry = new THREE.BufferGeometry();
+  const rows: [number, number, number][] = [[0, 0.03, 0], [0.2, 0.34, 0.06], [0.42, 0.5, 0.1], [0.62, 0.43, 0.08], [0.82, 0.22, 0], [1, 0.0, -0.1]];
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(rows.flatMap(([b, a, c]) => [at(a, b, c - a * 0.25), at(0, b, c), at(-a, b, c - a * 0.25)]).flat(), 3));
+  geometry.setIndex(rows.slice(1).flatMap((_, i) => [0, 1].flatMap((k) => { const q = i * 3 + k; return [q, q + 3, q + 1, q + 1, q + 3, q + 4]; })));
+  geometry.computeVertexNormals();
+  return geometry;
+}

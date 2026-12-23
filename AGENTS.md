@@ -7,7 +7,7 @@ You need: file access, a shell, Node, Google Chrome, ffmpeg. **You should also b
 1. This file.
 2. `examples/starter/film.js`: the smallest complete film, with comments.
 3. `SKILL.md`: all rules, asset tables, pipeline, checklist.
-4. Only when needed: `references/motions.md` (132 movements), `references/3d-engine.md` (3D characters), `references/body-templates.md` (drawn bodies), `references/style-analysis.md` (pacing, captions), `cinematic/SKILL.md` (camera and shot lists).
+4. Only when needed: `references/motions.md` (all movements), `references/3d-engine.md` (3D characters), `references/body-templates.md` (drawn bodies), `references/style-analysis.md` (pacing, captions), `cinematic/SKILL.md` (camera and shot lists).
 
 `registry.json` is large: search it, do not load it whole.
 ```bash
@@ -28,7 +28,7 @@ One engine, several kinds of material. **Nothing here is an old copy of somethin
 | `cinematic/` | one guide for camera and shot lists, no code; `setup.sh` links it as a second skill | you |
 | `references/` | guides in text form only. No videos, no pictures, no material of other studios | you |
 | `examples/` | finished films, each with `film.js`, `script.json` and usually `proof.mp4` | copy one to start |
-| `tools/` | makes and checks assets; `compare-films.mjs` shows whether a change damaged old films; `gate-2d.mjs` measures a drawn 2D film | when the library changes, and before the final render of a 2D film |
+| `tools/` | makes and checks assets; `compare-films.mjs` shows whether a change damaged old films; `gate-2d.mjs` measures a drawn 2D film, `gate-3d.mjs` a serious 3D film with people | when the library changes, and before the final render of such a film |
 
 Never import from `src/` or `assets/` in a `film.js`: `Pack3`, `World3` and the `ASSETS` list bring everything.
 
@@ -39,7 +39,7 @@ Run everything from the root of the repository.
 3. `mkdir -p films && cp -R examples/starter films/<name>`, or copy a closer example from `SKILL.md`. If the copied `film.js` calls `caption`, it needs its own `build/captions.json`.
 4. Edit `film.js` and `script.json`.
 5. `node engine/render.mjs films/<name> stills 0.5,2,3.5,5`, then look at `films/<name>/build/stills/sheet.jpg`. Fix and repeat until it is right.
-   Drawn 2D film? Then `node tools/gate-2d.mjs films/<name>` too, see "Quality Gate 2D".
+   Drawn 2D film? Then `node tools/gate-2d.mjs films/<name>` too, see "Quality Gate 2D". Serious 3D film with people? Then `node tools/gate-3d.mjs films/<name>`, see "Quality Gate 3D".
 6. `node engine/render.mjs films/<name> video 3`
 7. `.venv/bin/python engine/audio.py films/<name>`
 8. `./engine/mux.sh films/<name> films/<name>/out.mp4`
@@ -56,7 +56,7 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `function drawFrame(t)` | draws the frame at second `t` |
 
 These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `West` (horse, revolver, hats, old west), `Folk` and `Puss` (people and cats drawn in 2D), `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS, West, Folk, Puss`.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS, West, Folk, Puss, BUILDS, natural, proportions`. `GATE` is yours: the promises for `tools/gate-3d.mjs`.
 
 ## Hard rules
 - A film names the people it uses. Never loop over all of `TOONS`, `CROWD`, `PEOPLE` or `Folk.CAST`: these lists grow.
@@ -70,7 +70,7 @@ Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat,
 - Be open about the limits (section "Limits" in `SKILL.md` and `README.md`).
 
 ## Quality Gate 2D (only for drawn 2D films)
-**Scope: films made of drawn cards, like `examples/kucing-pasar` and `examples/surat-terakhir`, and new films in that look (`Folk`, `Puss`, own drawings on `card`).** It does not apply to 3D films (`World3`: cowboy, 3D bear, men in suits, 3D crowds); they follow "Hard rules" and `SKILL.md`.
+**Scope: films made of drawn cards, like `examples/kucing-pasar` and `examples/surat-terakhir`, and new films in that look (`Folk`, `Puss`, own drawings on `card`).** It does not apply to 3D films (`World3`: cowboy, 3D bear, men in suits, 3D crowds); they follow "Hard rules", `SKILL.md` and, when the story is serious, "Quality Gate 3D".
 Before the final render: `node tools/gate-2d.mjs films/<name>` must print `gate passed`, and you must have looked at stills of every shot for the points marked (eye). The film hands its numbers over in `gate(t)`: copy the end of `examples/kucing-pasar/film.js`. Tell the user what you changed in every scene before you render the whole film.
 
 **1. One drawing style**
@@ -132,6 +132,53 @@ Every hand in a drawn 2D film is one of three presets of `Folk`, the same for al
 - Family: mother lies as a sphinx or curled close behind her little ones, head low, ears up. Little ones never stand in a row: one sniffs, one steps closer with a paw out, one comes from the side.
 - Food or any prop ends flat on the floor with a dark contact shadow, never on the edge of a box. It is put down first; only then the little ones come.
 
+## Quality Gate 3D (only for serious 3D films with people)
+**Scope: films made with `World3` in which people carry a serious story (`examples/anak-koboi`, `examples/west-check`, thrillers, true events).** Comic 3D films keep their comic people (`TOONS`, `PEOPLE`, `CROWD` with big heads) and their old look; do not "repair" them. Drawn 2D films have their own gate above.
+**No full render before both are done:** `node tools/gate-3d.mjs films/<name>` prints `gate passed`, and you have looked at stills of every shot for the points marked (eye). Show the user the stills or a short test scene first; `examples/west-check/film.js` is the model for one.
+
+### 1. Bodies
+- Head : height, measured from chin to crown without hat: grown-up **1:6.5 to 1:7**, heavy fighter 1:6 to 1:6.5, teenager 1:5.6 to 1:6.4, child of 7 to 11 **1:4.8 to 1:5.2**. Never a bigger head than 1:4.2.
+- Waist at least **.62 of the chest**, round shoulders without a step. Never set these by hand: `toon3d(natural(TOONS['id'], { build: 'dewasa' }))`, builds in `engine/build3d.js`: `dewasa, jangkung, kekar, gemuk, perempuan, remaja, anak`.
+- Never make a child out of a grown-up with `root.scale`: head and hands stay wrong. Take the build `anak` or `remaja`.
+
+### 2. Things in hands: sockets, never world numbers
+- Every person has `rightHandGrip`, `leftHandGrip`, `holster`; every gun has `grip`, `frame`, `muzzleTip` (`engine/sockets3d.js`). Pose first, then `man.mount('rightHandGrip', gun)`.
+- Every moment of the film the gun hangs on a hand or on the holster. Nobody aims? Then `inHolster(man, gun)`: the holster hangs on the thigh and stays parallel to it while walking.
+- Handing over is a change of parent: `handOver(gun, giver, taker, t, t0, t1)`. The giver holds the frame and offers the grip; both hands touch the gun for a moment; the fingers of the taker close before the giver lets go.
+- The flash comes from `muzzleTip` only (`shotAt`), at most .2 m from it and at least .32 m from every head. (eye) In the picture it must not lie on the face of the one who shoots either: then move the camera, not the flash.
+
+### 3. Faces in close-up
+- Feelings through one call after the movement: `man.faceState('crying', t)`, also `neutral, angry, talking, laughing`; a third number .0 to 1 is the strength. Tears are thin wet tracks, no drops the size of an eye.
+- (eye) Every close-up at full size: no jagged bright line on the bridge of the nose or along the hair, no stair-stepped shadow round the eyes, a rim of light only on the outline.
+
+### 4. Trees and poses
+- Trees near the camera: `createTreeOak` with its leafy crown (standard). `crown: 'round'` is for toy-like films only.
+- Someone falls or lies there: movement `fallen-asymmetric` (one knee bent, one arm under the body, head to the side; `flip: true` mirrors it). Never both arms and both legs spread alike, never a T-pose.
+
+### 5. Picture and narration
+- What the narrator counts must be countable: "enam penunggang" = six faces free in the picture while the words are spoken, the last one not hidden behind the first.
+- A feeling changes just before the sentence that names it: tears end 0 to 1.2 s before "Tangisnya berhenti", never after it.
+- The film declares these promises, otherwise the gate fails:
+```js
+const GATE = { who: () => ({ anak, ketua, pistol: gun }), loose: [],                       // everybody and everything that is checked; loose: [[t0, t1, why]] = the gun may lie on a table
+  say: [{ text: 'Enam penunggang', count: 6, of: ['ketua', 'k2', 'k3', 'k4', 'k5', 'k6'] }, { text: 'Ayahnya roboh', who: 'ayah', lying: true },
+        { text: 'Tangisnya berhenti', who: 'anak', state: 'crying', on: false }, { text: 'Tinggal marah', who: 'anak', state: 'angry' }] };
+```
+
+### 6. Signs and dark figures
+- Every sign has real letters: `falseFront({ text: 'HOTEL' })`, `fortGate({ text: 'BENTENG' })`, or `''` for a plain board. Never dark boxes in place of letters; a sign the font cannot write falls back to another font, and the gate reports it.
+- A dark figure against the light keeps at least **12 % brightness**, and its upper and lower third at least 5 %. Too dark: lighter coat colour or higher `dim` of the mood, not a second sun.
+
+### Checklist before the full render
+- [ ] `npm run check` prints `ok` five times, `gate-3d.mjs` prints `gate passed`
+- [ ] number words and feelings of the narration are declared in `GATE.say` and seen in the stills (eye)
+- [ ] child next to grown-up in one picture: clearly smaller, not a small grown-up (eye)
+- [ ] hand on the gun, handing over, aiming, holster: one still each, no gap between hand and grip (eye)
+- [ ] every close-up at full size: nose, hairline, eyes, tears (eye)
+- [ ] whoever lies on the ground looks heavy and uneven; trees have leaves, not balls (eye)
+- [ ] every sign can be read (eye)
+- [ ] the user has seen stills or a test scene and said yes to the full render
+
 ## When something fails
 | Message or picture | Cause |
 |---|---|
@@ -146,10 +193,13 @@ Every hand in a drawn 2D film is one of three presets of `Folk`, the same for al
 | main figure completely black | `at` of `World3.mood` is not where the figure stands, or `s` is wrong for a big animal |
 | no light shafts in a room | `World3.solid(room)` is missing, or the sun side has no window (sun = `key` in `engine/moods.js`) |
 | lightning, impact star or balloon never shows | `start` counts seconds of the whole film, not of the shot; or it stands outside the picture |
+| `natural: build "..."`, `socket "..."`, `faceState "..."` | the name does not exist; the message lists the names that do |
+| gun floats beside the hand, or trails behind | `mount` was called before the pose of the person, or the gun got a position of its own |
+| `gate-3d.mjs`: numbers and feelings are declared BAD | the narration counts or names a feeling and `GATE.say` has no entry for it |
 | no captions | `build/captions.json` is missing, or `caption(...)` is not called |
 
 ## If you change the library itself
-Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times).
+Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` five times).
 
 A change to `engine/`, `src/` or `assets/` can damage films that already look good. Before you report it as done:
 ```bash

@@ -15,6 +15,9 @@ function manBones(k = 1) {
 function manHands(R, G) {
   R.handTo = (n, dir, palm) => { const g = G[n], B = (d, p) => { const x = d.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)).normalize(); return new Quat().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new V3().crossVectors(x, y))); }; R.setWorldQ('hand' + n, B(dir, palm).multiply(B(v3(g.d), v3(g.inn)).invert())); };
   R.G = G; const v = a => new V3(...a), about = (b, L) => { const q = new Quat(); for (const [ax, a] of L) q.multiply(new Quat().setFromAxisAngle(ax, a)); R.b[b].quaternion.copy(q); };
+  // fixed points for things: in both palms (z along the fingers, y on the side of the index finger) and on the right thigh (z down the leg, y forward)
+  for (const [n, name] of [['R', 'rightHandGrip'], ['L', 'leftHandGrip']]) R.socket(name, 'hand' + n, G[n].H.map((q, i) => q + G[n].inn[i] * .03 * (G[n].k || 1)), { z: G[n].d, y: G[n].sp });
+  { const [, a, , r] = R.def.legR, k = R.def.shinR[1]; R.socket('holster', 'legR', [a[0] - (r || .08) - .035, a[1] + .01, -.06], { z: [k[0] - a[0], k[1] - a[1], k[2] - a[2]], y: [0, 0, 1] }); }
   // thumb: open + = away from the fingers, in the plane of the palm; fold = over the palm
   R.thumb = (n, open = 0, fold = 0) => { const g = G[n], d = v(g.d), i = v(g.inn), t = v(g.T[1]).sub(v(g.T[0])).normalize(), out = d.clone().cross(v(g.sp)).normalize(), over = t.clone().cross(i).normalize(); about('th' + n, [[out, open], [over, fold * .55]]); about('tg' + n, [[out, -fold * .5], [over, fold * .45]]); return R; };
   // the four fingers move as one group: a = curl in radians per joint, sp = spread

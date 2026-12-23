@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { calmNormals, createRng, lumpGeometry, merge, periodicNoise, sheet, stroke, type Vec3 } from '../../core/shapes';
+import { calmNormals, createRng, foliageGeometry, merge, periodicNoise, sheet, stroke, type Vec3 } from '../../core/shapes';
 import { describe, ToonKit } from '../../core/toonStyle';
 import type { AssetInstance, CommonOptions } from '../../core/types';
 
@@ -59,7 +59,11 @@ export function createHillsRollingMid(
           const size = 0.62 + rng() * 0.45;
           const center: Vec3 = [x, p.y + size * 0.82, p.z];
           const radius: Vec3 = [size * 0.9, size * 1.12, size * 0.9];
-          crowns.push(calmNormals(lumpGeometry({ center, radius }, { detail: 3, bumps: 9, bumpHeight: 0.16, seed: seed + c * 9 + i }), center, radius, 0.7));
+          // leaning crown out of three lobes of different size: no row of balls on the hill. No extra rng() here: it would move the hills of all old films
+          const side = (c + i) % 2 ? -1 : 1;
+          const lobe = (dx: number, dy: number, k: number): { center: Vec3; radius: Vec3 } => ({ center: [center[0] + dx * side * size, center[1] + dy * size, center[2]], radius: [radius[0] * k, radius[1] * k * 0.92, radius[2] * k] });
+          const tree = foliageGeometry([lobe(-0.18, 0.2, 0.85), lobe(0.42, -0.28, 0.72), lobe(-0.5, -0.42, 0.6)], { detail: 4, bunches: [[size * 0.7, size * 0.4]], seed: seed + c * 9 + i });
+          crowns.push(calmNormals(tree, center, radius, 0.6));
         }
       }
       holder.add(kit.mesh(merge(crowns), 'foliageDark', `${name}Trees`, { outline: 0.05, castShadow: false }));
