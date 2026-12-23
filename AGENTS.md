@@ -23,7 +23,8 @@ One engine, several kinds of material. **Nothing here is an old copy of somethin
 |---|---|---|
 | `engine/` | everything that draws, poses, renders and makes sound; the only place with shaders and with character rigs | every film |
 | `src/` | shapes of the **3D** things (`src/assets/`: nature, buildings, rooms, vehicles, effects) and their tools, in TypeScript. `engine/render.mjs` bundles it on every run as `Pack3`, there is no build step | every film with `World3` |
-| `assets/` | **2D** drawings (SVG + JSON) and the gallery pictures of the guides. Not the same as `src/assets/` | films with an `ASSETS` list |
+| `assets/` | **2D** drawings (SVG + JSON) the gallery pictures of the guides, and `assets/previews/` (moving previews in `README.md`, made by `tools/build-previews.sh`). Not the same as `src/assets/` | films with an `ASSETS` list |
+| `docs/` | `panduan.md`, the guide for people, in Indonesian: change a film, light, crowds, effects, sound, errors | the user |
 | `cinematic/` | one guide for camera and shot lists, no code; `setup.sh` links it as a second skill | you |
 | `references/` | guides in text form only. No videos, no pictures, no material of other studios | you |
 | `examples/` | finished films, each with `film.js`, `script.json` and usually `proof.mp4` | copy one to start |
@@ -53,10 +54,11 @@ It is a classic browser script: no `import`, no `export`, no `require`. It must 
 | `async function build()` | creates everything, runs once |
 | `function drawFrame(t)` | draws the frame at second `t` |
 
-These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
-Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS`.
+These are ready as globals: `World3`, `Pack3`, `man3d`, `gent3d`, `toon3d`, `crowd3d`, `bear3d`, `West` (horse, revolver, hats, old west), `Motion`, `camKeys`, `caption`, `Stage`, `THREE`, `V3`. `World3` and `Pack3` are loaded only if the text `World3` occurs in the file.
+Names that are taken, do not declare them again: `H, W, FPS, PAD, TAU, V3, Quat, v3, sd, nets, onto, Rig, Ink3, Light3, MOODS, HERO_LIGHT, PEOPLE, TOONS, Cloth, gent3d, toon3d, mouth3d, clothM, headWarp, lerp, clamp, smooth, rng, CROWD, CASTS, crowd3d, lightPerson, LVS, LFS, West`.
 
 ## Hard rules
+- A film names the people it uses. Never loop over all of `TOONS`, `CROWD` or `PEOPLE`: these lists grow.
 - Frames are rendered in parallel and out of order. Everything must follow from `t`. No `Date`, no `Math.random`, no counters that carry over.
 - 1 unit = 1 metre, y up, ground at y = 0. A person is 1.75 m. The camera stands on the +z side and looks towards -z.
 - **Every scene has exactly one main light.** Call `World3.mood(name, { at: [x, 0, z] })` at the start of `drawFrame` for every scene; `at` = feet of the main figure. Choose the name by what the scene means, not by habit: `node -e "const r=require('./registry.json');console.log(r.moods.map(m=>m.id+'  '+m.use).join('\n'))"`. Details: `SKILL.md`, section "Light".

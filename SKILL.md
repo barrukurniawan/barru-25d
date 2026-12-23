@@ -178,6 +178,30 @@ Motion.follow(boy, 'wave', t, ship, 'bow');  Motion.follow(man, 'push', t, cart,
 - `rideWaves` and the water strip take the same `swell`. A ship is 19 m high: camera 25-30 m away, `shadowReach: 22`.
 - A car at night: `moon-mist` plus two `lampAt`. People inside are seen best from the front at 5-6 m, eye height 1.3 m.
 
+## Riders, revolver, old west
+Start from `examples/anak-koboi/film.js`: six riders at sunset, a duel in a yard, a town meeting, target practice, a fort. Everything hangs on one global, `West`; the full list of options is the head of `engine/west3d.js`.
+```js
+const { horse3d, horsePose, ride, revolver3d, palmAt, gunAt, aimGun, inHolster, flash3d, shotAt, bottles3d, farmhouse, railFence, hillsAround } = West;
+const horse = horse3d({ coat: ['#7A4A34', '#43282A'], blanket: ['#C98A3A', '#7A4E30'] }), man = toon3d('koboi-ketua'), gun = revolver3d(), flash = flash3d(), glass = bottles3d([[-.4, 1.02, -2.6], [.3, 1.02, -2.6]]);
+// in pre(t, c). Riding: first the horse, then the rider, both with the same gait, rate and phase
+const a = { gait: 'gallop', phase: .3 }; horsePose(horse, t, { z: 7 * t, ...a }); ride(man, horse, t, a);                  // gallop, trot, walk, stand; you move the horse, about 7, 3, 1.5 m/s
+// both hands on the gun, shot at second 4: recoil, flash and glass follow from the same number
+const k = t > 4 ? Math.exp(-(t - 4) * 10) : 0; aimGun(boy, { x: 0, z: 0, ry: Math.PI }, { gun, y: .985 + k * .05, reach: .345 - k * .03, t, pitch: k * .5 });
+shotAt(flash, gun, t, 4, .26, c); glass.break(t, [4, undefined], { push: [0, 0, -1.2] });
+gunAt(gun, palmAt(man, 'R').toArray(), [0, 0, 1], [0, 1, 0]);  inHolster(teen, gun);                                       // one hand: direction and up side of the gun; or the gun in the holster
+```
+| Part | Take |
+|---|---|
+| people, `toon3d(id)` | `koboi-ketua` (leader), `koboi-rompi`, `koboi-kumis`, `koboi-janggut`, `koboi-muda`, `jagoan-muda` (teen with holster), `bocah-tani` (boy, can cry), `kakek-tani`, `ayah-tani`, `juru-pidato`, `serdadu-biru`, `serdadu-jangkung`; crowd of the town: `crowd3d({ who: 'koboi' })` |
+| hats, for every `toon3d` and own crowd person | `hat: { kind: 'round' / 'crease' / 'flat', h, brim, crease, curl, dip, color, band, tilt }`; bald head `fit: .9` |
+| things to wear | `extra: [['kerchief', { color }], ['lapels', { color, shirt }], ['belt', { y }], ['holster', { k: 1.35 }], ['braces', { color, one, cross }], ['bib', { color }], ['patch', {...}]]` |
+| feelings | `extra: [['tears'], ['glare']]`, then `man.tears(true).brows(-1.2, -1.2)` = crying, `man.glare(true).brows(-1.2, 1.1)` = cold anger. The change from one to the other in one close-up is a strong turning point |
+| places, doors to +Z | `farmhouse()` (porch at y `West.PORCH_Y`, open door at 0, 0), `barn({ color })`, `railFence(length, { flat, h })` (flat = shelf for bottles), `table()`, `falseFront({ w, h, color, kind })` (houses of a main street), `church()`, `fortGate()`, `tufts(n, [x0, x1, z0, z1], { keep })` (dry grass), `hillsAround(set)` (hills on all four sides, for a camera that turns) |
+
+- A figure that lies on the ground: pose it standing, then `man.root.rotation.order = 'YXZ'; man.root.rotation.x = -Math.PI / 2; man.root.position.y = .15`.
+- Violence stays a sign: flash, the hand at the chest, the fall, the hat on the ground. No wound, no blood in a story with a child.
+- Low sun behind riders: `sunset-back` with `at` on the leader every frame, `shadowReach: 11`, dust from `createVfxSmokeDust({ kind: 'dust', path })` behind the hooves.
+
 ## Effects
 Start from `examples/vfx/film.js`: rain, lightning strikes a house, fire, a door kicked in, morning rays, snow. Everything moves by itself and repeats without a seam (`meta.loop` seconds).
 ```js
@@ -226,7 +250,7 @@ Options: `at` feet of the main figure, `ry` when the camera does not look along 
 
 **Outside this engine** (own three.js app, Remotion) the pack still works, with a simpler look (no painted surfaces, no line round every single stone): `import { createTreeOak, applySceneTheme } from './src'`; needs three 0.170, `THREE.ColorManagement.enabled = false` and `renderer.outputColorSpace = THREE.LinearSRGBColorSpace` for the exact palette colours, camera far >= 600, `renderer.shadowMap.enabled = true`.
 
-**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people, eight simple people for crowds, one grizzly; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars; dust behind the wheels only with `path` of `createVfxSmokeDust`; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
+**Limits.** Characters with volume: one man (any face, hair, beard, colours), three men in suits, six unique people and twelve of the old west, twelve simple people for crowds, one grizzly, one horse; other animals are drawn cards, which only turn in three views. Vehicles have no damage, no moving water splash at the oars; dust behind the wheels only with `path` of `createVfxSmokeDust`; the inside of the ship is closed. Houses are shells: a look through a door ends at a lit panel; to go inside, cut to a room (`createInteriorRoomShell`). Letters and books show scribbles, no readable text. Blankets do not move with a turning sleeper. `render.mjs` writes 1080x1920; the assets also read well in 16:9.
 
 **New 3D asset:** follow `BATCH_PLAN.md`, build it with `Builder` from `src/core/build.ts` (planks, beams, stones, tiles: every `put` is one piece with its own ink line and tone), finish with `describe()`, add it to the catalog, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` four times). Then `npm run compare`: shows every old film that looks different from the newest tag.
 
@@ -244,6 +268,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/toons-3d/` (proof.mp4) - six unique people (`toon3d`): giant blacksmith, tall farmer, ball-shaped cook, big-headed boy, lady in a bell dress, mother with head scarf
 - `examples/crowd-vehicles/` (proof.mp4) - crowds and vehicles: hay cart in a full street, rowing boat, sailing ships, marching soldiers, angry crowd with torches, car at night
+- `examples/anak-koboi/` (proof.mp4) - 31 s story with 14 shots: six riders, shot at the farmhouse, boy and old neighbour, town meeting, bottles, day and night of the years, fort gate
 - `examples/vfx/` (proof.mp4) - effects in one little story: rain and thought bubble, lightning on a house, fire and smoke, door kicked in with BRAK!, morning rays with speech balloon and arrow, snow under a lamp
 - `examples/gents-3d/` (proof.mp4) - three men in suits (`gent3d`): greeting, talking lips, walk, belly laugh
 - `examples/buildings/` (proof.mp4) - 3D man and grizzly in 3D places: village walk, bridge before an old town, night camp with a bear, castle gate, city at night
@@ -276,6 +301,10 @@ Working examples, start by copying the closest one (film.js + script.json):
 | Go to a new place | layers get a set name, `Stage.show('b')` at the cut. Hide it: (1) dive into a hole until the frame is dark, then a jagged hole opens behind the hero; (2) the hero's head covers the lens |
 | New chapter or time | `Stage.grade = t => [multiplyColour, amount, liftColour, amount]`; `placeLabel` only if the words do not say it |
 | Night that still glows | everything blue, ONE warm shaft that ends on the thing that matters. If more than a third of the frame is warm, it reads as day |
+| Cut through a black hole | camera flies into a barrel, a mouth, a well; black disc over the last .25 s, the next scene opens out of the same disc (`iris` in `examples/anak-koboi`) |
+| Years pass in two seconds | camera almost still, same pose; every .3 s another mood (day, night, day) and at one of the changes the grown-up stands there. Not faster: more than three light-dark pairs a second can harm people with epilepsy |
+| Camera that hangs on a thing | pose the people first inside `cam(t)`, then take `gun.carry(...)` or `man.carry('head', ...)` as `at` (`near` in `examples/anak-koboi`) |
+| Fast move right before a cut | `World3.frame(t, cam, { samples: 8, cuts: [2.05, 14.1] })`: motion blur never mixes both pictures. Flash and recoil: hold the pose for the whole frame, or they smear |
 | Animal hero | solid mass + one mark seen from every side, `furEdge` + `fur`, human eyelids (`lid`, `px`, `happy`) |
 
 ## Frame checklist
@@ -305,6 +334,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/people3d.js` | `gent3d(id)`: men in suits with their own head shape, moving mouth and brows (`talk`, `mouth`, `brows`); ids in `registry.json` under `people` |
 | `engine/toons3d.js` | `toon3d(id)`: unique people, each with an own body plan and clothes, same movements and same face controls as `gent3d`; ids in `registry.json` under `people` |
 | `engine/crowd3d.js` | `crowd3d(options)`: many moving people in one call; all options at the top of the file |
+| `engine/west3d.js` | `West`: horse with rider, revolver, flash, bottles, hats, straps, tears, twelve people, farm, town, fort |
 | `engine/motion.js` + `motions-man.js`, `motions-bear.js` | `Motion.play/track/wear/hold/pose/solve/list`, on vehicles `follow/driveCar/rowBoat/grab`: 132 movements by name, see `references/motions.md` |
 | `engine/world3d.js` | `World3.init/floor/add/show/theme/lamp/lampAt/frame`: 3D places with 3D or drawn characters, drawn by `ink3d.js` |
 | `src/` (as `Pack3`) | asset factories, `applySceneTheme`, `applyPalette`, `tileAlongX`, `rollWheels`, `rideWaves`, `faceCamera`, `placeInZone`, `DEPTH_ZONES`, `ToonKit`, `Builder` |

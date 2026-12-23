@@ -291,6 +291,18 @@
 { "id": "koki-bulat", "title": "Koki bulat: badan seperti bola, kaki dan lengan pendek", "use": "toon3d('koki-bulat')" },
 { "id": "bocah", "title": "Bocah berkepala besar: badan kecil, mata lebar", "use": "toon3d('bocah')" },
 { "id": "nona-gaun", "title": "Nona bergaun lebar: pinggang kecil, rok seperti lonceng", "use": "toon3d('nona-gaun')" },
-{ "id": "ibu-kerudung", "title": "Ibu berkerudung: gamis panjang, bentuk seperti tetes air", "use": "toon3d('ibu-kerudung')" }
+{ "id": "ibu-kerudung", "title": "Ibu berkerudung: gamis panjang, bentuk seperti tetes air", "use": "toon3d('ibu-kerudung')" },
+{ "id": "koboi-ketua", "title": "Ketua gerombolan: bahu lebar, jas panjang gelap, kumis abu-abu, topi hitam lebar", "use": "toon3d('koboi-ketua')" },
+{ "id": "koboi-rompi", "title": "Koboi jangkung berompi cokelat", "use": "toon3d('koboi-rompi')" },
+{ "id": "koboi-kumis", "title": "Koboi berkumis, kemeja kuning, syal biru", "use": "toon3d('koboi-kumis')" },
+{ "id": "koboi-janggut", "title": "Koboi berjanggut hitam, kemeja merah bata", "use": "toon3d('koboi-janggut')" },
+{ "id": "koboi-muda", "title": "Koboi muda berompi hijau", "use": "toon3d('koboi-muda')" },
+{ "id": "bocah-tani", "title": "Bocah petani: kemeja hijau laut bertambal, satu tali celana, bisa menangis", "use": "toon3d('bocah-tani')" },
+{ "id": "jagoan-muda", "title": "Pemuda bertopi hitam, syal kuning, sabuk peluru dan sarung pistol", "use": "toon3d('jagoan-muda')" },
+{ "id": "kakek-tani", "title": "Kakek petani: celana monyet, janggut putih, topi lusuh", "use": "toon3d('kakek-tani')" },
+{ "id": "ayah-tani", "title": "Ayah petani: kemeja putih, tali celana, janggut", "use": "toon3d('ayah-tani')" },
+{ "id": "juru-pidato", "title": "Juru pidato: janggut merah, topi jerami, tali celana hijau", "use": "toon3d('juru-pidato')" },
+{ "id": "serdadu-biru", "title": "Serdadu berseragam biru, pendek", "use": "toon3d('serdadu-biru')" },
+{ "id": "serdadu-jangkung", "title": "Serdadu berseragam biru, jangkung", "use": "toon3d('serdadu-jangkung')" }
 ]
 }

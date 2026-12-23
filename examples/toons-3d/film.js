@@ -1,7 +1,7 @@
 // Six unique people from engine/toons3d.js: every one has its own outline. All together, one shot each with a movement that fits, together again.
 const INK = '#141014', CUT = [0, 3, 5.6, 8.2, 10.6, 13.2, 15.8, 18, 21], DURATION = CUT[8]; let P, WHO, ALL, S = {};
 async function build() {
-  P = Pack3; World3.init({ theme: 'sunset', shadowReach: 7 }); WHO = Object.fromEntries(Object.keys(TOONS).map(id => [id, toon3d(id)])); ALL = Object.values(WHO); for (const m of ALL) World3.add(m);
+  P = Pack3; World3.init({ theme: 'sunset', shadowReach: 7 }); WHO = Object.fromEntries(['pandai-besi', 'petani-jangkung', 'koki-bulat', 'bocah', 'nona-gaun', 'ibu-kerudung'].map(id => [id, toon3d(id)])); ALL = Object.values(WHO); for (const m of ALL) World3.add(m);
   let set = 'field'; const put = (a, x, z, ry = 0, s = 1) => { World3.add(a, { set, x, z, ry, s }); return a; };
   World3.floor('grass', { set, alt: 'grassAlt' }); World3.add(P.tileAlongX(P.createGroundGrass({ depth: 40 }), 3), { set, z: -10 }); World3.add(P.tileAlongX(P.createMountainsRidgeFar(), 3), { set }); World3.add(P.tileAlongX(P.createHillsRollingMid({ seed: 4 }), 3), { set }); put(P.createHouseMedievalCottage({ doorOpen: .4 }), -5.6, -10, .3); put(P.createTreeOak({ seed: 5 }), 5.4, -10, 0, 1.1); put(P.createBushRound({ seed: 2 }), 3.8, -4);
   set = 'room'; World3.floor('grass', { set }); S.room = World3.solid(put(P.createInteriorRoomShell({ bays: ['plain', 'window', 'plain'], left: ['window', 'window'], curtains: true, rug: true })));

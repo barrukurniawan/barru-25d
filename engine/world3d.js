@@ -109,10 +109,10 @@ const World3 = {
   // several places in one film: give objects a set name, show one set at a time (objects without a set are always there)
   show(set) { for (const [name, list] of Object.entries(this.sets)) for (const h of list) h.visible = name === set; return this; },
   // cam(t) -> { pos, at, fov, roll, focus, bg, fg, lw }: focus = sharp distance (default: distance to `at`), bg / fg = blur in px far away / close to the lens, lw = line width in px
-  // o.samples 8-14 in fast moves; o.pre(t, c) poses and moves things for this sub-frame; o.bg, o.fg, o.lw = defaults for the shot
+  // o.cuts = [seconds of the cuts]: motion blur never mixes the pictures before and after a cut; o.samples 8-14 in fast moves; o.pre(t, c) poses and moves things for this sub-frame; o.bg, o.fg, o.lw = defaults for the shot
   frame(t, cam, o = {}) {
     const n = o.samples || 1; for (let k = 0; k < n; k++) {
-      const tt = t + (n > 1 ? ((k + .5) / n - .5) * (o.shutter ?? .5) / FPS : 0), c = cam(tt); if (o.pre) o.pre(tt, c); const shot = { up: [Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0], focus: Math.hypot(...c.pos.map((v, i) => v - c.at[i])), bg: o.bg ?? 6, fg: o.fg ?? 16, lw: o.lw ?? 2, fov: Pack3.COMIC_FOV.default, look: this.area.look, lookR: this.area.reach, lookD: 60, key: this.key, sun: this.sun, sunV: this.disc, glow: this.glow, ...c }, C = Ink3.aim(shot); let flash = 0;
+      let tt = t + (n > 1 ? ((k + .5) / n - .5) * (o.shutter ?? .5) / FPS : 0); for (const x of o.cuts || []) if (t >= x && tt < x) tt = x + 1e-4; else if (t < x && tt >= x) tt = x - 1e-4; const c = cam(tt); if (o.pre) o.pre(tt, c); const shot = { up: [Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0], focus: Math.hypot(...c.pos.map((v, i) => v - c.at[i])), bg: o.bg ?? 6, fg: o.fg ?? 16, lw: o.lw ?? 2, fov: Pack3.COMIC_FOV.default, look: this.area.look, lookR: this.area.reach, lookD: 60, key: this.key, sun: this.sun, sunV: this.disc, glow: this.glow, ...c }, C = Ink3.aim(shot); let flash = 0;
       for (const { asset, h, flat } of this.live) if (h.visible) { if (asset.center) this.surround(asset, h, C); asset.update(1 / FPS, tt); if (flat) Pack3.faceCamera(h, C, shot.focus); if (asset.flash > flash) flash = asset.flash; } Ink3.G.time.value = tt; if (Ink3.fx) Ink3.fx.tick(tt);
       this.lightning(flash, () => Ink3.one(shot));
       Stage.a.globalAlpha = 1 / (k + 1); Stage.a.drawImage(Stage.gl.domElement, 0, 0, W, H);

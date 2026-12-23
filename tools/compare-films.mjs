@@ -9,7 +9,7 @@ import { spawn, spawnSync } from 'node:child_process'; import { existsSync, mkdi
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Seconds that show the most different things of each film. A new example film belongs here too. */
 const FILMS = {
-  'crowd-vehicles': [1, 4, 7, 10, 13, 16], vfx: [1.8, 3.75, 7.2, 9.45, 13.2, 15.9], interior: [1, 4, 8], environment: [1, 5, 103], buildings: [1, 5], light: [1, 5], motions: [1, 6], 'toons-3d': [1, 6], 'gents-3d': [1, 4],
+  'crowd-vehicles': [1, 4, 7, 10, 13, 16], 'anak-koboi': [.9, 2.875, 5.5, 11.4, 18.6, 24.6667, 26.75, 31], vfx: [1.8, 3.75, 7.2, 9.45, 13.2, 15.9], interior: [1, 4, 8], environment: [1, 5, 103], buildings: [1, 5], light: [1, 5], motions: [1, 6], 'toons-3d': [1, 6], 'gents-3d': [1, 4],
   'grizzly-attack-3d': [1, 8], 'grizzly-attack': [1, 6], 'turnaround-3d': [1, 2], 'heads-3d': [.5, 2], 'kucing-pasar': [1, 3], 'surat-terakhir': [.5, 2], 'body-templates': [.5, 2], 'body-side': [1], 'cast-sheet': [0], starter: [1, 4],
 };
 /** A pixel counts as changed above STEP of 255; rounding on the graphics card stays below it. Up to FEW such pixels of two million are nobody's business. */
