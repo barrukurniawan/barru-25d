@@ -152,7 +152,7 @@ mob.place(x, camera.pos, lag, k);  mob.draw(t, side, running);     // place in S
 Folk.draw(g, 'ibu-sayur', { side: 0, angry: .1, t });               // one person, feet at (0, 0), 1 unit = 1 cm; run: phase 0..1 = distance / stride; swing 0 (drawn back) .. 1 (blow); lean, shout 0..1; blink; look [x, y]
 Folk.head(g, Folk.CAST['pak-tani'].head, yaw, { shout, angry });    // head alone for a close-up, yaw 0..1
 const me = { ...Folk.CAST['pak-tani'], tall: 170, belly: 8, head: { ...Folk.CAST['pak-tani'].head, hat: 'peci', beard: 'short', beardC: '#9d8f94' } };   // own person: every number is an option
-Folk.hand(g, Folk.handGrip(.8), { skinColor: 'sawo', scale: 8, flip: 1, thing: 'sapu' });   // one hand for a close-up. Presets: handFist('back' | 'palm' | 'front'), handGrip(phi), handOpenAction(curl)
+Folk.hand(g, Folk.handGrip(.8), { skinColor: 'sawo', scale: 8, flip: 1, thing: 'sapu' });   // one hand for a close-up. Presets: handFist('back' | 'palm' | 'front'), handGrip(phi), handOpenAction(curl, 'palm' | 'back')
 Folk.sheet(g, [['pak-tani', { run: .2 }], ['nenek-pasar', { run: .6 }]], { cols: 2, rows: 1 });   // people side by side, measured first, never touching
 Puss.draw(g, Puss.gallop(way / Puss.STRIDE), Puss.cam({ az: 84, el: 12, dist: 220, at: [0, 16, 0] }), Puss.COAT.oren, { lw: .42, fish: { rot: .08 }, ears: .4 });   // cm; way in cm: no paw slides. az 0 front, 90 side, 180 from behind
 Puss.draw(g, Puss.mix(Puss.step(), Puss.crouch(), k), cam, Puss.COAT.abu, { build: Puss.KID, look: [24, 0, 0] });   // kitten that bends down to the food. Poses: gallop prowl sit lie crouch step stand; mix = the way between two
@@ -169,7 +169,7 @@ Options: `head` w, j, c (width of temples, jaw, chin), cheek, skin `sawo tua ter
 - Cloth: two or three folds at elbow, waist, knee and short uneven ticks. No regular hatching over a whole shirt.
 - Fur: smooth outline with three or four big locks at the cheeks. A saw-tooth edge all round looks like cut paper. Stripes swell in the middle, end in points and bend with the form.
 - **Every pose is a whole silhouette.** An arm that goes up lifts its shoulder, turns the chest 6-10 degrees the other way and pulls folds from the armpit; `Folk.draw` does it. An arm that turns on a still body is a puppet.
-- **Hands are parts, not drawings**: three presets, three layers in a grip (palm, thing, fingers with thumb). Elbow of the carrying arm 40 to 75 degrees; three arm patterns `pose: 'A' | 'B' | 'C'` in one crowd.
+- **Hands are a skeleton too**: three presets, every finger with three bones and a readable tip, three layers in a grip (palm, thing, fingers with thumb). One block with scratches for fingers looks like an oven glove. Elbow of the carrying arm 40 to 75 degrees; three arm patterns `pose: 'A' | 'B' | 'C'` in one crowd.
 - **An animal is a skeleton, not a stack of cards.** Head card on body card gives a stiff cylinder as soon as it runs or turns. Bend the spine, let the legs follow, choose the angle with `Puss.cam`.
 - Side view: the arm starts at the side of the chest, below the neck, never behind the head; far limbs a fifth darker; bent knees; skirts and sarongs lie over thigh and knee.
 - All rules with limits: "Quality Gate 2D" in `AGENTS.md`; measure with `node tools/gate-2d.mjs <film>`.

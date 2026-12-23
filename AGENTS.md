@@ -108,13 +108,14 @@ Every hand in a drawn 2D film is one of three presets of `Folk`, the same for al
 
 | Preset | For | Options |
 |---|---|---|
-| `Folk.handFist(view)` | free hand of a runner, closed fist | `back` near arm, `palm` far arm, `front` knuckles at the camera |
+| `Folk.handFist(view)` | free hand of a runner, closed fist | `'back'` near arm, `'palm'` far arm, `'front'` knuckles at the camera |
 | `Folk.handGrip(phi)` | hand that holds something | `phi` = lean of the thing from the line of the forearm, 0 to 1.6; returns `weaponSocket` in the middle of the palm |
-| `Folk.handOpenAction(curl)` | hand that points or grabs, fingers together | `curl` 0 flat to 1 bent |
+| `Folk.handOpenAction(curl, view)` | hand that points, grabs or hangs down relaxed | `curl` 0 flat to 1 bent; `'palm'` or `'back'`. Somebody who stands still: `(1, 'back')`, never fists |
 
 - Size: a whole fist is 0.65 to 0.75 of the height of the face (hat to chin). Ready value .69.
-- Shape: palm = flat box with a slightly curved back; four fingers = **one** block with two or three short thin lines; thumb = a separate piece on the upper, inner side. Never five sausages. The forearm narrows at the wrist and widens softly into the palm, in one outline.
-- Z-order of a grip, always three layers: **1.** palm (back), **2.** the thing, through `weaponSocket`, **3.** finger block over the handle and thumb locked on top (front). A handle painted over the fingers, or a fist with a handle stuck behind it, is a fault.
+- Shape: every preset is one skeleton (`handRig`): flat palm, four fingers with three bones each, thumb with ball and nail, seen from any side. **Every finger is readable**: own rounded tip, own bend, a wavy row of knuckles in the outline. A mitten (one block with short scratches for fingers), a fist like a cushion and a thumb like a worm are faults. Thick ink outside, thin ink between the fingers, shade under the bent end bones. The forearm runs into the hand in one outline.
+- Another gesture = another list of angles for `handRig` (flex, splay, thumb, roll, pitch), never a hand drawn from loose shapes. Look at it enlarged before it goes on a person.
+- Z-order of a grip, always three layers: **1.** palm (back), **2.** the thing, through `weaponSocket`, **3.** four bent fingers over the handle and the thumb locked across them (front). A handle painted over the fingers, or a fist with a handle stuck behind it, is a fault.
 - Elbow of the carrying arm bends 40 to 75 degrees, shoulder on the line of the chest. Never a straight arm behind the head.
 - At least three patterns in one crowd, `pose: 'A' | 'B' | 'C'`: A high over the front shoulder, B pointed forwards and up, C low between hip and chest. Free hands swing with the step, each with its own bend.
 - Running legs: the knee behind is a soft curve, not a box corner; the foot that pushes off points backwards (toe-off).
