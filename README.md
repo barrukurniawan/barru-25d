@@ -63,6 +63,7 @@ Semua video di bawah dibuat dengan mesin ini. **Klik gambarnya untuk menonton ve
 |---|---|---|
 | **Tempat dan benda 3D** | 55 aset: alam, bangunan, ruangan, perabot, kendaraan, efek | [`SKILL.md`](SKILL.md) |
 | **Karakter 3D** | 22 orang siap pakai, seekor beruang, dan kuda yang bisa ditunggangi | [`references/3d-engine.md`](references/3d-engine.md) |
+| **Karakter 2D** | 12 warga pasar dan keluarga kucing, bisa lari, berdiri, marah, dan berteriak | [`SKILL.md`](SKILL.md#people-and-cats-drawn-in-2d) |
 | **Kerumunan** | warga desa, massa, pasukan, jamaah, warga kota koboi | [Panduan](docs/panduan.md#kerumunan-dan-kendaraan) |
 | **Gerakan** | 132 gerakan: jalan, duduk, berdoa, berkelahi, menari, menyetir | [`references/motions.md`](references/motions.md) |
 | **Cahaya** | 9 suasana sinematik: api, emas, jendela, hutan, lampu, senja, bulan, badai, ledakan | [Panduan](docs/panduan.md#cahaya) |
@@ -179,6 +180,12 @@ Videomu ada di `films/video-saya/out.mp4`. Langkah berikutnya ada di [panduan le
 <summary><b>Kerumunan dan kendaraan</b></summary>
 
 ![Kerumunan dan kendaraan](assets/gallery-crowd-vehicles.jpg)
+</details>
+
+<details>
+<summary><b>Warga pasar dan kucing 2D</b></summary>
+
+![Dua belas warga pasar dan keluarga kucing](assets/gallery-warga.jpg)
 </details>
 
 <details>

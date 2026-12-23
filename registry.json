@@ -303,6 +303,18 @@
 { "id": "ayah-tani", "title": "Ayah petani: kemeja putih, tali celana, janggut", "use": "toon3d('ayah-tani')" },
 { "id": "juru-pidato", "title": "Juru pidato: janggut merah, topi jerami, tali celana hijau", "use": "toon3d('juru-pidato')" },
 { "id": "serdadu-biru", "title": "Serdadu berseragam biru, pendek", "use": "toon3d('serdadu-biru')" },
-{ "id": "serdadu-jangkung", "title": "Serdadu berseragam biru, jangkung", "use": "toon3d('serdadu-jangkung')" }
+{ "id": "serdadu-jangkung", "title": "Serdadu berseragam biru, jangkung", "use": "toon3d('serdadu-jangkung')" },
+{ "id": "tukang-ikan", "title": "Tukang ikan: kekar, jenggot hitam lebat, celemek biru", "use": "Folk.draw(g, 'tukang-ikan')", "drawn": "2D" },
+{ "id": "ibu-sayur", "title": "Ibu penjual sayur: hijab ungu, pipi bulat, baju bintik hijau tua", "use": "Folk.draw(g, 'ibu-sayur')", "drawn": "2D" },
+{ "id": "pak-tani", "title": "Petani caping: kurus tinggi, kumis tebal, kemeja digulung", "use": "Folk.draw(g, 'pak-tani')", "drawn": "2D" },
+{ "id": "pak-peci", "title": "Pak Haji: peci hitam, jenggot abu-abu pendek, baju koko dan sarung", "use": "Folk.draw(g, 'pak-peci')", "drawn": "2D" },
+{ "id": "kuli-pasar", "title": "Kuli panggul: raksasa, topi jerami, jenggot merah", "use": "Folk.draw(g, 'kuli-pasar')", "drawn": "2D" },
+{ "id": "nenek-pasar", "title": "Nenek pasar: kerudung putih, pipi besar, kebaya batik", "use": "Folk.draw(g, 'nenek-pasar')", "drawn": "2D" },
+{ "id": "pemuda-keriting", "title": "Pemuda keriting: rompi hitam, selempang merah, kumis", "use": "Folk.draw(g, 'pemuda-keriting')", "drawn": "2D" },
+{ "id": "juragan", "title": "Juragan: gemuk, kemeja batik, kacamata, kumis melintir", "use": "Folk.draw(g, 'juragan')", "drawn": "2D" },
+{ "id": "bocah-topi", "title": "Bocah: topi merah, kaus garis, celana pendek", "use": "Folk.draw(g, 'bocah-topi')", "drawn": "2D" },
+{ "id": "hansip", "title": "Hansip: seragam hijau, helm putih, badan tegap", "use": "Folk.draw(g, 'hansip')", "drawn": "2D" },
+{ "id": "bude-daster", "title": "Bude daster: sanggul, daster biru pudar, lengan besar", "use": "Folk.draw(g, 'bude-daster')", "drawn": "2D" },
+{ "id": "tukang-sate", "title": "Tukang sate: udeng batik, kaus singlet, kurus berotot", "use": "Folk.draw(g, 'tukang-sate')", "drawn": "2D" }
 ]
 }

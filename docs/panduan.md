@@ -63,6 +63,15 @@ Ukuran memakai meter. `x` = kiri dan kanan, `y` = tinggi, `z` = maju dan mundur;
 | Ganti penampilan pria | `man3d({ clean: true, hairStyle: 'bun', beardStyle: 'full' })` |
 | Pakai pria berjas | `gent3d('pria-jas-muda')`, `gent3d('pria-jas-kurus')`, atau `gent3d('pria-jas-peci')` |
 | Pakai karakter unik | `toon3d('pandai-besi')`, `'petani-jangkung'`, `'koki-bulat'`, `'bocah'`, `'nona-gaun'`, atau `'ibu-kerudung'` |
+| Pakai warga pasar gambar 2D | `Folk.draw(g, 'tukang-ikan', { t })`, `'ibu-sayur'`, `'pak-tani'`, `'pak-peci'`, `'kuli-pasar'`, `'nenek-pasar'`, `'pemuda-keriting'`, `'juragan'`, `'bocah-topi'`, `'hansip'`, `'bude-daster'`, `'tukang-sate'`. Lihat semuanya di `examples/cast-sheet-2d` |
+| Ganti bentuk tangan warga 2D | tiga preset: `Folk.handFist('back')` (mengepal), `Folk.handGrip(.8)` (menggenggam barang), `Folk.handOpenAction(.5)` (menunjuk). Tangan close-up: `Folk.hand(g, preset, { skinColor: 'sawo', scale: 8, thing: 'sapu' })` |
+| Ganti pola lengan warga 2D | `pose: 'A'` ayunan tinggi, `'B'` menunjuk serong depan, `'C'` di samping pinggang |
+| Jajarkan warga tanpa tumpang tindih | `Folk.sheet(g, [['pak-tani', {}], ['nenek-pasar', {}]], { cols: 2, rows: 1 })` |
+| Pakai kucing gambar 2D | `Puss.draw(g, pose, Puss.cam({ az: 84 }), Puss.COAT.oren, { fish: 1 })`. Pose: `Puss.gallop(p)` lari, `prowl(p)` mengendap, `sit()`, `lie()`, `crouch()` menunduk, `step()` melangkah, `stand()`. Sudut `az`: 0 depan, 90 samping, 180 belakang. Warna `oren`, `abu`, `belang`, `hitam` |
+| Pakai anak kucing | tambah `{ build: Puss.KID, look: [24, 0, 0] }`. `look` = titik yang dilihat matanya |
+| Warna baju warga tidak bentrok dengan tokoh utama | `Folk.crowd(layer, daftar, 6, { hero: '#f0892f' })` |
+| Periksa film 2D sebelum render penuh | `node tools/gate-2d.mjs films/nama-film`. Aturannya di `AGENTS.md`, bagian "Quality Gate 2D" (khusus gaya seperti Kucing Pasar dan Surat Terakhir) |
+| Hening total sesaat | `"silence": [[5.71, 6.03]]` di `script.json` |
 | Buat dia bicara | `man.talk(t)`, atau satu bentuk mulut: `man.mouth('smile')` (pria berjas dan karakter unik) |
 | Kamera mendekat | perkecil angka ketiga di `pos` |
 | Kamera mengikuti karakter | samakan angka pertama `pos` dan `at` dengan `x` karakter pada detik itu |

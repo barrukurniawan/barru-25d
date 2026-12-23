@@ -53,7 +53,7 @@ Never draw a new body for a video. Take one from `registry.json`, then change on
 
 **Views:** the seven bodies of the first table also have a side view: add `-side` to the body AND to the head (`hero-muscular-side` + `head-square-side`), facing right; mirror with `scale(-1, 1)`. Front view for talking and walking at the lens, side view for walking past, running, two people facing each other. Cut between the views, never blend them. A named character needs both a front and a profile head. Move with `gait.walkSide` / `gait.runSide`.
 
-**Limits:** back view only for `rugged-muscular-bare-back`, no 3/4 views, frontier bodies have no walking side view yet, animals only from the side. For a person from behind use `villager` / `catBack` style drawing from `engine/cast.js` or add a new archetype.
+**Limits:** back view only for `rugged-muscular-bare-back`, no 3/4 views, frontier bodies have no walking side view yet, animals only from the side. People and cats for films on cards, drawn whole and running: section "People and cats drawn in 2D". A person from behind: add a new archetype; a drawn 2D cat has every side: `Puss.cam({ az })`.
 
 ## Scene Composition, Z-Depth & Camera Rules (Three.js 2.5D)
 Places come from the 3D pack, not from new drawings: filter `assets3d` in `registry.json` by `zDepthZone` and `tags`, build the set with `World3`, put 3D characters (`man3d`, `bear3d`) or drawn body cards into it. One engine (`ink3d.js`) draws everything: ink lines, uneven two-tone shade, painted surfaces, sun shadows, one real lens. Start from `examples/buildings/film.js`. Fire, smoke, rain, lightning, impact stars and balloons: section "Effects". `BATCH_PLAN.md` says what exists.
@@ -143,6 +143,43 @@ World3.lampAt(0, candle.sockets.light, 2.3, tt).lampAt(1, room.sockets.fire, 3.2
 - Theme decides the base: `night` with candle and fire, `dramaticDark` with torches, `day` / `sunset` with an open door. Lamp radius 1.5-3.2; a bigger or paler lamp burns the walls yellow. In `dramaticDark` the default sky is red behind windows.
 - Put things on sockets (`surfaceTop`, `mantel`, `seatFront`), not on guessed heights. The grizzly needs `root.scale.setScalar(.62)` under a 2.8 m ceiling.
 - A close look at a map, a letter or a book: camera 0.8-1.2 m above it, `focus` = that distance.
+
+## People and cats drawn in 2D
+For films on cards (no 3D place): twelve finished market people in `Folk` (`engine/folk2d.js`) and a cat family in `Puss` (`engine/cat2d.js`). Look at them first: `node engine/render.mjs examples/cast-sheet-2d stills 0.5,2.5,6.5,8.5,10.5,12.5`. Film: `examples/kucing-pasar/film.js`. Do not start new films with `villager`, `catHead`, `catRun` of `cast.js`; they stay for old films only.
+```js
+const mob = Folk.crowd(Stage.layer('mob'), [{ x: -1.7, z: .4, id: 'tukang-ikan' }, { x: -1.5, z: -.2, id: 'bocah-topi', item: 'sapu' }], 6);   // 6 px per cm; feet at y = 0. ids: registry.json, people. { hero: '#f0892f' } as 4th argument: nobody wears the colour of the hero
+mob.place(x, camera.pos, lag, k);  mob.draw(t, side, running);     // place in Stage.pre AND right before draw (the steps follow the way run, so no foot slides), draw once per frame. side 0 = at the camera, 1 = to the right. x2, z2 of a person = second line-up, k 0..1 goes there
+Folk.draw(g, 'ibu-sayur', { side: 0, angry: .1, t });               // one person, feet at (0, 0), 1 unit = 1 cm; run: phase 0..1 = distance / stride; swing 0 (drawn back) .. 1 (blow); lean, shout 0..1; blink; look [x, y]
+Folk.head(g, Folk.CAST['pak-tani'].head, yaw, { shout, angry });    // head alone for a close-up, yaw 0..1
+const me = { ...Folk.CAST['pak-tani'], tall: 170, belly: 8, head: { ...Folk.CAST['pak-tani'].head, hat: 'peci', beard: 'short', beardC: '#9d8f94' } };   // own person: every number is an option
+Folk.hand(g, Folk.handGrip(.8), { skinColor: 'sawo', scale: 8, flip: 1, thing: 'sapu' });   // one hand for a close-up. Presets: handFist('back' | 'palm' | 'front'), handGrip(phi), handOpenAction(curl)
+Folk.sheet(g, [['pak-tani', { run: .2 }], ['nenek-pasar', { run: .6 }]], { cols: 2, rows: 1 });   // people side by side, measured first, never touching
+Puss.draw(g, Puss.gallop(way / Puss.STRIDE), Puss.cam({ az: 84, el: 12, dist: 220, at: [0, 16, 0] }), Puss.COAT.oren, { lw: .42, fish: { rot: .08 }, ears: .4 });   // cm; way in cm: no paw slides. az 0 front, 90 side, 180 from behind
+Puss.draw(g, Puss.mix(Puss.step(), Puss.crouch(), k), cam, Puss.COAT.abu, { build: Puss.KID, look: [24, 0, 0] });   // kitten that bends down to the food. Poses: gallop prowl sit lie crouch step stand; mix = the way between two
+Puss.draw(g, Puss.prowl(way / Puss.PROWL), cam, coat, { dark: x => 0 });   // low into the dark, head first and tail last;  { only: 'head' } = head for a close-up;  Puss.measure(pose) = numbers for gate(t)
+Puss.prey(g, x, y, k, { wag });  Puss.rim(card.c, { ink: 7, w: 11 });      // the fish; hard light on the edge, called last
+```
+Options: `head` w, j, c (width of temples, jaw, chin), cheek, skin `sawo tua terang merah`, hat `straw caping peci topi udeng helm kerudung hijab`, hair `short grey mop curly bun side`, beard `full short goat`, kumis, glasses, freckle, stubble, old, lid, nose; body `tall sw waist belly arm leg`, `top` with pat `stripes plaid batik dots`, `bot` kind `skirt sarong`, apron, vest, braces, belt, scarf, `item` `sapu jaring wajan sandal sutil gayung pentungan ikan`.
+
+**What makes a drawn person good, and what makes it look strange.** Check every new figure against this list:
+- **One outline per garment.** Limbs glued on as separate tubes, each with its own ink line, look like a puppet made of sausages. Put sleeve and shirt, thigh and hip, leg and belly of an animal into ONE `Folk.mass(g, [polygons], {...})`; where a second piece must overlap, leave out the ink at the joint with `open: [x, y, r]`.
+- Natural proportions: 5.5-6 heads high, a neck, shoulders wider than the head, forearm thinner than the sleeve, a fist .65 to .75 of the face. A head wider than the body only for babies.
+- Every person: another height AND width AND head shape AND hat or hair AND one big mark (black beard, glasses, straw hat, moustache). Two people who differ only in colour are the same person.
+- Face: long simple head, big ears set low, flat coral nose with ink on one side only, heavy lids, small iris, thick brows. Black hair = solid black with a few light specks, never drawn strand by strand.
+- Cloth: two or three folds at elbow, waist, knee and short uneven ticks. No regular hatching over a whole shirt.
+- Fur: smooth outline with three or four big locks at the cheeks. A saw-tooth edge all round looks like cut paper. Stripes swell in the middle, end in points and bend with the form.
+- **Every pose is a whole silhouette.** An arm that goes up lifts its shoulder, turns the chest 6-10 degrees the other way and pulls folds from the armpit; `Folk.draw` does it. An arm that turns on a still body is a puppet.
+- **Hands are parts, not drawings**: three presets, three layers in a grip (palm, thing, fingers with thumb). Elbow of the carrying arm 40 to 75 degrees; three arm patterns `pose: 'A' | 'B' | 'C'` in one crowd.
+- **An animal is a skeleton, not a stack of cards.** Head card on body card gives a stiff cylinder as soon as it runs or turns. Bend the spine, let the legs follow, choose the angle with `Puss.cam`.
+- Side view: the arm starts at the side of the chest, below the neck, never behind the head; far limbs a fifth darker; bent knees; skirts and sarongs lie over thigh and knee.
+- All rules with limits: "Quality Gate 2D" in `AGENTS.md`; measure with `node tools/gate-2d.mjs <film>`.
+- A line-up that works from the front hides faces from the side. Give the crowd a second line-up (`x2, z2`) and move it there during the whip.
+
+**Order of work for new characters** (saves most of the time):
+1. Character sheet first, no film yet: front, side, back if needed, three faces (calm, angry, speaking), whole body, all in one light. Copy `examples/cast-sheet-2d/`. Show it to the user and get the OK.
+2. Then one still for every shot, then movement.
+3. Spend real animation on one or two action shots; the other shots live from a slow push-in, a blink, a turn of the head.
+4. Correct by naming the thing that is wrong ("the arm grows out of the chest"), not "make it better".
 
 ## Crowds and vehicles
 Start from `examples/crowd-vehicles/film.js`: village street, river, sea, soldiers, angry crowd, night road.
@@ -260,7 +297,8 @@ Read `references/style-analysis.md` before designing a film: it holds the measur
 Working examples, start by copying the closest one (film.js + script.json):
 - `examples/starter/` - the smallest complete film in a 3D place, commented; the tutorial in `README.md` uses it
 - `examples/surat-terakhir/` - one person, one room, one object, quiet drama
-- `examples/kucing-pasar/` - animal hero, running crowd, chase, body turn, two sets, reveal
+- `examples/kucing-pasar/` (proof.mp4) - animal hero, crowd of twelve different drawn people, chase, body turn, sneaking into the dark, two sets, reveal; passes "Quality Gate 2D" and shows `gate(t)`
+- `examples/cast-sheet-2d/` - character sheet of the twelve drawn people and the cats: running, standing, three faces, all sides
 - `examples/body-templates/` - the template library moving: head swap, props, horse, bird, fire
 - `examples/body-side/` - side views walking and running
 - `examples/grizzly-attack/` (proof.mp4) - multiplane camera, giant animal, body from behind, top view, face on the ground
@@ -279,12 +317,12 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/turnaround-3d/` - 360 degree test sheet for 3D characters
 - `examples/cast-sheet/` - the older hand-coded crowd, cat and market props on one page
 
-**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a drawn crowd of about six people, and with the 3D engine crowds of hundreds and free camera moves round a body. It does not get costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely; the man can get any face, hair, beard and colour by options, other people start from `toon3d` or `gent3d`; other animals still have to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
+**What this reaches.** The references look generated (image model + video model). Code gets the palette, light, ink, captions, camera, story rhythm, a drawn crowd of about twelve people, and with the 3D engine crowds of hundreds and free camera moves round a body. It does not get costume morphs, moving cloth, or the finest face and hand drawing. Flat templates only turn in three drawn views; 3D characters turn freely; the man can get any face, hair, beard and colour by options, other people start from `toon3d` or `gent3d`; other animals still have to be modelled. Say so if the user expects a 1:1 match. Copy the *formula*, never Zelva's characters, name, logo or frames.
 
 ## Pipeline
 `S=~/.claude/skills/barru-25d`. First time on a machine: `$S/setup.sh` (Node, Google Chrome, ffmpeg and uv needed).
 1. **Story** (get approval first): one ordinary person, one decision, one object that turns the story, last line changes how the first image reads. Start in the middle of the event, plan a new picture about every 1.8 s, and pick the kind of last line first (section 7 of the analysis). Present tense, 6-10 words per sentence. True stories need a real source; never invent facts about real people.
-2. `script.json`: `chunks` = captions of 1-3 words, `say`/voice text, `dur`, `sfx`, and music: `chords`, `pattern` (driving plucks), `cut` (silence before the turn). Kinds are listed at the top of `audio.py`.
+2. `script.json`: `chunks` = captions of 1-3 words, `say`/voice text, `dur`, `sfx`, and music: `chords`, `pattern` (driving plucks), `cut` (no music before the turn), `silence` (nothing at all, 0.25-0.35 s). Kinds are listed at the top of `audio.py`.
 3. **Voice**: the user's recording -> `build/voice.wav` (48 kHz mono). Placeholder on macOS: `say -v Damayanti -r 172 -o build/v.aiff -f build/say.txt` then ffmpeg to wav.
 4. `$S/.venv/bin/python $S/engine/captions.py <film> small id` -> `build/captions.json`. Move the camera keys in `film.js` (`T`) onto the spoken words.
 5. **Stills first**: `node $S/engine/render.mjs <film> stills 0.3,1.8,3.3,...` -> `build/stills/sheet.jpg`. Look at it, fix, repeat.
@@ -297,7 +335,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 | Body turns round | cards for 0, 90, 180 degrees; `v = pickView(a)`, `group.rotation.y = viewYaw(a, v)`; keep the switch inside an orbit of 0.5-0.6 s |
 | Run with the hero | camera keys as angle / distance / height round the hero (see `kA` in kucing-pasar); move hero and crowd in `Stage.pre(t, c)`, so they stay sharp while the set streaks; 7 samples while tracking, 14 in turns |
 | Crowd in a 3D place | `crowd3d`, see "Crowds and vehicles" |
-| Crowd of drawn cards | 5-6 `villager` specs with different `head`, `tall`, `wide`, `hat`, `item`; `mob.draw(t, yaw)` once per frame, `mob.place(x, camPos, lag)` in `Stage.pre`. For "we stand in it": `backHeads` on a card near the lens, blur 9-18 |
+| Crowd of drawn cards | `Folk.crowd` with up to twelve people of `Folk.CAST`; `mob.draw(t, side, true)` once per frame, `mob.place(x, camPos, lag, k)` in `Stage.pre`. For "we stand in it": `backHeads` on a card near the lens, blur 9-18 |
 | Go to a new place | layers get a set name, `Stage.show('b')` at the cut. Hide it: (1) dive into a hole until the frame is dark, then a jagged hole opens behind the hero; (2) the hero's head covers the lens |
 | New chapter or time | `Stage.grade = t => [multiplyColour, amount, liftColour, amount]`; `placeLabel` only if the words do not say it |
 | Night that still glows | everything blue, ONE warm shaft that ends on the thing that matters. If more than a third of the frame is warm, it reads as day |
@@ -325,7 +363,9 @@ Working examples, start by copying the closest one (film.js + script.json):
 | `engine/moods.js`, `engine/light3d.js` | the nine light moods as numbers; hero light with own shadows, edge light, shafts, mist, glow, floating bits, `fireWall`, `fireball` |
 | `engine/ink.js` | `shape` (flat fill + hard shadow `shade/sh` + sun `rim` + brush outline), `brush`, `hatch`, `stipple`, `dry`, `flecks`, `clipIn`. Seeded, so lines never flicker |
 | `engine/stage.js` | `Stage.layer(name, comp)` back to front, `Stage.frame(t, cam, blur, samples)`, `card`, `surface`, `drawnBox`, `camKeys`, `valKeys`, `holdToLens`, `caption` (wraps to 2 lines), `Stage.pre`, `Stage.show`, `Stage.grade`, `placeLabel`, `sunDisc`, `shafts` |
-| `engine/cast.js` | `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
+| `engine/folk2d.js` | `Folk`: twelve drawn market people, `draw`, `head`, `crowd`, `mass`, `tube`, things for the hand, cloth patterns |
+| `engine/cat2d.js` | `Puss`: drawn cat from the front, side, back, sitting, kittens, four coats |
+| `engine/cast.js` | helpers and the first simple figures: `villager`, `crowd`, `backHeads`, `catHead`, `catBody`, `catBack`, `catRun`, `kitten`, `limb`, `ik`, `furEdge`, `fur`, `pickView`, `viewYaw`, `plaster`, `bricks`, `planks`, `heap`, `puff`, `fish`, `item` |
 | `engine/bodies.js` | `drawBody`, `bodyCard`, `gait` (idle, walkFront, walkSide, runSide, gallop, flap): plays the SVG templates with moving joints |
 | `engine/multiplane.js` | `Multi.frame`, `multiKeys`, `shake`, `grassRow`, `flatShadow`: flat planes at real distances, sharp at any zoom |
 | `engine/ink3d.js` | `Ink3.init/frame`, `Rig` (bones, fur, decals, drops, `reach`), shapes `sd` + `nets`, `sunsetField`: characters with volume in the ink look, see `references/3d-engine.md` |

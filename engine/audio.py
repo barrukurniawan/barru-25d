@@ -1,6 +1,7 @@
 # <python with numpy> audio.py <film dir>   synthesises score + sfx from script.json "sfx"/"dur", mixes build/voice.wav -> build/mix.wav
 # sfx kinds: whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine, rain, thunder, fire, wind ("l" = length in s where it applies). Everything is generated here, so there is nothing to license.
 # "chords": sustained pads. "pattern": [{k:pluck|tick|shaker, from, to, step, n:[midi or null], g}] = a driving groove. "cut": [[from, to, gain]] silences the MUSIC, e.g. right before the turn.
+# "silence": [[from, to]] = nothing at all, cut hard, also effects and room tone (0.25 - 0.35 s, not over a word): the world stops when the hero vanishes.
 import sys, os, json, wave, numpy as np
 d = sys.argv[1]; sc = json.load(open(f"{d}/script.json")); SR = 48000; dur = sc["dur"]; N = int(dur * SR); rs = np.random.default_rng(4); mus, fx = np.zeros((N, 2)), np.zeros((N, 2))
 def add(buf, at, x, g=1.0, pan=0.0):
@@ -68,5 +69,9 @@ env = np.convolve(np.abs(vo), np.ones(9600) / 9600, "same"); duck = (1 - .5 * np
 duck2 = (1 - sc.get("duck_fx", .45) * np.clip(env / .1, 0, 1))[:, None]; bed = mus * duck + fx * duck2; on = env > .05
 lv = lambda x: 20 * np.log10(np.sqrt((x[on] ** 2).mean()) + 1e-9)
 if on.any(): print("voice over bed: %.1f dB (keep 10 or more, or the words drown)" % (lv(vo) - lv(bed.mean(1))))
-mix = bed + vo[:, None]; fade = int(.35 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]; mix = np.tanh(mix * 1.15) * .93
+mix = bed + vo[:, None]
+for a, b in sc.get("silence", []):
+    if np.abs(vo[int(a * SR):int(b * SR)]).max() > .02: print("warning: the voice speaks inside silence %.2f - %.2f" % (a, b))
+    mix *= (1 - np.clip(np.minimum((t_ - a) / .004, (b - t_) / .004), 0, 1))[:, None]
+fade = int(.35 * SR); mix[-fade:] *= np.linspace(1, 0, fade)[:, None]; mix = np.tanh(mix * 1.15) * .93
 o = wave.open(f"{d}/build/mix.wav", "wb"); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix * 32767).astype("<i2").tobytes()); print("mix.wav", dur, "s, peak", round(float(np.abs(mix).max()), 3))

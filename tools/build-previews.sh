@@ -23,7 +23,7 @@ pieces() { case $1 in
   motions) echo "1.6 1.2 4.2 1.2 6.3 1.2 12.0 1.3" ;;
   buildings) echo "0.5 1.2 3.2 1.1 8.2 1.2 11.0 1.3" ;;
   environment) echo "0.9 1.1 3.9 1.0 6.3 1.0 8.7 1.1" ;;
-  kucing-pasar) echo "0.3 4.4" ;;
+  kucing-pasar) echo "0.3 4.1 7.8 1.4" ;;
   surat-terakhir) echo "0.2 1.1 2.7 1.1 5.0 2.2" ;;
   grizzly-attack-3d | grizzly-attack) echo "6.1 1.9" ;;
   *) echo "unknown film: $1" >&2; exit 2 ;; esac; }

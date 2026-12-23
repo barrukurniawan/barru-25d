@@ -64,7 +64,7 @@ Short sentences in the present tense, "the emperor" / "the stable boy" instead o
 | lens blur | one blur value per depth layer, animated for rack focus |
 | whip blur | 8-16 sub-frames averaged |
 | body turn front > side > back | one card per view, `pickView` + `viewYaw`, swapped inside an orbit with 14 sub-frames |
-| crowds | `villager` specs + `crowd()`: every person redrawn each frame, out of step |
+| crowds | `Folk.crowd()` with people of `Folk.CAST`: every person redrawn each frame, out of step |
 | second set, time jump | `Stage.layer(name, comp, set)` + `Stage.show(set)`, `Stage.grade` for the colour script |
 | costume morphs | not automatic: draw a second card and swap it inside a whip or a wipe |
 
