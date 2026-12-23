@@ -13,7 +13,7 @@ Tanpa AI pembuat gambar atau video. Tanpa API berbayar. Dirender di komputermu s
 
 [Contoh video](#contoh-video) · [Pasang](#pasang) · [Pakai dengan AI](#pakai-dengan-ai) · [Video pertama](#video-pertama) · [Panduan lengkap](docs/panduan.md)
 
-<img src="assets/previews/banner.webp" width="100%" alt="Cuplikan lima video yang dibuat dengan barru-25d">
+<img src="assets/previews/banner.webp" width="100%" alt="Cuplikan enam video yang dibuat dengan barru-25d">
 
 </div>
 
