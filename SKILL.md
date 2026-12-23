@@ -335,6 +335,7 @@ Working examples, start by copying the closest one (film.js + script.json):
 - `examples/heads-3d/` - six different people from the same 3D parts (hair, beard, face options)
 - `examples/toons-3d/` (proof.mp4) - six unique people (`toon3d`): giant blacksmith, tall farmer, ball-shaped cook, big-headed boy, lady in a bell dress, mother with head scarf
 - `examples/crowd-vehicles/` (proof.mp4) - crowds and vehicles: hay cart in a full street, rowing boat, sailing ships, marching soldiers, angry crowd with torches, car at night
+- `examples/jebakan-garasi/` - thriller, act 1 (21 s, test version): one unbroken camera move, rack focus on a pistol, tape over the eyes, two people fighting for a pistol; `voice.py` makes a placeholder voice and the captions (macOS)
 - `examples/anak-koboi/` (proof.mp4) - 31 s story with 14 shots: six riders, shot at the farmhouse, boy and old neighbour, town meeting, bottles, day and night of the years, fort gate
 - `examples/vfx/` (proof.mp4) - effects in one little story: rain and thought bubble, lightning on a house, fire and smoke, door kicked in with BRAK!, morning rays with speech balloon and arrow, snow under a lamp
 - `examples/gents-3d/` (proof.mp4) - three men in suits (`gent3d`): greeting, talking lips, walk, belly laugh

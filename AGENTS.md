@@ -160,7 +160,7 @@ Every hand in a drawn 2D film is one of three presets of `Folk`, the same for al
 - A feeling changes just before the sentence that names it: tears end 0 to 1.2 s before "Tangisnya berhenti", never after it.
 - The film declares these promises, otherwise the gate fails:
 ```js
-const GATE = { who: () => ({ anak, ketua, pistol: gun }), loose: [],                       // everybody and everything that is checked; loose: [[t0, t1, why]] = the gun may lie on a table
+const GATE = { who: () => ({ anak, ketua, pistol: gun }), loose: [],                       // everybody and everything that is checked; loose: [[t0, t1, why]] = the gun may lie on a table; dark: { name: why } = black on purpose (thriller), then check in the stills that he reads against the wall
   say: [{ text: 'Enam penunggang', count: 6, of: ['ketua', 'k2', 'k3', 'k4', 'k5', 'k6'] }, { text: 'Ayahnya roboh', who: 'ayah', lying: true },
         { text: 'Tangisnya berhenti', who: 'anak', state: 'crying', on: false }, { text: 'Tinggal marah', who: 'anak', state: 'angry' }] };
 ```

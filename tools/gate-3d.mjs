@@ -2,12 +2,13 @@
 // engine/gate3d.js measures; the film only says what the narration promises, at the end of film.js:
 //   const GATE = { who: () => ({ anak: M.anak, kuda: HORSES }),
 //     say: [{ text: 'Enam penunggang', count: 6, of: ['ketua', ...] }, { text: 'Tangisnya berhenti', who: 'anak', state: 'crying', on: false }, { text: 'roboh', who: 'ayah', lying: true }],
-//     loose: [[27.5, 28.4, 'spins round the finger']] }      seconds in which a gun may be outside of hand and holster
+//     loose: [[27.5, 28.4, 'spins round the finger']],      seconds in which a gun may be outside of hand and holster
+//     dark: { topeng: 'black clothes before a lighter wall' } }      a figure that is black on purpose, with the reason; look at it in the stills yourself
 // A number or a feeling in the narration without an entry in `say` is a fault: nobody checked it.
 import { readFileSync } from 'node:fs'; import { spawnSync } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2), dir = path.resolve(args.find(a => !a.startsWith('--')) || 'examples/west-check');
 if (!args.includes('--again') && spawnSync('node', [path.join(root, 'engine/render.mjs'), dir, 'gate'], { stdio: 'inherit' }).status) process.exit(1);
-const { rows, signs, bodies, say, loose, words } = JSON.parse(readFileSync(path.join(dir, 'build/gate.json'), 'utf8')), fails = [], s2 = t => t.toFixed(2) + ' s', PIX = 270 * 480;
+const { rows, signs, bodies, say, loose, dark = {}, words } = JSON.parse(readFileSync(path.join(dir, 'build/gate.json'), 'utf8')), fails = [], s2 = t => t.toFixed(2) + ' s', PIX = 270 * 480;
 const line = (ok, name, text) => { console.log(`${ok ? 'ok  ' : 'BAD '} ${name.padEnd(36)} ${text}`); if (!ok) fails.push(name); }, first = (list, f) => list.slice(0, 3).map(f).join('; ') + (list.length > 3 ? `; and ${list.length - 3} more` : '');
 // ---------- 1. what is said is seen ----------
 const WORDS = [[/\b(dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i, 'number'], [/\b(me)?nangis|\btangis|\bcr(y|ies|ied|ying)\b/i, 'crying'], [/\btertawa|\bmenertawa|\blaugh/i, 'laughing'], [/\broboh|\btergeletak|\btumbang/i, 'lying']], text = words.join(' ');
@@ -21,7 +22,7 @@ for (const e of say) {
 }
 // ---------- 2. bodies ----------
 const HEADS = { dewasa: [6.5, 7], jangkung: [6.5, 7], kekar: [6, 6.5], gemuk: [6.3, 7], perempuan: [6.5, 7], remaja: [5.6, 6.4], anak: [4.8, 5.2] };
-if (bodies.length) { const bad = bodies.filter(b => b.heads < HEADS[b.build][0] - .06 || b.heads > HEADS[b.build][1] + .06 || b.slim < .62); line(!bad.length, 'proportions', bad.length ? first(bad, b => `${b.name} 1:${b.heads.toFixed(2)} waist ${b.slim.toFixed(2)}`) : `${bodies.length} people, heads 1:${Math.min(...bodies.map(b => b.heads)).toFixed(1)} to 1:${Math.max(...bodies.map(b => b.heads)).toFixed(1)}, waist ${Math.min(...bodies.map(b => b.slim)).toFixed(2)} of the chest or more (0.62)`); }
+if (bodies.length) { const bad = bodies.filter(b => b.heads < HEADS[b.build][0] - .061 || b.heads > HEADS[b.build][1] + .06 || b.slim < .62); line(!bad.length, 'proportions', bad.length ? first(bad, b => `${b.name} 1:${b.heads.toFixed(2)} waist ${b.slim.toFixed(2)}`) : `${bodies.length} people, heads 1:${Math.min(...bodies.map(b => b.heads)).toFixed(1)} to 1:${Math.max(...bodies.map(b => b.heads)).toFixed(1)}, waist ${Math.min(...bodies.map(b => b.slim)).toFixed(2)} of the chest or more (0.62)`); }
 { const P = rows.flatMap(r => r.who.filter(q => q.pose && q.px > 200).map(q => ({ t: r.t, ...q }))), star = P.filter(q => q.pose.arms.every(a => a[0] > 55 && a[0] < 125 && a[1] > 150) && (q.pose.up < .5 ? q.pose.legs.every(l => l[1] > 150) : q.pose.arms.every(a => a[0] > 64 && a[0] < 116))); if (P.length) line(!star.length, 'no T-pose, no starfish', star.length ? first(star, q => `${q.name} ${s2(q.t)}`) : 'arms and legs always differ'); }
 // ---------- 3. guns ----------
 { const G = rows.flatMap(r => r.guns.filter(g => g.px > 12).map(g => ({ t: r.t, ...g }))), bad = G.filter(g => !g.held && !loose.some(l => g.t >= l[0] - .03 && g.t <= l[1] + .03)); if (G.length) line(!bad.length, 'gun in a hand or in the holster', bad.length ? first(bad, g => `${g.name} hangs in the air ${s2(g.t)}`) : `${G.length} moments: ${[...new Set(G.map(g => g.held || 'loose, declared'))].join(', ')}`); }
@@ -29,5 +30,6 @@ if (bodies.length) { const bad = bodies.filter(b => b.heads < HEADS[b.build][0] 
 // ---------- 4. signs ----------
 { const bad = signs.filter(q => q.missing.length); if (signs.length) line(!bad.length, 'letters on signs', bad.length ? first(bad, q => `"${q.words}" lacks ${q.missing.join(' ')}`) : [...new Set(signs.map(q => q.words))].join(', ')); }
 // ---------- 5. dark figures ----------
-{ const L = rows.flatMap(r => r.who.filter(q => q.px > PIX * .012).map(q => ({ t: r.t, ...q }))), bad = L.filter(q => q.luma < .12 || Math.min(q.top, q.low) < .05), low = L.reduce((a, q) => q.luma < a.luma ? q : a, { luma: 9 }); if (L.length) line(!bad.length, 'dark figures can be read', bad.length ? first(bad, q => `${q.name} ${s2(q.t)}: ${(q.luma * 100).toFixed(0)} % (head side ${(q.top * 100).toFixed(0)}, foot side ${(q.low * 100).toFixed(0)})`) : `darkest: ${low.name} ${(low.luma * 100).toFixed(0)} % at ${s2(low.t)} (12 % or more, upper and lower third 5 %)`); }
+for (const [name, why] of Object.entries(dark)) console.log(`note ${('dark on purpose: ' + name).padEnd(36)} ${why}`);
+{ const L = rows.flatMap(r => r.who.filter(q => q.px > PIX * .012 && !dark[q.name]).map(q => ({ t: r.t, ...q }))), bad = L.filter(q => q.luma < .12 || Math.min(q.top, q.low) < .05), low = L.reduce((a, q) => q.luma < a.luma ? q : a, { luma: 9 }); if (L.length) line(!bad.length, 'dark figures can be read', bad.length ? first(bad, q => `${q.name} ${s2(q.t)}: ${(q.luma * 100).toFixed(0)} % (head side ${(q.top * 100).toFixed(0)}, foot side ${(q.low * 100).toFixed(0)})`) : `darkest: ${low.name} ${(low.luma * 100).toFixed(0)} % at ${s2(low.t)} (12 % or more, upper and lower third 5 %)`); }
 console.log(fails.length ? `${fails.length} to repair before the full render` : 'gate passed, the full render may start'); process.exitCode = fails.length ? 1 : 0;

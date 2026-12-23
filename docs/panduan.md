@@ -191,7 +191,7 @@ horsePose(kuda, t, { z: 7 * t, gait: 'gallop' });  ride(ketua, kuda, t, { gait: 
 ![Koboi](../assets/gallery-koboi.jpg)
 
 ### Cerita tegang, gaya tinta tebal
-Untuk cerita di garasi, mobil malam hari, kantor polisi, ruang tamu, dan penjara. Badannya 3D, tapi warnanya datar dan garisnya tebal seperti gambar tangan. Contoh lengkap: [`examples/noir-check/film.js`](../examples/noir-check/film.js).
+Untuk cerita di garasi, mobil malam hari, kantor polisi, ruang tamu, dan penjara. Badannya 3D, tapi warnanya datar dan garisnya tebal seperti gambar tangan. Contoh lengkap: [`examples/noir-check/film.js`](../examples/noir-check/film.js). Contoh satu babak cerita 21 detik dengan satu gerakan kamera tanpa potongan: [`examples/jebakan-garasi/film.js`](../examples/jebakan-garasi/film.js) (masih versi uji).
 
 ```js
 const P = Places3.build('garage-interior', { set: 'garasi' });                                      // di build(): ruangan, perabot, lampu, dan cahayanya sekaligus
@@ -254,7 +254,7 @@ Cara menempelkan balon ke mulut tokoh ada di [`examples/vfx/film.js`](../example
 |---|---|
 | `chords` | nada panjang di latar: `t` mulai, `n` nada MIDI, `l` lama |
 | `pattern` | nada berulang: `pluck`, `tick`, `shaker` |
-| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine, rain, thunder, fire, wind` |
+| `sfx` | efek: `whoosh, thump, paper, chime, slap, crowd, paws, meow, purr, boom, roar, waves, wheels, march, engine, rain, thunder, fire, wind`; untuk cerita tegang: `zap` (setrum), `rip` (lakban ditarik), `clack` (logam), `slam` (pintu berat), `heart` (detak jantung), `breath` (napas takut), `riser` (nada naik sebelum kejutan) |
 | `cut` | bagian yang musiknya dimatikan, misalnya sebelum kejutan |
 
 **Suara narator** boleh ada, boleh tidak:
