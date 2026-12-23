@@ -207,6 +207,11 @@ return P.cam('wide');                                                           
 | topeng, lakban, rambut berdiri | `pelaku.mask(true)`, `korban.tape(true)`, `korban.hairUp(1, t)` |
 | benda di tangan | `Noir.hold.pistol(orang, pistol, t, tempat)`, atau `pistolTwo`, `baton`, `phone`, `phoneEar`, `photo`, `mask` |
 | dua orang bersentuhan | `Noir.dragged(korban, pelaku, t, tempat)` (diseret), `Noir.wrestle(a, b, pistol, t, tengah, { win: 1.4 })` (berebut), `Noir.touch(...)` (tangan di bahu) |
+| tangan kiri atau kanan | tambahkan `{ n: 'L' }` atau `{ n: 'R' }` pada `Noir.hold...`; letak jempol dan jari ikut dicerminkan sendiri |
+| memegang benda lain | `orang.grasp('R', 'stick', benda)`; cara pegang: `pistol`, `support`, `phone`, `ear`, `photo`, `stick`, `over` |
+| bentuk tangan kosong | `orang.hand('L', 'open')`, atau `relaxed`, `ground`, `fist`, `point`, `pinch`, `cup`; dua bentuk bisa dicampur: `hand('L', 'open', 'fist', 0.4)` |
+| membentangkan plastik | `const plastik = Props3.sheetEdge3d()`, lalu `plastik.hang(orang)` setelah gerakan `spread-sheet` |
+| TV tabung di sel penjara | `Props3.screenOn(P.part.tv, Screens.series())`, kelihatan dari sudut `bars` dan `side` |
 | masuk mobil | `Noir.enterCar(orang, mobil, t)`, mobilnya dibuat dengan `{ doorway: true }` |
 | isi layar TV dan HP | `Props3.screenOn(tv, Screens.news({ title, line }))`, atau `Screens.series()`, `call`, `message`, `photo` |
 | pintu gulung garasi | `P.part.shutter.lift(0.5)`: 0 tertutup, 1 terbuka |

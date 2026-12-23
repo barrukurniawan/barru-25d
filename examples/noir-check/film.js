@@ -12,7 +12,7 @@ const PLACE = ['garage-interior', 'garage-interior', 'garage-interior', 'garage-
 const SHOT = [
   // 1. somebody stands behind him; at ZAP the stick touches the back
   t => { const { korban: a, pelaku: b } = M, k = t > ZAP ? 1 : 0; on('korban', 'pelaku'); bat.on = true; if (k) Motion.play(a, 'zapped-back', t, { x: 0, z: 0, ry: .35 }); else Motion.play(a, 'hand-on-hair', t, { x: 0, z: 0, ry: .35 }); a.faceState(k ? 'zapped' : 'worried', t); a.hairUp(k, t);
-    b.mask(true); Noir.hold.baton(b, bat, t, { x: -.42, z: -.98, ry: .42 }, { k, tip: [.02, .12, 1], off: [.1, lerp(-.06, .08, smooth((t - .7) / .35)), lerp(-.1, .14, smooth((t - .8) / .3))] }); if (k) { const p = bat.socketAt('tip').p; arc.on = true; spark.power = .8; spark.group.position.copy(p); arc.fire(p, a.carry('chest', [.1, 1.42, -.17]), t, 1); }
+    b.mask(true); Noir.hold.baton(b, bat, t, { x: -.42, z: -.98, ry: .42 }, { k, tip: [lerp(-.04, .1, smooth((t - .7) / .35)), lerp(-.42, .1, smooth((t - .7) / .35)), 1], off: [.02, lerp(0, .27, smooth((t - .7) / .35)), lerp(0, .3, smooth((t - .8) / .3))] }); if (k) { const p = bat.socketAt('tip').p; arc.on = true; spark.power = .8; spark.group.position.copy(p); arc.fire(p, a.carry('chest', [.27, 1.5, -.2]), t, 1); }
     return { pos: [2.75, 1.4, .75], at: [-.15, 1.15, -.4], fov: 42 }; },
   // 2. four hands on one pistol, he tears it away
   t => { on('korban', 'pelaku'); gun.on = true; M.pelaku.mask(true); M.korban.faceState('pain', t); Noir.wrestle(M.korban, M.pelaku, gun, t, { x: 0, z: 0, ry: .2 }, { win: 1.4 }); return { pos: [.2, 1.35, 2.7], at: [0, 1.15, 0], fov: 44 }; },
@@ -22,7 +22,7 @@ const SHOT = [
   t => { on('korban'); M.korban.faceState('fear', t); const { x, z } = S['garage-exterior'].holders.car.position; Noir.enterCar(M.korban, S['garage-exterior'].part.car, t); return { pos: [x - 1.9, 1.75, z - 4.3], at: [x + .15, .85, z - .5], fov: 50 }; },
   // 5. a hand on the shoulder of somebody who sits
   t => { on('sahabat', 'polisi', 'jangkung'); const P = S['police-office'], a = M.sahabat, s = P.spot('visitor'), ry = s.ry || 0, at = { x: s.x - Math.sin(ry) * .5 + Math.cos(ry) * .34, z: s.z - Math.cos(ry) * .5 - Math.sin(ry) * .34, ry }; Motion.play(a, 'sit-chair', 3 + t, s); a.faceState('crying', t); Motion.play(M.jangkung, 'sit-chair', 3.4 + t, P.spot('officer')); M.jangkung.faceState('shock', t);
-    Noir.touch(M.polisi, 'R', a, 'chest', [.19 * a.plan.b.h / 1.75, a.plan.b.neck - .05, -.02], { at, off: [0, .07, 0], P: Noir.grabPose(M.polisi, t, at, { grip: [.4, .2], dR: [.35, -.25, 1, .1, -1, -.2, 1] }) }); M.polisi.faceState('flat', t); return P.cam('visitor'); },
+    Noir.touch(M.polisi, 'R', a, 'chest', [.17 * a.plan.b.h / 1.75, a.plan.b.neck - .055, .01], { at, off: [0, .02, 0], P: Noir.grabPose(M.polisi, t, at, { grip: [.4, .42], dR: [.2, -.5, 1, .1, -1, -.5, 1] }) }); M.polisi.faceState('flat', t); return P.cam('visitor'); },
   // 6. the news
   t => { on('kedua'); const P = S['living-room-tv']; Motion.play(M.kedua, 'sit-chair', 3 + t, P.spot('middle')); M.kedua.faceState('shock', t); return P.cam('tv'); },
   // 7. prison

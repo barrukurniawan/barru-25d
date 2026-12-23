@@ -11,7 +11,7 @@ Tanpa AI pembuat gambar atau video. Tanpa API berbayar. Dirender di komputermu s
 ![Diuji di](https://img.shields.io/badge/diuji_di-macOS-555555)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-skill-c96442)
 
-[Contoh video](#contoh-video) · [Pasang](#pasang) · [Pakai dengan AI](#pakai-dengan-ai) · [Video pertama](#video-pertama) · [Panduan lengkap](docs/panduan.md)
+[Contoh video](#contoh-video) · [Gaya thriller](#gaya-thriller) · [Pasang](#pasang) · [Pakai dengan AI](#pakai-dengan-ai) · [Video pertama](#video-pertama) · [Panduan lengkap](docs/panduan.md)
 
 <img src="assets/previews/banner.webp" width="100%" alt="Cuplikan enam video yang dibuat dengan barru-25d">
 
@@ -57,12 +57,41 @@ Semua video di bawah dibuat dengan mesin ini. **Klik gambarnya untuk menonton ve
 
 </details>
 
+## Gaya thriller
+
+Gaya terbaru, untuk cerita tegang di garasi, mobil malam hari, kantor polisi, atau penjara. Tokohnya model 3D, jadi kamera bebas bergerak, tetapi hasilnya terbaca seperti gambar tangan: **garis luar hitam tebal, warna datar, lipatan kain sedikit dan panjang, satu bayangan tegas**, serta satu lampu hangat di ruangan biru.
+
+![Enam adegan bergaya thriller](assets/gallery-thriller.jpg)
+
+| Bagian | Isi |
+|---|---|
+| **Tokoh** | 7 orang dengan siluet berbeda, 14 ekspresi, ditambah topeng, lakban, dan rambut yang berdiri saat tersetrum |
+| **Tempat** | garasi dalam dan luar, mobil, kantor polisi, ruang TV, sel penjara, masing-masing lengkap dengan lampu dan sudut kameranya |
+| **Tangan** | jari beruas dan berkuku yang menutup sampai menyentuh bendanya: pistol, tongkat setrum, HP lipat, topeng |
+| **Kontak berdua** | berebut pistol, menyeret, memukul, menepuk bahu, masuk mobil |
+| **Layar** | berita TV, serial, panggilan, dan pesan yang bergerak |
+
+```js
+const P = Places3.build('garage-interior', { set: 'garasi' }), pelaku = toon3d('pria-bertopeng'), pistol = Props3.toyPistol3d({ look: 'steel', s: 1.32 });
+World3.add(pelaku); World3.add(pistol);                                       // di build()
+pelaku.mask(true); Noir.hold.pistol(pelaku, pistol, t, { x: 0, z: 0 });       // di drawFrame: lengan, jari, dan pistol diatur sekaligus
+```
+
+Mulai dari [`examples/noir-check/film.js`](examples/noir-check/film.js) dan [panduan gaya thriller](docs/panduan.md#cerita-tegang-gaya-tinta-tebal). Jangan campur tokohnya dengan tokoh komik atau koboi dalam satu film.
+
+<details>
+<summary><b>Lihat ketujuh tokoh dan cara mereka memegang benda</b></summary>
+
+![Tujuh tokoh thriller](assets/gallery-thriller-cast.jpg)
+![Pistol, HP lipat, dan topeng di tangan](assets/gallery-thriller-hands.jpg)
+</details>
+
 ## Yang tersedia
 
 | Bahan | Isi | Rujukan |
 |---|---|---|
-| **Tempat dan benda 3D** | 55 aset: alam, bangunan, ruangan, perabot, kendaraan, efek | [`SKILL.md`](SKILL.md) |
-| **Karakter 3D** | 22 orang siap pakai, seekor beruang, dan kuda yang bisa ditunggangi | [`references/3d-engine.md`](references/3d-engine.md) |
+| **Tempat dan benda 3D** | 82 aset: alam, bangunan, ruangan, perabot, kendaraan, efek | [`SKILL.md`](SKILL.md) |
+| **Karakter 3D** | 29 orang siap pakai (7 di antaranya [gaya thriller](#gaya-thriller)), seekor beruang, dan kuda yang bisa ditunggangi | [`references/3d-engine.md`](references/3d-engine.md) |
 | **Karakter 2D** | 12 warga pasar dan keluarga kucing, bisa lari, berdiri, marah, dan berteriak | [`SKILL.md`](SKILL.md#people-and-cats-drawn-in-2d) |
 | **Kerumunan** | warga desa, massa, pasukan, jamaah, warga kota koboi | [Panduan](docs/panduan.md#kerumunan-dan-kendaraan) |
 | **Gerakan** | 146 gerakan: jalan, duduk, berdoa, berkelahi, menari, menyetir | [`references/motions.md`](references/motions.md) |
@@ -253,7 +282,7 @@ style-rules.json      aturan garis, bayangan, dan warna
 BATCH_PLAN.md         cara menambah aset baru
 ```
 
-Setelah menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` lima kali.
+Setelah menambah atau mengubah aset, jalankan ini. Perintah terakhir harus mencetak `ok` enam kali.
 
 ```bash
 npm run typecheck

@@ -31,7 +31,7 @@ Aset 3D siap pakai untuk video cerita. Satu batch dikerjakan sampai tuntas, lalu
 1. Tulis factory, lalu daftarkan di `index.ts` folder itu (`...Catalog`) dan di `src/index.ts` (`catalog`).
 2. `npm run typecheck`
 3. Render tiap aset sendirian dan di dalam adegan, lihat, perbaiki (contoh: `examples/environment/film.js` dengan t = 100 + nomor katalog, dan `examples/buildings/film.js`).
-4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak empat kali `ok`.
+4. `node tools/build-assets.mjs --registry`, lalu `npm run check` harus mencetak enam kali `ok`.
 5. Perbarui tabel aset di `SKILL.md`, status di file ini, dan gambar galeri.
 6. `npm run compare`: film lama harus tetap sama dengan versi bertag terakhir. Kalau ada yang berubah, lihat gambarnya dan jelaskan alasannya. Film contoh baru didaftarkan di `tools/compare-films.mjs`.
 7. `proof.mp4` di-commit **sekali**, setelah filmnya disetujui, paling besar sekitar 12 MB. Setiap versi yang pernah di-commit tersimpan selamanya di riwayat git dan membuat repo makin berat untuk diunduh.

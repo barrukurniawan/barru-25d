@@ -1,10 +1,7 @@
 // node tools/validate-people.mjs   checks the natural bodies (engine/build3d.js) and the sockets (engine/sockets3d.js) on numbers, without a browser
 // The engine files run in a box of their own with three.js and an empty page; the people are built with a coarse net, so it takes a few seconds.
-import { readFileSync } from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import * as THREE from 'three';
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), bad = [], say = (ok, text) => { if (!ok) bad.push(text); };
-const pen = new Proxy({}, { get: (_, k) => k === 'measureText' ? () => ({ width: 10 }) : k === 'getImageData' || k === 'createImageData' ? (a, b, w, h) => ({ data: new Uint8ClampedArray(4 * (w || a) * (h || b)) }) : /Gradient$/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}, set: () => true }), page = { createElement: () => ({ width: 1, height: 1, getContext: () => pen }), getElementById: () => null };
-const box = vm.createContext({ THREE: { ...THREE }, document: page, console, performance, Path2D: class { constructor() { return pen; } } }); box.window = box; const run = (code, name) => vm.runInContext(code, box, { filename: name });
-for (const f of ['ink.js', 'stage.js', 'ink3d.js', 'sockets3d.js', 'parts3d.js', 'cast3d.js', 'people3d.js', 'build3d.js', 'toons3d.js', 'motion.js', 'motions-man.js', 'motions-bear.js', 'crowd3d.js', 'west3d.js', 'props3d.js', 'noir3d.js']) { run(readFileSync(path.join(root, 'engine', f), 'utf8'), f); if (f === 'ink3d.js') run('{ const fine = nets; nets = (f, lo, hi, s) => fine(f, lo, hi, Math.max(s * 3, .02)); Ink3.G = {}; Ink3.mat = () => ({ uniforms: { wet: { value: new THREE.Vector4() }, id: { value: 0 } } }); }', 'coarse'); }
+import { run } from './lib/engine-box.mjs';
+const bad = [], say = (ok, text) => { if (!ok) bad.push(text); };
 const out = run(`(() => {
   const plans = [...Object.entries(TOONS), ...Object.entries(CROWD)].filter(([, o]) => o.body?.organic).map(([id, o]) => ({ id, build: o.plan.build, want: BUILDS[o.plan.build].heads, ...proportions(o) }));
   const ask = Object.entries(BUILDS).map(([id, b]) => ({ id: 'build ' + id, build: id, want: b.heads, ...proportions(natural(id === 'anak' ? 'bocah-tani' : 'koboi-muda', { build: id })) }));

@@ -1,7 +1,7 @@
 // parts3d.js - ready-made head, hair, beard and hand for 3D characters (needs ink3d.js).
 // All parts share one "standard head": centre line x = 0, chin 1.62, eyes 1.76, crown 1.89, face looks to +z, person 1.85 m tall.
 // Give a rig the bones from headBones() and handBones(), then call face3d, hair3d, beard3d, hand3d. Every part is made from options, no part is tied to one character.
-const nrmP = a => { const l = len3(...a) || 1; return a.map(v => v / l); }, addP = (a, b, k = 1) => a.map((v, i) => v + b[i] * k);
+const mixN = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), nrmP = a => { const l = len3(...a) || 1; return a.map(v => v / l); }, addP = (a, b, k = 1) => a.map((v, i) => v + b[i] * k);
 const headBones = def => { Object.assign(def, { head: ['neck', [0, 1.655, .005], [0, 1.84, .01], .1], lids: ['head', [0, 1.76, .0705], [0, 1.76, .1], 0] }); for (const [n, s] of [['L', 1], ['R', -1]]) def['eye' + n] = ['head', [.0325 * s, 1.76, .0705], [.0325 * s, 1.76, .1], 0]; return def; };
 // ---------- hand: palm, four fingers with two joints, thumb with two joints, nails, knuckle folds ----------
 // wrist = [x,y,z], d = where the fingers point, inn = where the palm looks, sp = from little finger to index
@@ -21,6 +21,51 @@ function hand3d(R, n, g, skin, o = {}) {
   if (o.lines !== false) for (const [pts, w] of [[[[.046, .034], [.052, .012], [.058, -.012]], .001], [[[.082, .02], [.072, 0], [.071, -.03]], .001], [[[.05, .034], [.034, .018], [.012, .014]], .0012]]) stroke(pts.map(([x, y]) => p(x, y, .03)), w);
   if (o.lines !== false) R.part(joinM(S), o.id || 2, [ink, ink], { ...B, rimW: 2, edge: 1, shadow: false });
   const nail = (a, t, w) => { const dir = nrmP(addP(t, a, -1)), P0 = [], N0 = []; for (let i = 0; i <= 6; i++) { const u = i / 6, e = addP(addP(t, dir, (-.0085 + u * .0105) * k), back, .02 * k), h = onto(f, e, .0004 * k); P0.push(h); N0.push(back); } return lockM(P0, N0, u => w * k * Math.pow(Math.sin(Math.PI * (.1 + u * .86)), .5), () => .0012 * k, 8); }; if (o.nails !== false) R.part(joinM([...F.map(([, m, t]) => nail(m, t, .0057)), nail(T[1], T[2], .006)]), 2.3, o.nail || ['#F7B9A8', '#C77F7E'], { ...B, rimW: 2, edge: 1, shadow: false }); return M;
+}
+// ---------- hand of a drawn person (rig.flat): one solid palm, four fingers that lie close together, a thumb with a real ball ----------
+// Every finger bone is a stiff piece of its own and dips into the next one, so nothing is pulled thin when the hand closes. The outline is thick, the lines between the fingers are thin: every piece has a number (o.part) that the ink pass knows, see `thin` in ink3d.js.
+const HAND2D = { b: [.0287, .0098, -.0090, -.0264], a: [.080, .085, .082, .0735], c: [.0004, -.0018, -.0012, .0018], l1: [.0385, .0425, .0395, .0310], l2: [.0232, .0262, .0244, .0192], l3: [.0170, .0182, .0176, .0156], r: [1, 1.03, .99, .89] };
+// Shapes of a drawn hand, the same for the left and the right one. c = bend of the four fingers (index first) at knuckle, middle joint and end joint in radians; s = turn of a finger toward the thumb;
+// t = where the two bones of the thumb point: [along the fingers, toward the side of the index finger, out of the palm], n = where its nail looks. New shape: add it here and look at it with a test film, never bend fingers inside a film.
+const HANDS = {
+  relaxed: { c: [[.16, .26, .10], [.22, .32, .14], [.28, .38, .18], [.34, .44, .22]], s: [0, 0, 0, 0], t: [[.80, .42, .40], [.93, .05, .36]], n: [-.2, .75, -.62] },
+  open: { c: [[.02, .04, 0], [.02, .04, 0], [.04, .05, .02], [.07, .08, .04]], s: [.05, .01, -.02, -.06], t: [[.72, .62, .30], [.90, .36, .22]], n: [-.2, .7, -.7] },
+  ground: { c: [[-.03, -.03, -.10], [-.03, -.03, -.10], [-.02, -.02, -.10], [0, 0, -.08]], s: [.03, .01, -.01, -.03], t: [[.76, .64, .02], [.95, .30, -.02]], n: [-.2, .5, -.85] },
+  fist: { c: [[1.30, 1.72, .95], [1.36, 1.74, .95], [1.40, 1.74, .95], [1.42, 1.70, .92]], s: [0, 0, 0, 0], t: [[.56, .10, .82], [.30, -.88, .36]], n: [.45, .3, .85] },
+  point: { c: [[.06, .10, .04], [1.36, 1.74, .95], [1.40, 1.74, .95], [1.42, 1.70, .92]], s: [0, 0, 0, 0], t: [[.60, -.02, .80], [.34, -.88, .34]], n: [.45, .3, .85] },
+  pistol: { c: [[.30, .95, .55], [.72, 1.42, .72], [.78, 1.42, .72], [.86, 1.36, .70]], s: [.30, 0, 0, 0], t: [[.46, .34, .82], [.86, .20, .46]], n: [0, .3, .95] },
+  support: { c: [[.95, .95, .45], [1.0, .95, .45], [1.05, .95, .45], [1.1, .95, .45]], s: [.04, 0, 0, -.04], t: [[.84, .50, .20], [.97, .22, .02]], n: [-.2, .5, -.85] },
+  phone: { c: [[.10, 1.30, .80], [.12, 1.30, .80], [.14, 1.32, .80], [.18, 1.36, .80]], s: [.03, .01, -.01, -.03], t: [[.30, .42, .86], [.80, .46, .30]], n: [-.3, .3, .9] },
+  stick: { c: [[1.05, 1.45, .75], [1.12, 1.45, .75], [1.18, 1.45, .75], [1.24, 1.42, .72]], s: [0, 0, 0, 0], t: [[.62, .06, .78], [.50, -.80, .30]], n: [.45, .3, .85] },
+  pinch: { c: [[.55, .85, .35], [.60, .88, .38], [.68, .90, .40], [.76, .92, .42]], s: [0, 0, 0, 0], t: [[.62, .10, .78], [.92, -.06, .38]], n: [-.3, .5, .8] },
+  over: { c: [[.30, .55, .30], [.30, .60, .32], [.32, .65, .34], [.36, .68, .36]], s: [0, 0, 0, 0], t: [[.62, .50, .60], [.80, -.20, .56]], n: [-.3, .8, .5] },
+  cup: { c: [[.42, .50, .26], [.44, .52, .26], [.46, .54, .28], [.50, .56, .30]], s: [0, 0, 0, 0], t: [[.72, .34, .60], [.88, -.10, .44]], n: [-.3, .8, .5] },
+};
+function inkHandBones(def, n, parent, wrist, d, inn, sp, k = 1) {
+  const p = (a, b, c) => addP(addP(addP(wrist, d, a * k), sp, b * k), inn, c * k), H = HAND2D, F = []; def['hand' + n] = [parent, wrist, p(.085, 0, 0), .045 * k];
+  for (let i = 0; i < 4; i++) { const b = H.b[i], a0 = H.a[i], c0 = H.c[i], [l1, l2, l3] = [H.l1[i], H.l2[i], H.l3[i]], a = p(a0, b, c0), m = p(a0 + l1, b * .965, c0 + .0030), j = p(a0 + l1 + l2, b * .93, c0 + .0075), t = p(a0 + l1 + l2 + l3 * .97, b * .90, c0 + .0128); def['f' + n + i] = ['hand' + n, a, m, .012 * k]; def['g' + n + i] = ['f' + n + i, m, j, .011 * k]; def['k' + n + i] = ['g' + n + i, j, t, .010 * k]; F.push([a, m, t, j]); }
+  const T = [p(.033, .0290, .0110), p(.0660, .0480, .0205), p(.0945, .0560, .0245)]; def['th' + n] = ['hand' + n, T[0], T[1], .015 * k]; def['tg' + n] = ['th' + n, T[1], T[2], .012 * k]; return { W: wrist, d, inn, sp, F, T, k, p };
+}
+function inkHand3d(R, n, g, skin, o = {}) {
+  const { F, T, k, p, d, inn, sp } = g, fat = o.fat || 1, r = v => v * k * fat, c = (a, b, x, y) => sd.cap(a, b, r(x), r(y)), wr = o.wrist ? o.wrist / k / fat : .026, back = inn.map(v => -v), id = o.id || 2, hand = n === 'L' ? 1.2 : 1.31, H = HAND2D;
+  const look = { edge: 1, rough: 22, rimW: .8, cool: o.cool, ikBias: .007, strip: 1.2, ...o.look }, fl = o.fingerLook, piece = (f, pts, pad, bone, num, x = {}) => { const lo = [0, 1, 2].map(j => Math.min(...pts.map(q => q[j])) - pad * k * fat), hi = [0, 1, 2].map(j => Math.max(...pts.map(q => q[j])) + pad * k * fat); R.part(nets(f, lo, hi, (x.step || .0024) * k), id, skin, { ...look, ...bone, part: hand + num / 100, ...x.look }); return f; };
+  // palm: a solid trapezoid, narrow at the wrist, with the ball of the thumb and the edge of the hand
+  const palm = sd.add([c(p(.004, .009, .001), p(H.a[0] - .009, H.b[0] - .003, .001), .0188, .0152), c(p(.004, .003, 0), p(H.a[1] - .008, H.b[1], -.0005), .0198, .0156), c(p(.004, -.003, 0), p(H.a[2] - .008, H.b[2], -.0002), .0198, .0150), c(p(.004, -.009, .001), p(H.a[3] - .007, H.b[3] + .002, .002), .0188, .0140), c(p(.014, .013, .0085), p(.050, .0325, .0125), .0190, .0160), c(p(.016, -.014, .0075), p(.054, -.023, .0065), .0180, .0150), c(addP(g.W, d, -.05 * k), p(.004, 0, 0), wr * 1.0, wr * .93)], .013 * k);
+  piece(palm, [p(-.05, 0, 0), p(.09, .03, 0), p(.08, -.03, 0), p(.03, .03, .02)], .034, { bones: [R.def['hand' + n][0], 'hand' + n], sharp: 9 }, 1, { step: .0028, look: o.palmLook });
+  // pen strokes and nails lie on a piece and move with its bone
+  const ink = o.ink || '#0B0B0B', stroke = (f, pts, w, bone, num) => R.part(skinLine(f, pts, w * k, .0006 * k), id, [ink, ink], { bone, rimW: 2, edge: 1, shadow: false, unlit: true, part: hand + num / 100 }), up = (a, b) => { const e = nrmP(addP(b, a, -1)), h = back[0] * e[0] + back[1] * e[1] + back[2] * e[2]; return nrmP(addP(back, e, -h)); };
+  // a joint: one short bent line across the back of the finger, a shorter one on the inner side
+  const joint = (f, a, b, at, w, bone, num, inside) => { const e = nrmP(addP(b, a, -1)), u = up(a, b), q = [-1, -.5, 0, .5, 1].map(x => addP(addP(addP(a, e, (at + .0016 * (1 - x * x)) * k), sp, x * w * k), u, .02 * k)); if (o.joints !== false) stroke(f, q, .00072, bone, num); if (inside && o.joints !== false) stroke(f, [-1, 0, 1].map(x => addP(addP(addP(a, e, (at - .0010) * k), sp, x * w * .8 * k), u, -.02 * k)), .00058, bone, num); };
+  const tone = o.nail || skin.map(q => '#' + new THREE.Color(q).lerp(new THREE.Color('#FFE9DC'), .42).getHexString()), rimC = '#' + new THREE.Color(skin[1]).lerp(new THREE.Color('#0B0B0B'), .5).getHexString();
+  const nail = (f, a, t, w, l, over, bone, num) => { if (o.nails === false) return; const e = nrmP(addP(t, a, -1)), u = up(a, t), P0 = [], N0 = []; for (let i = 0; i <= 10; i++) { P0.push(addP(addP(t, e, (-l + i / 10 * (l + over)) * k), u, .02 * k)); N0.push(u); } const bar = (q, h, col) => R.part(lockM(P0.map(x => onto(f, x, h * k)), N0, v => w * q * k * Math.pow(Math.sin(Math.PI * (.09 + v * .84)), .38), () => .0006 * k, 8), id, col, { bone, rimW: 2, edge: 1, shadow: false, unlit: false, ikBias: .007, strip: 1.2, part: hand + num / 100 }); bar(1.24, .0002, [rimC, rimC]); bar(1, .0007, tone); };
+  // fingers: three separate bones each, slimmer toward the tip
+  F.forEach(([a, m, t, j], i) => { const q = H.r[i], N = i + 2; piece(sd.add([sd.ell(addP(a, inn, -.0014 * k), [r(.0133 * q), r(.0133 * q), r(.0133 * q)]), c(a, m, .0120 * q, .0109 * q)], .005 * k), [a, m], .018, { bone: 'f' + n + i }, N, { look: fl });
+    const f2 = piece(sd.add([sd.ell(addP(m, inn, -.0010 * k), [r(.0113 * q), r(.0113 * q), r(.0113 * q)]), c(m, j, .0107 * q, .0098 * q)], .004 * k), [m, j], .016, { bone: 'g' + n + i }, N, { step: .0021, look: fl }), e = mixN(j, t, .5), f3 = piece(sd.add([c(j, t, .0098 * q, .0080 * q), sd.ell(addP(e, inn, .0012 * k), [r(.0095 * q), r(.0095 * q), r(.0095 * q)])], .004 * k), [j, t], .015, { bone: 'k' + n + i }, N, { step: .0019, look: fl });
+    joint(f2, m, j, .0022, .0058 * q, 'g' + n + i, N, true); joint(f3, j, t, .0014, .0046 * q, 'k' + n + i, N, true); nail(f3, j, t, .0052 * q, .0072, .0050, 'k' + n + i, N); });
+  // thumb: strong first bone, broad tip with a nail
+  piece(c(T[0], T[1], .0162, .0130), [T[0], T[1]], .02, { bone: 'th' + n }, 6, { look: fl }); { const e = mixN(T[1], T[2], .55), f = piece(sd.add([c(T[1], T[2], .0128, .0092), sd.ell(e, [r(.0122), r(.0122), r(.0122)])], .005 * k), [T[1], T[2]], .018, { bone: 'tg' + n }, 6, { step: .0021, look: fl }); joint(f, T[1], T[2], .0020, .0068, 'tg' + n, 6, true); nail(f, T[1], T[2], .0064, .0088, .0050, 'tg' + n, 6); }
+  // very few lines on the palm: the fold round the ball of the thumb, two short ticks on the back
+  if (o.lines !== false) { stroke(palm, [[.068, .031], [.061, .0145], [.048, .0055], [.033, .0035]].map(([a, b]) => p(a, b, .04)), .00115, 'hand' + n, 1); for (const [a, b, l] of [[.052, .0045, .017], [.05, -.0075, .013]]) stroke(palm, [0, .5, 1].map(u => p(a + u * l, b * (1 + .3 * u), -.03)), .00090, 'hand' + n, 1); }
 }
 // ---------- face ----------
 // o: skin [lit, shade], iris ('dot' = white eye with a small pupil only, size: pupil), age 0..1 (lines), burn 0..1 (red nose and cheeks), dirt 0..1, stubble 0..1, nose (length), noseW, jaw (width), chin, cheek, eye (size), browW, hair colour, lips, mouth 'open' | 'closed', cut (scratch over the nose)

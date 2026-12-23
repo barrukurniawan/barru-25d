@@ -52,7 +52,8 @@ function toyPistol3d(o = {}) {
     R.part(lift(circ(.0101, 1.75, 3.5), soft(.00075)), 7.7, ['#C9D1E0', '#C9D1E0'], P2); R.part(lift(circ(.0089, 5.0, 6.1), soft(.0005)), 7.7, ['#A7B1C6', '#A7B1C6'], P2); R.part(lift(circ(.0078, 0, TAU), () => .0006), 7.7, K, P2);
     const e = face.filter(q => q.x < -.009 && q.y > .031 && q.y < .101).map(q => [q.x * .955, q.y]); R.part(flat(e, soft(.00085)), 7.8, o.glint || ['#F0A06A', '#F0A06A'], P2);
     R.part(boxM([0, .1118, .166], [.0024, .0042, .0052]), 6.6, ['#4B5368', '#2C3246'], B); }
-  R.socket('grip', 'gun', steel ? [0, -.012, .004] : [0, .0, -.01]); R.socket('frame', 'gun', [0, .026, .03]); R.socket('muzzleTip', 'gun', [0, y, .192]); return sized(R, o.s || 1.2);
+  { const g = boxF([0, .029, .046], [.0075, .024, .037], .008), h = boxF([0, .031, .045], [.02, .0165, .0285], .008); R.solid = (x, y, z) => Math.min(grip(x, y, z), slide(x, y, z), Math.max(g(x, y, z), -h(x, y, z))); R.grip = 'pistol'; }
+  R.socket('grip', 'gun', steel ? [0, .001, .004] : [0, .0, -.01]); R.socket('frame', 'gun', [0, .026, .03]); R.socket('muzzleTip', 'gun', [0, y, .192]); return sized(R, o.s || 1.2);
 }
 const boxM = (c, h) => ofGeo(new THREE.BoxGeometry(h[0] * 2, h[1] * 2, h[2] * 2).toNonIndexed().translate(...c));
 
@@ -64,6 +65,7 @@ function stunBaton3d(o = {}) {
   R.part(nets(sd.add([tubeY(.027, .068, .078, .003), boxF([0, .073, 0], [.012, .005, .03], .003)], .004), [-.034, .06, -.04], [.034, .088, .04], .003), 4.4, blk, B); R.part(nets(sd.add([tubeY(.0145, .078, L, .004), tubeY(.0195, L - .05, L, .005)], .012), [-.026, .07, -.026], [.026, L + .008, .026], .0032), 5, blk, B);
   for (const y of [.115, L - .062]) R.part(nets(tubeY(.0168, y - .012, y + .012, .002), [-.021, y - .018, -.021], [.021, y + .018, .021], .0028), 6, warn, { ...B, rimW: .86 }); R.part(ballM([0, .094, .0148], [.0055, .0055, .003], 10), 6.6, ['#E5484D', '#8E1828'], { ...B, rimW: 2 });
   for (const s of [1, -1]) { R.part(tubeM([[0, L - .004, .0105 * s], [0, L + .016, .0115 * s], [0, L + .034, .007 * s]], u => .0036 * (1 - .35 * u), 8, 8), 7, met, { ...B, edge: .002 }); R.part(ballM([0, L + .034, .007 * s], [.0042, .0042, .0042], 10), 7.4, met, { ...B, edge: .002 }); }
+  R.solid = (x, y, z) => Math.max(Math.hypot(x, z) - .0185, Math.abs(y) - .3); R.grip = 'stick';
   R.socket('grip', 'bat', [0, -.004, 0]); R.socket('tip', 'bat', [0, L + .036, 0], { z: [0, 1, 0], y: [0, 0, 1] });
   // under power the head of the baton burns blue: sleeve, ring and prongs; off = black again
   const HOT = [R.part(nets(tubeY(.0206, L - .034, L + .003, .004), [-.026, L - .042, -.026], [.026, L + .01, .026], .003), 5, ['#2F7DFF', '#2F7DFF'], { ...B, unlit: true, shadow: false }), R.part(nets(tubeY(.0216, L - .012, L - .002, .002), [-.026, L - .018, -.026], [.026, L + .004, .026], .0028), 5, ['#BFE8FF', '#BFE8FF'], { ...B, unlit: true, shadow: false, line: false }), ...[1, -1].map(s => R.part(tubeM([[0, L, .0108 * s], [0, L + .016, .0116 * s], [0, L + .036, .007 * s]], u => .0044 * (1 - .3 * u), 8, 8), 7, ['#E9F8FF', '#E9F8FF'], { ...B, edge: .002, unlit: true, shadow: false }))];
@@ -90,11 +92,23 @@ function flipPhone3d(o = {}) {
   R.part(ofGeo(new THREE.CapsuleGeometry(.0062, w * 1.5, 4, 12).rotateZ(Math.PI / 2).translate(0, .05, -.002)), 6, dk, { ...B, bone: 'lid' }); const y = .05 + .0505; R.part(nets(boxF([0, y, -.0065], [w, h, .0056], .0052), [-.032, y - .053, -.016], [.032, y + .053, .003], .0026), 7, c, { ...B, bone: 'lid' }); R.part(nets(boxF([0, y, -.0006], [w * .93, h * .9, .0012], .001), [-.03, y - .05, -.004], [.03, y + .05, .003], .0024), 8, dk, { ...B, bone: 'lid', rimW: 2 });
   R.part(nets(boxF([0, y + .012, -.0125], [w * .52, .012, .0014], .001), [-.02, y - .006, -.017], [.02, y + .03, -.008], .0022), 9, ['#18203A', '#0B0F1E'], { ...B, bone: 'lid', rimW: 2 }); R.part(ballM([0, y - .022, -.0125], [.0052, .0052, .002], 12), 9.6, ['#8FA0D0', '#4A567E'], { ...B, bone: 'lid', rimW: 2 });
   if (typeof World3 !== 'undefined' && World3.dress && typeof document !== 'undefined' && document.body) { R.screen = rigScreen(R, 'lid', W2 * 2, H2 * 2, o.draw || clock, { px: 9000, lines: .25 }); R.screen.mesh.position.set(0, y - .05 + .001, .0013 + .001); }
+  R.solid = boxF([0, 0, -.0065], [w, h, .0062], .0058); R.grip = 'phone';
   R.socket('grip', 'base', [0, -.006, -.012], { z: [0, 1, 0], y: [1, 0, 0] }); R.socket('back', 'base', [0, -.006, -.014], { z: [0, 1, 0], y: [-1, 0, 0] }); for (const [n, s] of [['L', 1], ['R', -1]]) R.socket('side' + n, 'base', [.004 * s, .012, -.0135], { z: [s, 0, 0], y: [0, 1, 0] }); R.socket('hinge', 'base', [0, .05, -.001]); R.socket('screen', 'lid', [0, y, .002]);
   // 0 = shut, 1 = open (a little less than flat, like a real one)
   R.open = (k = 1) => { R.turn('lid', lerp(Math.PI * .995, .28, clamp(k, 0, 1)), 0, 0); return R; }; R.open(1); return sized(R, o.s || 1.15);
 }
 const clock = (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#9FD0FF'); q.addColorStop(1, '#3E62B8'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.font = `700 ${w * .3}px Futura, "Trebuchet MS", sans-serif`; g.fillText('02:14', w / 2, h * .5); };
+
+// front edge of a plastic sheet between two hands: hang(man) after his pose; the far side lies on the floor `far` metres in front of the hands
+function sheetEdge3d(o = {}) {
+  const w = .7, l = .6, c = o.color || ['#F08A80', '#5A3A78'], R = new Rig({ base: [null, [0, 0, 0], [0, .1, 0], 1], endL: [null, [w / 2, 0, 0], [w / 2, .1, 0], 1], endR: [null, [-w / 2, 0, 0], [-w / 2, .1, 0], 1] }), nx = 26, nz = 14, M = { P: [], N: [], T: [] }, I = [], Wt = []; R.flat = true;
+  const f = (u, v) => [(u - .5) * w, (-.075 * Math.sin(Math.PI * u) + .010 * Math.sin(u * 23 + v * 3) + .006 * Math.sin(u * 41 - v * 5)) * Math.pow(1 - v, 1.3), v * l];
+  for (const q of [0, 1]) for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / nz, p = f(u, v), a = v3(f(u + .01, v)).sub(v3(p)), b = v3(f(u, v + .01)).sub(v3(p)), n = b.cross(a).normalize(), e = Math.pow(1 - v, 1.6); M.P.push(p[0], p[1] - q * .0035, p[2]); M.N.push(...n.multiplyScalar(q ? -1 : 1).toArray()); I.push(0, 1, 2, 0); Wt.push(1 - e, e * u, e * (1 - u), 0); }
+  const at = (q, i, j) => q * (nx + 1) * (nz + 1) + j * (nx + 1) + i; for (const q of [0, 1]) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const t = [at(q, i, j), at(q, i, j + 1), at(q, i + 1, j), at(q, i + 1, j), at(q, i, j + 1), at(q, i + 1, j + 1)]; M.T.push(...(q ? t.reverse() : t)); }
+  const m = R.part(M, 40, c, { edge: .01, rough: 14, rimW: .8 }); m.geometry.attributes.bi.array.set(I); m.geometry.attributes.bw.array.set(Wt);
+  for (const u of [.18, .37, .55, .74, .88]) { const P = Array.from({ length: 9 }, (_, i) => { const v = i / 8 * (.5 + .4 * ((u * 7) % 1)); return f(u + .03 * Math.sin(v * 4 + u * 9), v); }), L = lockM(P.map(q => [q[0], q[1] + .0025, q[2]]), P.map(() => [0, 1, 0]), k => .0022 * Math.sin(Math.PI * (.08 + .84 * k)), () => .0004, 6), e = R.part(L, 40, ['#141414', '#141414'], { unlit: true, rimW: 2, edge: 1, shadow: false }), g = e.geometry.attributes, n = L.P.length / 3; for (let i = 0; i < n; i++) { const x = L.P[i * 3] / w + .5, v = L.P[i * 3 + 2] / l, h = Math.pow(1 - clamp(v, 0, 1), 1.6); g.bi.array.set([0, 1, 2, 0], i * 4); g.bw.array.set([1 - h, h * x, h * (1 - x), 0], i * 4); } }
+  R.hang = (man, { far = .5, y = .012 } = {}) => { const P = {}; for (const n of ['L', 'R']) { man.hand?.(n, 'pinch'); man.sync(); P[n] = man.carry('hand' + n, man.G[n].p(.112, .010, .040)); } const mid = P.L.clone().add(P.R).multiplyScalar(.5), x = P.L.clone().sub(P.R).setY(0).normalize(), z = new V3(-x.z, 0, x.x), ry = Math.atan2(z.x, z.z); R.rest(); R.root.position.set(mid.x, y, mid.z); R.root.rotation.set(0, ry, 0); R.root.updateMatrixWorld(true); for (const n of ['L', 'R']) R.b['end' + n].position.copy(R.root.worldToLocal(P[n].clone())); R.b.base.scale.z = far / l; R.root.updateMatrixWorld(true); return R; }; return R;
+}
 
 // ---------------------------------------------------------------- face mask ----------------------------------------------------------------
 // goalkeeper mask, own hole pattern: an arch of round holes on the forehead, three slots on each cheek, a row of slots at the mouth. The shape stands on the standard head (chin 1.62, crown 1.89),
@@ -128,5 +142,5 @@ const LIST = {
   'prop-eye-tape': { title: 'Lakban abu-abu: remasan di tangan, atau penutup mata', make: "Props3.tapeBall3d() atau extra ['eyeTape', {}]", sockets: ['grip'] },
   'vfx-arc': { title: 'Busur listrik biru di antara dua titik', make: 'Props3.arc3d()', sockets: [] },
 };
-return { toyPistol3d, stunBaton3d, flipPhone3d, faceMask3d, maskParts, tapeBall3d, arc3d, arcs, screen, screenOn, rigScreen, boxF, frontOn, LIST };
+return { toyPistol3d, stunBaton3d, flipPhone3d, sheetEdge3d, faceMask3d, maskParts, tapeBall3d, arc3d, arcs, screen, screenOn, rigScreen, boxF, frontOn, LIST };
 })();

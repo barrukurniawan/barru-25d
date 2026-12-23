@@ -173,11 +173,18 @@ const GATE = { who: () => ({ anak, ketua, pistol: gun }), loose: [],            
 - Flat colours (`flat: true`): one tone and one hard shadow, no soft shading, no dots, no texture on skin or cloth. Warm coral skin, jaw like a U, hair solid black or one dark colour with a few light strokes.
 - Thick black outline round every shape; inside only few, long folds that start where the cloth is pulled (elbow, armpit, pocket, hem). No short loose strokes.
 - A plain face has one shadow, under the chin. Something that lies on the face (tape, mask, glasses, cap) throws a thin contact shadow on the skin below it, otherwise it looks pasted on.
+- Hands of these people look like the hands of the 2D films, but are built like real ones: a palm as a trapezoid with a clear ball of the thumb, four tapered fingers of three pieces with small lines at the joints and a nail, thumb on the side of the index finger. The thick outline runs only round the whole hand, the lines between fingers are thin and vanish when the hand is small. Never spread the fingers like a fork, never outline every finger, never a round lump instead of fingers.
+- Hand shapes have names, `HANDS` in `engine/parts3d.js`: `relaxed, open, ground, fist, point, pistol, support, phone, stick, pinch, over, cup`. `man.hand('R', 'open', 'fist', 0.4)` takes a shape or a mix of two. No finger angles in a film.
+- Things are held through `GRIPS` in `engine/sockets3d.js`, written once for the right hand; the left hand is its mirror picture, so left and right cannot be mixed up. `Noir.hold.*`, `man.grasp(n, grip, thing)` and a plain `mount('rightHandGrip', thing)` all go this way: the fingers close joint by joint until they touch the thing. For a pistol use `Noir.hold.pistol` or `pistolTwo`, not `West.posed` with `West.holdGun`: there the wrist runs into its limit and the barrel tilts without a message. A new thing for the hand needs `thing.solid` (its shape as a distance function) and `thing.grip` (a name in `GRIPS`).
+- Thumb: pistol = high on the far side of the grip, index finger inside the guard, three fingers round the grip; second hand covers the first from the front and below, its thumb on top. Phone = palm behind, thumb on the front, four fingers round the other edge. Stick = thumb closes over the fingers. `node tools/validate-hands.mjs` checks this for all seven people, with elbow, wrist and finger limits, in every movement of the group `tegang`; it must say `ok` after every change of an arm or a hand.
+- Arms keep their length and thickness. The elbow is always bent a little (at least 12 degrees when the arm hangs, 31 when it is raised or stretched out, 23 when the hand leans on something), the collar bone goes up with the arm, the forearm takes over most of a turn of the hand. `Motion.solve` does all this by itself; do not correct single frames by hand.
+- Folded hands: one palm down, the other hand across its back and closed round it (`fold` in a movement). No woven fingers. Hands on the ground: palm flat, elbow out and back.
+- These hand and arm rules hang on `R.flat`. Comic, old-west and village people keep their own hands and arms; do not switch them over without comparing the old films.
 - New person: copy an entry of `NOIR`, change build, hair, clothes and colours, never skin shading or line width. Every person must be recognised as a black silhouette. No real person, no logo, no brand.
 - After a change of `noir3d.js`, `toons3d.js` or `parts3d.js` compare the seven people with the pictures before it; not one pixel of an approved face may change by accident.
 
 ### Checklist before the full render
-- [ ] `npm run check` prints `ok` five times, `gate-3d.mjs` prints `gate passed`
+- [ ] `npm run check` prints `ok` six times, `gate-3d.mjs` prints `gate passed`
 - [ ] number words and feelings of the narration are declared in `GATE.say` and seen in the stills (eye)
 - [ ] child next to grown-up in one picture: clearly smaller, not a small grown-up (eye)
 - [ ] hand on the gun, handing over, aiming, holster: one still each, no gap between hand and grip (eye)
@@ -206,7 +213,7 @@ const GATE = { who: () => ({ anak, ketua, pistol: gun }), loose: [],            
 | no captions | `build/captions.json` is missing, or `caption(...)` is not called |
 
 ## If you change the library itself
-Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` five times).
+Follow `BATCH_PLAN.md`, then `npm run typecheck`, `node tools/build-assets.mjs --registry` and `npm run check` (must print `ok` six times).
 
 A change to `engine/`, `src/` or `assets/` can damage films that already look good. Before you report it as done:
 ```bash
