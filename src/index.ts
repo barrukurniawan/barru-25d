@@ -1,5 +1,6 @@
 export * from './core/build';
 export * from './core/flame';
+export * from './core/modern';
 export * from './core/palette';
 export * from './core/placement';
 export * from './core/shapes';

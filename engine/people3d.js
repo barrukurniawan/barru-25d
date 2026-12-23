@@ -48,10 +48,12 @@ function warpM(M, W) { const P = new Array(M.P.length), N = new Array(M.N.length
 // ---------- mouth with shapes: R.mouth('rest' | 'smile' | 'half' | 'open' | 'round' | 'sad'), R.talk(t) ----------
 const MOUTHS = { rest: { open: 0 }, smile: { open: 0, w: 1.12, smile: .0042 }, half: { open: .0062, w: .98 }, open: { open: .0135, w: .96 }, round: { open: .011, w: .66, smile: 0 }, grin: { open: .0085, w: 1.14, smile: .005 }, sad: { open: 0, w: .94, smile: -.004 },
   // only for people of serious films (R.soft): sobbing and laughing out loud
-  cry: { open: .0135, w: 1.04, smile: -.0135, soft: 1 }, sob: { open: 0, w: 1.0, smile: -.0095, soft: 1 }, laugh: { open: .0215, w: 1.12, smile: .0062, soft: 1 } };
+  cry: { open: .0135, w: 1.04, smile: -.0135, soft: 1 }, sob: { open: 0, w: 1.0, smile: -.0095, soft: 1 }, laugh: { open: .0215, w: 1.12, smile: .0062, soft: 1 },
+  // only for drawn people (flat: true)
+  scream: { open: .036, w: .92, smile: 0, flat: 1 }, teeth: { open: .0105, w: 1.02, smile: -.004, flat: 1 } };
 function mouth3d(R, o = {}) {
   const f = R.faceF, L = { w: .0275, up: .0034, lo: .0046, smile: 0, tilt: 0, color: ['#C4756C', '#93504E'], ...o }, R1 = { bone: 'head', rimW: 2, shadow: false }, all = {}, front = (x, y, h) => { let z = .15; for (let i = 0; i < 70; i++) { const e = f(x, y, z) - h; if (e < .0001) break; z -= e; } return [x, y, z]; }, n = 14;
-  for (const [name, m] of Object.entries(MOUTHS)) { if (m.soft && !R.soft) continue;
+  for (const [name, m] of Object.entries(MOUTHS)) { if (m.soft && !R.soft || m.flat && !R.flat) continue;
     const w = L.w * (m.w || 1), sm = L.smile + (m.smile || 0), at = i => (i / n * 2 - 1), curve = (dy, h) => Array.from({ length: n + 1 }, (_, i) => { const u = at(i), a = u * u; return front(u * w, 1.6752 + sm * a * Math.abs(u) + L.tilt * u + dy(a, u), h); }), Z = Array(n + 1).fill([0, 0, 1]), wd = (v, p = .8) => u => v * Math.pow(Math.sin(Math.PI * (.03 + u * .94)), p), arc = a => Math.pow(1 - a, .7), P = [];
     const yU = a => m.open * .38 * arc(a), yL = a => -m.open * .62 * arc(a);
     P.push(R.part(lockM(curve((a, u) => yU(a) + L.up * .85 - .0009 * Math.exp(-u * u * 60), .0004), Z, wd(L.up), wd(L.up * .8), 8), 2.2, L.color, { ...R1, edge: .02 }));

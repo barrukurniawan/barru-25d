@@ -39,4 +39,9 @@ const MOODS = {
     sky: { top: '#24305E', middle: '#7A4A5E', horizon: '#FF9A4A' }, fog: { color: '#B0573C', near: 14, far: 130 }, shade: '#4E4E86', key: [-.7, .5, .5], keyOn: false, dim: [.68, .62, .9],
     rim: { color: [1.8, 1.0, .4], add: .15, dir: [-.3, .3, -.9] }, hero: { at: [-.5, 1.9, -4.2], reach: 12, color: [.86, .42, .15], edge: [1.9, 1.15, .5], rim: .26, flicker: .5, vis: .1, burst: 1 },
     air: { mist: .3, reach: 20, bits: [['embers', 160], ['sparks', 150]] }, bloom: .75, grade: { dark: [.01, .0, .03], bright: [1.06, 1, .9], contrast: .2, corners: 0.28 } },
+  // modern thriller rooms: keyOn false, dim cold, one orange lamp that leaves the people in their own colours and only draws their edge
+  'garage-lamp': { title: 'garasi, satu lampu oranye', use: 'trap, kidnapping, secret; hero = the lamp on a stand behind the people (at, put it at the bulb), pool = its light falls as a sharp cone; the rest of the room stays blue', theme: 'day',
+    sky: { top: '#1A2450', middle: '#2A3A72', horizon: '#3D5296', stars: null }, fog: { color: '#3A4A86', near: 12, far: 90 }, shade: '#8E94BC', key: [-.6, .7, .4], keyOn: false, dim: [.86, .86, .96],
+    rim: { color: [.5, .62, 1.1], add: .0, dir: [.8, .3, -.6] }, hero: { at: [-1.2, 1.72, -1.9], reach: 4.4, color: [1.2, .76, .33], edge: [1.35, .66, .3], rim: .1, flicker: .05, vis: .9, cone: .72, pool: .34 },
+    air: { mist: 0, reach: 12, front: .35, bits: [['dust', 60]] }, bloom: .5, grade: { sat: .9, dark: [.006, .006, .012], bright: [1.1, 1.07, 1.0], contrast: .05, corners: 0.18 } },
 };

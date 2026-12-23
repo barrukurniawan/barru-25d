@@ -6,6 +6,7 @@ import { createVfxLightningBolt } from './vfxLightningBolt';
 import { createVfxLightRays } from './vfxLightRays';
 import { createVfxSmokeDust } from './vfxSmokeDust';
 import { createVfxWeatherParticles } from './vfxWeatherParticles';
+import { createVfxBreathDust, createVfxFloorScratches, createVfxGlow } from './vfxTracesPack';
 
 export * from './uiStoryCallout';
 export * from './vfxFireLoop';
@@ -14,6 +15,7 @@ export * from './vfxLightningBolt';
 export * from './vfxLightRays';
 export * from './vfxSmokeDust';
 export * from './vfxWeatherParticles';
+export * from './vfxTracesPack';
 
 const here = 'src/assets/vfx/';
 
@@ -26,4 +28,8 @@ export const vfxCatalog: CatalogEntry[] = [
   { file: `${here}vfxImpactComic.ts`, factory: 'createVfxImpactComic', create: createVfxImpactComic },
   { file: `${here}vfxLightRays.ts`, factory: 'createVfxLightRays', create: createVfxLightRays },
   { file: `${here}uiStoryCallout.ts`, factory: 'createUiStoryCallout', create: createUiStoryCallout },
+  // thriller pack
+  { file: `${here}vfxTracesPack.ts`, factory: 'createVfxFloorScratches', create: createVfxFloorScratches },
+  { file: `${here}vfxTracesPack.ts`, factory: 'createVfxBreathDust', create: createVfxBreathDust },
+  { file: `${here}vfxTracesPack.ts`, factory: 'createVfxGlow', create: createVfxGlow },
 ];

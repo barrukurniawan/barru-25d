@@ -8,6 +8,7 @@ import { createHouseMedievalCottage } from './houseMedievalCottage';
 import { createRoadSignpost } from './roadSignpost';
 import { createTentCampModular } from './tentCampModular';
 import { createFenceWoodenPalisade, createWallStoneLow } from './wallFenceStrips';
+import { createBuildingGarageFront, createHouseSuburb, createStreetLamp, createStreetUtilityPole } from './streetGaragePack';
 
 export * from './bridgeStoneArch';
 export * from './buildingModernBlock';
@@ -18,6 +19,7 @@ export * from './houseMedievalCottage';
 export * from './roadSignpost';
 export * from './tentCampModular';
 export * from './wallFenceStrips';
+export * from './streetGaragePack';
 
 const here = 'src/assets/buildings/';
 
@@ -34,4 +36,9 @@ export const buildingsCatalog: CatalogEntry[] = [
   { file: `${here}wallFenceStrips.ts`, factory: 'createFenceWoodenPalisade', create: createFenceWoodenPalisade },
   { file: `${here}wallFenceStrips.ts`, factory: 'createWallStoneLow', create: createWallStoneLow },
   { file: `${here}roadSignpost.ts`, factory: 'createRoadSignpost', create: createRoadSignpost },
+  // thriller pack
+  { file: `${here}streetGaragePack.ts`, factory: 'createBuildingGarageFront', create: createBuildingGarageFront },
+  { file: `${here}streetGaragePack.ts`, factory: 'createStreetUtilityPole', create: createStreetUtilityPole },
+  { file: `${here}streetGaragePack.ts`, factory: 'createStreetLamp', create: createStreetLamp },
+  { file: `${here}streetGaragePack.ts`, factory: 'createHouseSuburb', create: createHouseSuburb },
 ];

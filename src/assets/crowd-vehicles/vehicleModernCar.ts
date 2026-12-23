@@ -6,8 +6,8 @@ import type { AssetInstance, CommonOptions } from '../../core/types';
 import { carWheel } from '../../core/vehicle';
 
 export interface ModernCarOptions extends CommonOptions {
-  /** mpv = family car with three rows of windows, sedan = low with a boot, pickup = open bed at the back */
-  kind?: 'mpv' | 'sedan' | 'pickup';
+  /** mpv = family car with three rows of windows, sedan = low with a boot, pickup = open bed at the back, coupe = low two-door sports car with a wing */
+  kind?: 'mpv' | 'sedan' | 'pickup' | 'coupe';
   /** true = dark windows, nobody can be seen inside. Default: clear, with seats and steering wheel */
   tinted?: boolean;
   /** what is on the roof */
@@ -45,10 +45,11 @@ interface CarShape {
   belt: number;
 }
 
-const SHAPES: Record<'mpv' | 'sedan' | 'pickup', CarShape> = {
+const SHAPES: Record<'mpv' | 'sedan' | 'pickup' | 'coupe', CarShape> = {
   mpv: { l: 2.12, w: 0.87, wheel: 0.34, axleFront: 1.32, axleBack: -1.3, line: [[-2.12, 0.62], [-2.09, 0.98], [-1.98, 1.06], [0.98, 1.06], [1.3, 1.03], [1.78, 0.93], [2.0, 0.82], [2.1, 0.66], [2.12, 0.55]], cowl: 1.02, roofFront: 0.28, roofBack: -1.72, tail: -2.0, roof: 1.76, posts: [-0.12, -1.08], belt: 1.06 },
   sedan: { l: 2.2, w: 0.87, wheel: 0.33, axleFront: 1.36, axleBack: -1.34, line: [[-2.2, 0.62], [-2.17, 0.92], [-2.05, 1.01], [-1.36, 1.04], [0.92, 1.0], [1.3, 0.97], [1.86, 0.86], [2.08, 0.75], [2.18, 0.62], [2.2, 0.52]], cowl: 0.98, roofFront: 0.16, roofBack: -0.86, tail: -1.5, roof: 1.62, posts: [-0.28], belt: 1.02 },
   pickup: { l: 2.4, w: 0.89, wheel: 0.38, axleFront: 1.5, axleBack: -1.42, line: [[-2.4, 0.72], [-2.39, 1.08], [-2.36, 1.12], [1.1, 1.12], [1.4, 1.1], [1.96, 1.02], [2.24, 0.9], [2.36, 0.76], [2.4, 0.62]], cowl: 1.14, roofFront: 0.46, roofBack: -0.42, tail: -0.56, roof: 1.84, posts: [], belt: 1.12 },
+  coupe: { l: 2.2, w: 0.9, wheel: 0.33, axleFront: 1.38, axleBack: -1.32, line: [[-2.2, 0.62], [-2.18, 0.88], [-2.08, 0.95], [-1.4, 0.96], [0.86, 0.92], [1.3, 0.87], [1.82, 0.75], [2.06, 0.66], [2.17, 0.56], [2.2, 0.48]], cowl: 0.9, roofFront: 0.1, roofBack: -0.66, tail: -1.62, roof: 1.5, posts: [-0.56], belt: 0.94 },
 };
 
 /**
@@ -58,6 +59,8 @@ const SHAPES: Record<'mpv' | 'sedan' | 'pickup', CarShape> = {
 export function createVehicleModernCar(options: ModernCarOptions = {}): AssetInstance<CarRig> {
   const { kind = 'mpv', tinted = false, roof = 'none' } = options;
   const car = SHAPES[kind];
+  const low = kind === 'sedan' || kind === 'coupe';
+  const twoDoors = kind === 'pickup' || kind === 'coupe';
   const kit = new ToonKit(options);
   const rng = createRng((options.seed ?? 1) + 4400);
   const group = new THREE.Group();
@@ -153,7 +156,7 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
     return fromTriangles(points, triangles);
   };
   b.fill('paint', across(car.cowl, l, 0.02));
-  if (kind === 'sedan') b.fill('paint', across(-l, car.tail, 0.015));
+  if (low) b.fill('paint', across(-l, car.tail, 0.015));
   else if (kind === 'mpv') b.fill('paint', across(-l, car.tail, 0));
   // end walls: from the lowest point of the line to the bumper
   for (const s of [1, -1]) {
@@ -268,9 +271,9 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
   streak(rear, 0.05, 0.03, -0.012);
 
   // --------------------------------- inside ---------------------------------
-  const seatY = kind === 'sedan' ? 0.56 : kind === 'pickup' ? 0.74 : 0.66;
+  const seatY = kind === 'coupe' ? 0.45 : kind === 'sedan' ? 0.56 : kind === 'pickup' ? 0.74 : 0.66;
   const inner = w - 0.13;
-  const cabinBack = kind === 'pickup' ? car.tail + 0.02 : kind === 'sedan' ? car.tail + 0.05 : -l + 0.12;
+  const cabinBack = kind === 'pickup' ? car.tail + 0.02 : low ? car.tail + 0.05 : -l + 0.12;
   b.fill('dark', box(inner * 2, 0.04, car.cowl + 0.2 - cabinBack), [0, 0.32, (car.cowl + 0.2 + cabinBack) / 2]);
   const lining = Array.from({ length: 15 }, (_, i): Vec3[] => { const z = mix(cabinBack, car.cowl, i / 14); const x = planAt(z) * 0.93 - 0.03; return [[x, 0.33, z], [x, belt - 0.02, z]]; });
   both('seat', loft(lining, { closed: false, caps: false, smooth: true }));
@@ -374,14 +377,21 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
     b.fill('panel', box(w * 1.86, car.belt - floor + 0.02, 0.05), [0, floor, to]);
   }
 
+  // wing of the sports car
+  if (kind === 'coupe') {
+    const z = -l + 0.2;
+    for (const s of [-1, 1]) b.fill('dark', beam([s * 0.52, topAt(z) - 0.01, z + 0.05], [s * 0.52, topAt(z) + 0.15, z - 0.02], 0.035, 0.12, { face: [1, 0, 0] }));
+    b.fill('paint', loft(Array.from({ length: 13 }, (_, i): Vec3[] => { const u = (i / 12) * 2 - 1; const x = u * 0.8; const y = topAt(z) + 0.165 - 0.03 * u ** 4; return [[x, y - 0.012, z + 0.15], [x, y + 0.022, z + 0.06], [x, y + 0.03, z - 0.16], [x, y - 0.012, z - 0.13]]; }), { closed: true, caps: true, grain: 'x' }));
+  }
+
   // drawn lines: doors, bonnet, boot, handles
   const line = (points: Vec3[], width = 0.011): void => { for (const s of [1, -1]) b.ink(stroke(points.map(([x, y, z]): Vec3 => [s * x, y, z]), width)); };
   const onSide = (z: number, y: number): Vec3 => [planAt(z) * sideAt(y) + 0.003, y, z];
   const seamDown = (z: number, low = 0.36): Vec3[] => Array.from({ length: 9 }, (_, i) => onSide(z, mix(topAt(z) - shoulder, Math.max(low, floorAt(z) + 0.02), i / 8)));
-  const doorLines = [doorFrom, ...(kind === 'pickup' ? [] : [Math.max(car.axleBack + archR * 0.8, car.posts[1] ?? car.tail + 0.42)])];
+  const doorLines = [doorFrom, ...(twoDoors ? [] : [Math.max(car.axleBack + archR * 0.8, car.posts[1] ?? car.tail + 0.42)])];
   doorLines.forEach((z) => line(seamDown(z)));
-  if (kind !== 'pickup') line(Array.from({ length: 9 }, (_, i) => onSide(mix(doorLines[1], doorFrom, i / 8), 0.4)));
-  for (const z of [doorFrom + 0.16, ...(kind === 'pickup' ? [] : [doorLines[1] + 0.16])]) {
+  if (!twoDoors) line(Array.from({ length: 9 }, (_, i) => onSide(mix(doorLines[1], doorFrom, i / 8), 0.4)));
+  for (const z of [doorFrom + 0.16, ...(twoDoors ? [] : [doorLines[1] + 0.16])]) {
     for (const s of [-1, 1]) { const p = onSide(z, 0.87); b.fill('chrome', pad(0.035, 0.035, 0.17, 5, 16), [s * (p[0] + 0.012), 0.87, z]); }
   }
   // crease along the side
@@ -455,7 +465,7 @@ export function createVehicleModernCar(options: ModernCarOptions = {}): AssetIns
       zDepthZone: 'stage',
       groundContact: 'base',
       isTileable: false,
-      use: "front to +Z, driver on the left; kind: mpv, sedan, pickup; roof: taxi, rack, siren; tinted hides the inside; colors: { envAccent } = paint; Pack3.rollWheels(car, metres, steer); Motion.driveCar(man, car, t); rig.doorLeft.rotation.y up to 1.1 opens the door; sockets.headlightLeft for World3.lampAt",
+      use: "front to +Z, driver on the left; kind: mpv, sedan, pickup, coupe; roof: taxi, rack, siren; tinted hides the inside; colors: { envAccent } = paint; Pack3.rollWheels(car, metres, steer); Motion.driveCar(man, car, t); rig.doorLeft.rotation.y up to 1.1 opens the door; sockets.headlightLeft for World3.lampAt",
       tags: ['car', 'mobil', 'taxi', 'pickup', 'mpv', 'sedan', 'city', 'road', 'modern', 'vehicle'],
     },
     group,
